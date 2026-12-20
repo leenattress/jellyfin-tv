@@ -1,0 +1,558 @@
+/* Flat TV guide: neutral greys, 1px borders, no decoration.
+   Layout: shell fills viewport (100dvh), narrow header/footer,
+   EPG grid flex-fills the rest. Sizing in vmin/vw clamps keeps
+   4:3 and 16:9 sane. Native font stack (no webfont download):
+   Roboto on Android TV, Segoe UI on Windows, system-ui elsewhere. */
+:root {
+  --bg: #141414;
+  --panel: #1c1c1c;
+  --cell: #262626;
+  --cell-live: #ececec;
+  --border: #3d3d3d;
+  --text: #f0f0f0;
+  --muted: #a8a8a8;
+  --danger: #ff7070;
+  /* Main colour: overridden at runtime from config.json theme.accent */
+  --accent: #f0f0f0;
+}
+* { box-sizing: border-box; }
+
+html, body, #root {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.player-wrap:fullscreen {
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.player-wrap:fullscreen video,
+.player-wrap:fullscreen audio {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #000;
+}
+
+/* ---- TV shell ---- */
+.app-shell {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.8vmin, 10px);
+  padding: clamp(6px, 1.2vmin, 14px)
+           calc(clamp(6px, 1.2vmin, 14px) + env(safe-area-inset-right, 0px))
+           clamp(6px, 1.2vmin, 14px)
+           calc(clamp(6px, 1.2vmin, 14px) + env(safe-area-inset-left, 0px));
+}
+
+.logout-link {
+  background: none;
+  border: none;
+  padding: 0.2em 0.3em;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.app-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Sub-header row at top of the logged-in screen: channel info left, preview right. */
+.sub-header {
+  flex: none;
+  display: flex;
+  gap: clamp(4px, 0.8vmin, 10px);
+  align-items: stretch;
+}
+.epg-column {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 0;
+  white-space: nowrap;
+}
+.footer-range { font-weight: 600; }
+.footer-status {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.footer-hints {
+  flex: none;
+  max-width: 34%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+/* ---- Controls: flat, 10-foot sizing, visible focus ---- */
+button, input, select {
+  font: inherit;
+  font-size: clamp(13px, 2vmin, 20px);
+}
+button {
+  background: var(--cell);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.35em 0.7em;
+  cursor: pointer;
+}
+input, select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.35em 0.5em;
+  min-width: 0;
+}
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+  /* !important: program cells carry inline outlines that would swallow the ring */
+  outline: 3px solid var(--accent) !important;
+  outline-offset: 2px;
+}
+button:disabled { opacity: 0.45; cursor: default; }
+
+/* ---- Login (own full screen; unmounted once logged in) ---- */
+.login-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-card {
+  width: min(92vw, 30rem);
+  max-height: 100%;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: clamp(12px, 3vmin, 28px);
+}
+.login-card h1 {
+  margin: 0 0 0.4em;
+  text-align: center;
+  font-weight: 600;
+  font-size: clamp(22px, 4.5vmin, 40px);
+}
+.login-card label {
+  display: block;
+  margin: 0.7em 0 0.25em;
+  color: var(--muted);
+}
+.login-card input { width: 100%; padding: 0.5em; }
+.login-submit {
+  width: 100%;
+  margin-top: 1em;
+  padding: 0.6em;
+  font-weight: 600;
+}
+.login-status { color: var(--muted); margin-top: 0.8em; min-height: 1.2em; }
+.login-error { color: var(--danger); margin-top: 0.4em; min-height: 1.2em; }
+
+.loading-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  font-size: clamp(16px, 3vmin, 28px);
+  color: var(--muted);
+  text-align: center;
+}
+.loading-bar {
+  width: min(480px, 80vw);
+  height: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+.loading-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+
+/* ---- Sub-header: channel info (left) + always-on preview (right) ---- */
+.side-info {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: row;
+  gap: clamp(4px, 0.8vmin, 10px);
+}
+.side-info .info-card { flex: 1; min-width: 0; }
+.preview-panel {
+  flex: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+}
+.info-card {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: clamp(5px, 1vmin, 10px);
+  overflow: hidden;
+}
+.info-card { display: flex; align-items: center; gap: clamp(12px, 2.5vmin, 28px); }
+.info-identity { flex: 1; min-width: 0; }
+.info-channel {
+  font-size: clamp(12px, 1.9vmin, 18px);
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.info-title {
+  font-weight: 650;
+  font-size: clamp(20px, 3.4vmin, 34px);
+  line-height: 1.15;
+  margin-top: 0.1em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.info-subtitle {
+  font-size: clamp(13px, 2vmin, 19px);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.info-empty-text { color: var(--muted); font-weight: 400; }
+.info-timeblock {
+  flex: none;
+  text-align: right;
+  border-left: 1px solid var(--border);
+  padding-left: clamp(12px, 2.5vmin, 28px);
+}
+.info-ends-label {
+  font-size: clamp(12px, 1.9vmin, 18px);
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.info-ends-time {
+  font-size: clamp(28px, 4.6vmin, 48px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--accent);
+}
+.info-ends-left {
+  font-size: clamp(13px, 2vmin, 19px);
+  font-weight: 600;
+  color: var(--muted);
+}
+.info-empty { font-size: clamp(11px, 1.7vmin, 17px); color: var(--muted); }
+.preview-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  height: clamp(6rem, 20vh, 13.3rem);
+  background: #000;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.preview-screen video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.preview-noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tuning-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--text);
+  font-size: clamp(12px, 2vmin, 19px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.25em 0.8em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.preview-placeholder {
+  position: absolute;
+  color: var(--muted);
+  font-size: clamp(12px, 2vmin, 19px);
+  text-align: center;
+  padding: 0 0.5em;
+  pointer-events: none;
+}
+.player-wrap:fullscreen .preview-screen {
+  flex: 1;
+  height: auto;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.player-wrap:fullscreen .preview-screen video { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+
+/* Fullscreen EPG bar (bottom overlay, fullscreen-only) */
+.fullscreen-epg { display: none; }
+.player-wrap:fullscreen .fullscreen-epg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.78);
+  padding: clamp(10px, 2vmin, 22px) clamp(14px, 3vmin, 36px);
+  /* Visible ~4.5s, then slides down and stays away until remount
+     (fullscreen entry or channel/tune change via React key). */
+  animation: fullscreen-epg-hide 5s ease-in forwards;
+}
+@keyframes fullscreen-epg-hide {
+  0%, 90% { transform: translateY(0); }
+  100% { transform: translateY(110%); }
+}
+.fullscreen-epg-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+}
+.fullscreen-epg-channel {
+  font-size: clamp(20px, 3.4vmin, 38px);
+  font-weight: 700;
+}
+.fullscreen-epg-clock {
+  margin-left: auto;
+  font-size: clamp(16px, 2.6vmin, 28px);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.fullscreen-epg-now-label {
+  flex: none;
+  background: var(--accent);
+  color: #111;
+  font-weight: 700;
+  font-size: clamp(12px, 2vmin, 20px);
+  padding: 0.1em 0.45em;
+}
+.fullscreen-epg-now-title {
+  font-size: clamp(18px, 3vmin, 32px);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fullscreen-epg-next {
+  font-size: clamp(14px, 2.3vmin, 24px);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fullscreen-epg-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 0.35em;
+  font-size: clamp(13px, 2.1vmin, 21px);
+  color: var(--muted);
+}
+.preview-controls { display: flex; flex-direction: column; gap: 6px; }
+.preview-controls button { flex: 1; }
+
+/* ---- Appointments panel (collapsed by default; footer toggle) ---- */
+.appointments-bar {
+  flex: none;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: clamp(4px, 1vmin, 10px) clamp(6px, 1.5vmin, 14px);
+  margin-bottom: clamp(4px, 1vmin, 10px);
+}
+.appointments-bar ul { margin: 0.4em 0 0; padding-left: 1.2em; }
+
+/* ---- EPG grid fills remaining height ---- */
+.epg-fill {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: clamp(2px, 0.6vmin, 6px);
+}
+.epg-rows { scrollbar-width: thin; scrollbar-color: var(--cell) transparent; }
+.epg-rows::-webkit-scrollbar { width: 8px; }
+.epg-rows::-webkit-scrollbar-thumb { background: var(--cell); }
+.program-title {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  min-width: 0;
+  font-weight: 600;
+}
+.program-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.program-icon { flex: none; opacity: 0.75; }
+.program-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82em;
+  font-weight: 400;
+  opacity: 0.7;
+}
+.channel-row-selected .channel-name {
+  font-weight: 700;
+}
+.channel-num {
+  flex: none;
+  min-width: 1.7em;
+  text-align: right;
+  font-weight: 700;
+  font-size: clamp(16px, 2.6vmin, 26px);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.channel-name {
+  font-weight: 600;
+  font-size: clamp(13px, 2.1vmin, 21px);
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.channel-row-selected .channel-num { color: var(--accent); }
+/* Entire row the preview is tuned to: brightened fill + inset outline.
+   Distinct from selection (▶ inverted name chip in the label). */
+.channel-row-playing {
+  background: #3d3d3d;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.channel-row-playing .channel-num { color: var(--text); }
+
+/* ---- More info: full-screen description overlay ---- */
+.more-info-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow-y: auto;
+  background: var(--bg);
+  padding: clamp(10px, 2.5vmin, 28px);
+}
+.more-info-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.more-info-close {
+  position: relative;
+  z-index: 1;
+  float: right;
+}
+.more-info-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: clamp(12px, 3vmin, 32px);
+  align-items: flex-start;
+  max-width: 72rem;
+}
+.more-info-poster {
+  flex: none;
+  width: clamp(120px, 24vmin, 240px);
+  border: 1px solid var(--border);
+  background: #000;
+}
+.more-info-main { min-width: 0; }
+.more-info-kicker { color: var(--muted); font-size: clamp(12px, 1.9vmin, 18px); }
+.more-info-title {
+  margin: 0.15em 0 0;
+  font-weight: 600;
+  font-size: clamp(26px, 5vmin, 52px);
+  line-height: 1.1;
+}
+.more-info-subtitle { font-size: clamp(15px, 2.4vmin, 24px); color: var(--muted); margin-top: 0.2em; }
+.more-info-meta { margin-top: 0.6em; font-size: clamp(13px, 2vmin, 20px); }
+.more-info-scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 1.2em;
+  margin-top: 0.5em;
+  font-size: clamp(13px, 2vmin, 20px);
+}
+.more-info-overview {
+  margin: 1em 0 0;
+  font-size: clamp(15px, 2.4vmin, 24px);
+  line-height: 1.45;
+  max-width: 46em;
+}
+.more-info-loading { color: var(--muted); margin-top: 1em; }
+.more-info-error { color: var(--danger); margin-top: 1em; }
+.more-info-cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(10px, 2vmin, 22px);
+  margin-top: 1.2em;
+}
+.more-info-person { width: clamp(4.5rem, 12vmin, 7rem); text-align: center; }
+.more-info-avatar {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: var(--cell);
+  border: 1px solid var(--border);
+}
+.more-info-person-name { font-weight: 600; font-size: clamp(11px, 1.8vmin, 17px); margin-top: 0.3em; }
+.more-info-person-role { color: var(--muted); font-size: clamp(10px, 1.6vmin, 15px); }
+
+/* Narrow / 4:3-small screens: drop secondary text to protect program titles */
+@media (max-width: 700px) {
+  .watershed-label { display: none; }
+}

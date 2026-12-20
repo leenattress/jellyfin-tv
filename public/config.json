@@ -1,0 +1,56 @@
+{
+  "theme": {
+    "background": "#0a1428",
+    "accent": "#5ea8ff"
+  },
+  "seed": "",
+  "serverUrl": "",
+  "clientName": "jellyfin-channels",
+  "version": "1.0.0",
+  "deviceIdPrefix": "jellyfin-channels",
+  "fetchLimits": {
+    "movies": 0,
+    "series": 0,
+    "episodes": 0
+  },
+  "channels": [
+    { "id": "scifi", "num": 1, "name": "NEBULA ONE", "movieGenres": ["Science Fiction"], "seriesGenres": ["Sci-Fi & Fantasy"] },
+    { "id": "action", "num": 2, "name": "HIGH VELOCITY", "movieGenres": ["Action"], "seriesGenres": ["Action & Adventure"] },
+    { "id": "thriller", "num": 3, "name": "NIGHT HEAT", "movieGenres": ["Thriller", "Mystery"], "seriesGenres": ["Mystery"] },
+    { "id": "horror", "num": 4, "name": "CREATURE FEATURE", "movieGenres": ["Horror"], "seriesGenres": [] },
+    { "id": "comedy", "num": 5, "name": "LAFF CITY", "movieGenres": ["Comedy"], "seriesGenres": ["Comedy"] },
+    { "id": "drama", "num": 6, "name": "HEARTBEAT", "movieGenres": ["Drama"], "seriesGenres": ["Drama"] },
+    { "id": "family", "num": 7, "name": "KIDZ ZONE", "nightName": "RED ZONE", "movieGenres": ["Family", "Animation"], "seriesGenres": ["Animation", "Kids"] },
+    { "id": "retro", "num": 8, "name": "REELTIME CLASSICS", "movieGenres": [], "seriesGenres": [], "beforeYear": 2000 },
+    { "id": "skyline", "num": 9, "name": "SKYLINE ONE", "movieGenres": [], "seriesGenres": [], "all": true, "filmAt": "21:00" },
+    { "id": "networktwo", "num": 10, "name": "NETWORK TWO", "movieGenres": [], "seriesGenres": [], "general": true, "filmAt": "22:30" },
+    { "id": "scififantasy", "num": 11, "name": "SCI-FI FANTASY", "movieGenres": ["Science Fiction", "Fantasy"], "seriesGenres": ["Sci-Fi & Fantasy", "Fantasy"] }
+  ],
+  "generalMovieGenres": ["Drama", "Comedy", "Mystery", "Crime", "History", "Documentary", "Romance"],
+  "watershedHour": 21,
+  "watershedSafeMaxLevel": 2,
+  "unratedLevel": 1,
+  "ratingLevels": {
+    "0": ["U", "G", "TV-Y", "TV-G"],
+    "1": ["PG", "TV-PG", "NR", "NOT RATED"],
+    "2": ["12", "12A", "PG-13", "TV-14"],
+    "3": ["15", "R"],
+    "4": ["18", "NC-17", "X", "TV-MA"]
+  },
+  "fallbackMovieSec": 5400,
+  "fallbackEpisodeSec": 2580,
+  "minRealRuntimeSec": 600,
+  "windowHours": 4,
+  "slotMinutes": 30,
+  "windowStartOffsetMinutes": -30,
+  "guideStepHours": 1,
+  "guideJumpHours": 3,
+  "playback": {
+    "mode": "auto",
+    "maxStreamingBitrate": 140000000,
+    "allowVideoStreamCopy": false,
+    "allowAudioStreamCopy": false,
+    "directPlayProfiles": null,
+    "transcodingProfiles": null
+  }
+}

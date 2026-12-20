@@ -1,0 +1,450 @@
+import { useState, useEffect, useRef, useCallback } from 'react'
+import { CHANNELS, configureChannels, configureProgramming, configureGuide, clearScheduleCache, WATERSHED_HOUR, WINDOW_MS, SLOT_MS, WINDOW_START_OFFSET_MS, GUIDE_STEP_MS, GUIDE_JUMP_MS, programsInWindow, useNowMs, fmtTime, channelDisplayName } from './epg.js'
+import {
+  cleanBase,
+  authenticate,
+  fetchViews,
+  fetchEpgData,
+  fetchPlaybackUrl,
+  configureJellyfin,
+} from './lib/jellyfin.js'
+import { useHlsPlayback } from './hooks/useHlsPlayback.js'
+import { useChannelKeys } from './hooks/useChannelKeys.js'
+import LoginForm from './components/LoginForm.jsx'
+import ChannelInfo from './components/ChannelInfo.jsx'
+import PreviewPlayer from './components/PreviewPlayer.jsx'
+import MoreInfo from './components/MoreInfo.jsx'
+import { startWhiteNoise, stopWhiteNoise } from './lib/whiteNoise.js'
+import AppointmentForm from './components/AppointmentForm.jsx'
+import EpgGrid from './components/EpgGrid.jsx'
+
+function loadLastChannel() {
+  // Range-clamped after config loads (lineup comes from config.json).
+  try {
+    const n = Number(localStorage.getItem('epg_last_channel'))
+    return Number.isInteger(n) && n >= 0 ? n : 0
+  } catch { return 0 }
+}
+
+export default function App() {
+  const [serverUrl, setServerUrl] = useState(() => {
+    try { return localStorage.getItem('jellyfin_channels_server_url') || '' } catch { return '' }
+  })
+  const [configReady, setConfigReady] = useState(false)
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [user, setUser] = useState(null)
+  const [token, setToken] = useState('')
+  const [error, setError] = useState('')
+  const [status, setStatus] = useState('')
+  const [nowPlaying, setNowPlaying] = useState(null)
+  const [showInfo, setShowInfo] = useState(false)
+  const [tuning, setTuning] = useState(false)
+  const videoRef = useRef(null)
+  const hlsRef = useRef(null)
+  const playerWrapRef = useRef(null)
+
+  const [selectedChannel, setSelectedChannel] = useState(() => loadLastChannel())
+  const [lastChannel, setLastChannel] = useState(() => loadLastChannel())
+  const autoTuneRef = useRef(null)
+  const [pools, setPools] = useState(null)
+  const [allEpisodes, setAllEpisodes] = useState([])
+  const [seriesNames, setSeriesNames] = useState([])
+  const [appointments, setAppointments] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('epg_appointments') || '[]') } catch { return [] }
+  })
+  const [showAppointments, setShowAppointments] = useState(false)
+  const [fetchProgress, setFetchProgress] = useState(null)
+  const [viewsList, setViewsList] = useState([])
+  const [windowShiftMs, setWindowShiftMs] = useState(0)
+  const nowMs = useNowMs(!!user)
+
+  // Runtime config: fetched before anything renders for real, so a
+  // mounted config.json (Docker volume) applies without a rebuild.
+  useEffect(() => {
+    let cancelled = false
+    fetch('config.json', { cache: 'no-store' })
+      .then(res => (res.ok ? res.json() : {}))
+      .catch(() => ({}))
+      .then((cfg) => {
+        if (cancelled) return
+        // A previously connected server (localStorage) beats the config default.
+        let storedServer = null
+        try { storedServer = localStorage.getItem('jellyfin_channels_server_url') } catch { /* private mode */ }
+        if (cfg.serverUrl && !storedServer) setServerUrl(cfg.serverUrl)
+        configureChannels(cfg.channels, cfg.generalMovieGenres)
+        configureProgramming(cfg)
+        configureGuide(cfg)
+        if (cfg.theme?.background) document.documentElement.style.setProperty('--bg', cfg.theme.background)
+        if (cfg.theme?.accent) document.documentElement.style.setProperty('--accent', cfg.theme.accent)
+        configureJellyfin(cfg)
+        // Clamp indexes to the configured lineup length.
+        if (CHANNELS.length) {
+          setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
+          setLastChannel(s => Math.min(s, CHANNELS.length - 1))
+        }
+        setConfigReady(true)
+      })
+    return () => { cancelled = true }
+  }, [])
+
+  useEffect(() => {
+    try { localStorage.setItem('epg_appointments', JSON.stringify(appointments)) } catch { /* private mode */ }
+  }, [appointments])
+
+  useEffect(() => {
+    try { localStorage.setItem('epg_last_channel', String(lastChannel)) } catch { /* private mode */ }
+  }, [lastChannel])
+
+  // Stable callback: useHlsPlayback lists onError in its effect deps,
+  // so an inline arrow here would tear down + restart HLS every render.
+  const handlePlaybackError = useCallback((msg) => {
+    setError(msg)
+    setTuning(false)
+    stopWhiteNoise()
+  }, [])
+
+  useHlsPlayback({ nowPlaying, videoRef, hlsRef, onError: handlePlaybackError })
+
+  // Appointments may reference a series outside the channel's genre pool;
+  // pull those episodes in so scheduleForDay can resolve the slot.
+  function resolvePool(channelId) {
+    const pool = pools?.[channelId] || []
+    const names = new Set(appointments.filter(a => a.channelId === channelId).map(a => a.seriesName))
+    if (!names.size) return pool
+    const ids = new Set(pool.map(p => p.id))
+    return [...pool, ...allEpisodes.filter(e => names.has(e.seriesName) && !ids.has(e.id))]
+  }
+
+  async function playItem(item, offsetSec = 0, channelIndex = null, program = null, live = false) {
+    const raw = item.raw || item
+    const base = cleanBase(serverUrl)
+    setError('')
+    setTuning(true)
+    startWhiteNoise()
+    const tuneLabel = channelIndex != null && CHANNELS[channelIndex]
+      ? channelDisplayName(CHANNELS[channelIndex], nowMs)
+      : raw.Name
+    if (raw.Type !== 'Audio') setStatus(`Tuning to ${tuneLabel}…`)
+    try {
+      const { url, isAudio } = await fetchPlaybackUrl(base, username, token, user.Id, raw, offsetSec)
+      setNowPlaying({
+        item: raw, url, isAudio, startOffsetSec: offsetSec, channelIndex, live,
+        startMs: program?.startMs ?? null, endMs: program?.endMs ?? null,
+      })
+      if (isAudio) { setTuning(false); stopWhiteNoise() }
+      setStatus(isAudio ? `Playing: ${raw.Name}` : `Tuning to ${tuneLabel}…`)
+    } catch (err) {
+      setError(err.message)
+      setStatus('')
+      setTuning(false)
+      stopWhiteNoise()
+    }
+  }
+
+  function liveProgram(channelIndex) {
+    const ch = CHANNELS[channelIndex]
+    if (!ch) return null
+    return programsInWindow(ch.id, resolvePool(ch.id), nowMs - 3600000, nowMs + 3600000, appointments)
+      .find(p => nowMs >= p.startMs && nowMs < p.endMs) || null
+  }
+
+  function playLive(channelIndex) {
+    const program = liveProgram(channelIndex)
+    if (!program) {
+      setStatus(`Nothing live on ${CHANNELS[channelIndex]?.name} right now`)
+      return
+    }
+    setLastChannel(channelIndex)
+    playItem(program.item, (nowMs - program.startMs) / 1000, channelIndex, program, true)
+  }
+
+  // Always-on preview: tune to the last channel's live program on load
+  // and roll to the next program when the current one ends. Guarded by
+  // autoTuneRef so Stop/manual tunes are not overridden every tick.
+  useEffect(() => {
+    if (!user || !pools) return
+    const previewExpired = nowPlaying && nowPlaying.live && nowPlaying.channelIndex === lastChannel
+      && nowPlaying.endMs && nowMs >= nowPlaying.endMs
+    if (nowPlaying && !previewExpired) return
+    const program = liveProgram(lastChannel)
+    if (!program) return
+    const key = `${lastChannel}|${program.startMs}`
+    if (autoTuneRef.current === key) return
+    autoTuneRef.current = key
+    playItem(program.item, (nowMs - program.startMs) / 1000, lastChannel, program, true)
+  }, [user, pools, allEpisodes, appointments, lastChannel, nowPlaying, nowMs]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useChannelKeys({
+    enabled: !!user && !!pools,
+    nowPlaying,
+    selectedChannel,
+    onPlayLive: playLive,
+    onSelectChannel: setSelectedChannel,
+    onShiftWindow: (deltaMs) => setWindowShiftMs(s => s + deltaMs),
+  })
+
+  function stopPlayer() {
+    if (nowPlaying) autoTuneRef.current = `${nowPlaying.channelIndex}|${nowPlaying.startMs}`
+    try { videoRef.current?.pause() } catch { /* already gone */ }
+    hlsRef.current?.destroy()
+    hlsRef.current = null
+    try { if (document.fullscreenElement) document.exitFullscreen() } catch { /* ignore */ }
+    setNowPlaying(null)
+    setTuning(false)
+    stopWhiteNoise()
+    setStatus('Stopped')
+  }
+
+  function watchFullscreen() {
+    const video = videoRef.current
+    if (!video) return
+    const unmute = () => {
+      video.muted = false
+      video.volume = 1
+      video.play().catch(() => {})
+    }
+    unmute()
+    try {
+      playerWrapRef.current?.requestFullscreen?.()
+        .then(unmute)
+        .catch(() => {})
+    } catch { /* not allowed */ }
+  }
+
+  async function loadEpg(base, tokenValue, viewsList) {
+    try {
+      setStatus('Loading EPG data…')
+      setFetchProgress(0)
+      clearScheduleCache()
+      const data = await fetchEpgData(base, username, tokenValue, viewsList, (p) => {
+        setFetchProgress(p)
+        setStatus(`Loading EPG data… ${Math.round(p * 100)}%`)
+      })
+      console.log('[EPG] pools:', Object.fromEntries(Object.entries(data.pools).map(([id, pool]) => [id, pool.length])))
+      setPools(data.pools)
+      setAllEpisodes(data.allEpisodes)
+      setSeriesNames(data.seriesNames)
+      setStatus(`Logged in as ${username} — EPG ready`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setFetchProgress(null)
+    }
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault()
+    setError('')
+    const base = cleanBase(serverUrl)
+    try {
+      setStatus('Logging in…')
+      const auth = await authenticate(base, username, password)
+      try { localStorage.setItem('jellyfin_channels_server_url', base) } catch { /* private mode */ }
+      setToken(auth.AccessToken)
+      setUser(auth.User)
+      setStatus('Fetching libraries…')
+      const viewsList = await fetchViews(base, username, auth.AccessToken, auth.User.Id)
+      setViewsList(viewsList)
+      setStatus(`Logged in as ${auth.User.Name}`)
+      await loadEpg(base, auth.AccessToken, viewsList)
+    } catch (err) {
+      setError(err.message)
+      setStatus('')
+      setUser(null)
+    }
+  }
+
+  function handleLogout() {
+    stopPlayer()
+    setUser(null)
+    setToken('')
+    setError('')
+    setStatus('')
+    setPassword('')
+    setPools(null)
+    setAllEpisodes([])
+    setSeriesNames([])
+    setViewsList([])
+    setWindowShiftMs(0)
+    setShowAppointments(false)
+  }
+
+  function handleRefetch() {
+    if (!user || !token || !viewsList.length) return
+    loadEpg(cleanBase(serverUrl), token, viewsList)
+  }
+
+  function handleProgramClick(program, channelIndex) {
+    setSelectedChannel(channelIndex)
+    const isLiveNow = nowMs >= program.startMs && nowMs < program.endMs
+    const offsetSec = isLiveNow ? (nowMs - program.startMs) / 1000 : 0
+    if (isLiveNow) setLastChannel(channelIndex)
+    playItem(program.item, offsetSec, channelIndex, program, isLiveNow)
+  }
+
+  function channelPrograms(channelIndex, fromMs, toMs) {
+    const ch = CHANNELS[channelIndex]
+    if (!ch) return []
+    return programsInWindow(ch.id, resolvePool(ch.id), fromMs, toMs, appointments)
+  }
+
+  const highlightedLive = channelPrograms(selectedChannel, nowMs - 3600000, nowMs + 3600000)
+    .find(p => nowMs >= p.startMs && nowMs < p.endMs) || null
+  const playingChannelIndex = nowPlaying?.channelIndex ?? lastChannel
+  const playingChannel = CHANNELS[playingChannelIndex]
+  const playingNext = channelPrograms(playingChannelIndex, nowMs, nowMs + 7200000)
+    .find(p => p.startMs > nowMs) || null
+  const nowTitle = nowPlaying
+    ? (nowPlaying.item.Type === 'Episode' ? (nowPlaying.item.SeriesName || nowPlaying.item.Name) : nowPlaying.item.Name)
+    : ''
+  const nextTitle = playingNext
+    ? (playingNext.item.type === 'Episode' ? (playingNext.item.seriesName || playingNext.item.name) : playingNext.item.name)
+    : ''
+  const nextInfo = playingNext ? `${fmtTime(playingNext.startMs)} ${nextTitle}` : ''
+
+
+  const windowStart = Math.floor(nowMs / SLOT_MS) * SLOT_MS + WINDOW_START_OFFSET_MS + windowShiftMs
+  const windowEnd = windowStart + WINDOW_MS
+
+  if (!configReady) {
+    return (
+      <main className="app-shell">
+        <div className="loading-screen">Loading…</div>
+      </main>
+    )
+  }
+
+  if (!CHANNELS.length) {
+    return (
+      <main className="app-shell">
+        <div className="loading-screen">No channels configured — check config.json</div>
+      </main>
+    )
+  }
+
+  if (!user) {
+    return (
+      <main className="app-shell">
+        <section className="login-screen">
+          <div className="login-card">
+            <h1>Jellyfin Channels</h1>
+            <LoginForm
+              serverUrl={serverUrl}
+              onServerUrlChange={setServerUrl}
+              username={username}
+              onUsernameChange={setUsername}
+              password={password}
+              onPasswordChange={setPassword}
+              onSubmit={handleLogin}
+            />
+            <div className="login-status">{status}</div>
+            {error && <div className="login-error">{error}</div>}
+          </div>
+        </section>
+      </main>
+    )
+  }
+
+  return (
+    <main className="app-shell">
+      {pools && (
+        <div className="sub-header">
+          <ChannelInfo
+            highlightedChannel={CHANNELS[selectedChannel]}
+            highlightedLive={highlightedLive}
+            nowMs={nowMs}
+          />
+          <PreviewPlayer
+            nowPlaying={nowPlaying}
+            videoRef={videoRef}
+            playerWrapRef={playerWrapRef}
+            onWatch={watchFullscreen}
+            onMoreInfo={() => setShowInfo(true)}
+            tuning={tuning}
+            channelNum={playingChannel?.num}
+            channelName={playingChannel ? channelDisplayName(playingChannel, nowMs) : ''}
+            nowTitle={nowTitle}
+            nextInfo={nextInfo}
+            nowMs={nowMs}
+            onPlaying={() => {
+              setTuning(false)
+              stopWhiteNoise()
+              if (nowPlaying) setStatus(`Playing: ${nowPlaying.item.Name}`)
+            }}
+          />
+        </div>
+      )}
+
+      <section className="app-main">
+        {!pools ? (
+          <div className="loading-screen">
+            <div>{status || error || 'Loading EPG…'}</div>
+            {fetchProgress != null && (
+              <div className="loading-bar">
+                <div className="loading-bar-fill" style={{ width: `${Math.round(fetchProgress * 100)}%` }} />
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="epg-column">
+              {showAppointments && (
+                <AppointmentForm
+                  seriesNames={seriesNames}
+                  appointments={appointments}
+                  onAdd={a => setAppointments(prev => [...prev, a])}
+                  onRemove={index => setAppointments(prev => prev.filter((_, n) => n !== index))}
+                />
+              )}
+              <EpgGrid
+                appointments={appointments}
+                nowMs={nowMs}
+                windowStart={windowStart}
+                windowEnd={windowEnd}
+                selectedChannel={selectedChannel}
+                playingChannel={playingChannelIndex}
+                resolvePool={resolvePool}
+                onProgramClick={handleProgramClick}
+                onSelectChannel={setSelectedChannel}
+              />
+            </div>
+          </>
+        )}
+      </section>
+
+      <footer className="app-footer">
+        <button type="button" onClick={() => setWindowShiftMs(s => s - GUIDE_STEP_MS)}>◀ {GUIDE_STEP_MS / 3600000}h</button>
+        <button type="button" onClick={() => setWindowShiftMs(s => s + GUIDE_STEP_MS)}>+{GUIDE_STEP_MS / 3600000}h ▶</button>
+        <button type="button" onClick={() => setWindowShiftMs(s => s + GUIDE_JUMP_MS)}>+{GUIDE_JUMP_MS / 3600000}h ▶▶</button>
+        <button type="button" onClick={() => setWindowShiftMs(0)}>Now</button>
+        <span className="footer-range">
+          {fmtTime(windowStart)}–{fmtTime(windowEnd)}
+          {windowShiftMs !== 0 ? ` (${windowShiftMs > 0 ? '+' : ''}${windowShiftMs / 3600000}h)` : ''}
+        </span>
+        <button type="button" onClick={() => setShowAppointments(v => !v)} aria-expanded={showAppointments}>
+          {showAppointments ? 'Hide appointments' : 'Appointments'}
+        </button>
+        <span className="footer-status" style={error ? { color: 'var(--danger)' } : undefined}>
+          {error || status}
+        </span>
+        <span className="footer-hints">
+          ↑↓ highlight · Enter tune preview · ←/→ guide · {new Date(nowMs).toLocaleTimeString()} · dashed {String(WATERSHED_HOUR).padStart(2, '0')}:00 watershed
+        </span>
+        <button type="button" onClick={handleRefetch} disabled={!pools}>Refetch</button>
+        <button type="button" className="logout-link" onClick={handleLogout}>Logout</button>
+      </footer>
+
+      {showInfo && nowPlaying && (
+        <MoreInfo
+          item={nowPlaying.item}
+          base={cleanBase(serverUrl)}
+          username={username}
+          token={token}
+          userId={user.Id}
+          onClose={() => setShowInfo(false)}
+        />
+      )}
+    </main>
+  )
+}
