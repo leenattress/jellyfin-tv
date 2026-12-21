@@ -32,7 +32,7 @@ Works out of the box with a built-in channel lineup, and the lineup is entirely 
   <ExtraSearchTerms>jellyfin epg tv guide channels linear tv</ExtraSearchTerms>
 
   <!-- Optional system requirements text -->
-  <Requires>A running Jellyfin server reachable from this container. No config file needed for the default lineup; optional SEED / SERVER_URL / WATERSHED_HOUR variables below apply when no config.json exists in the config folder.</Requires>
+  <Requires>A running Jellyfin server reachable from this container. No config file needed for the default lineup; optional SEED / SERVER_URL / WATERSHED_HOUR / TUNING_NOISE_* variables below apply when no config.json exists in the config folder.</Requires>
 
   <!-- Optional changelog text -->
   <Changes>Initial release</Changes>
@@ -52,4 +52,6 @@ Works out of the box with a built-in channel lineup, and the lineup is entirely 
   <Config Name="Seed" Target="SEED" Default="" Description="Schedule seed: any string. Change it to reshuffle every channel; same seed = identical guide. Only used when no config.json exists in the Config folder." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="Server URL" Target="SERVER_URL" Default="" Description="Jellyfin URL pre-filled on the login screen (empty = user types it). Only used when no config.json exists in the Config folder." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="Watershed hour" Target="WATERSHED_HOUR" Default="21" Description="Hour (0-23) after which adult-rated filler may start. Only used when no config.json exists in the Config folder." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Tuning hiss" Target="TUNING_NOISE_ENABLED" Default="false" Description="Play the channel hiss sound while tuning (true/false). Off by default; the visual static still shows. Only used when no config.json exists in the Config folder; the in-app Settings page can override it per browser." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Tuning hiss volume" Target="TUNING_NOISE_VOLUME" Default="0.035" Description="Hiss volume/gain (0-0.5). Only used when no config.json exists in the Config folder." Type="Variable" Display="advanced" Required="false" Mask="false"/>
 </Container>

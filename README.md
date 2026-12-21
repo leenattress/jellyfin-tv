@@ -18,7 +18,8 @@ Precedence, highest first:
    channels editor plus every other config key below; saved per-browser
    in `localStorage`, merged over `config.json`.
 2. **`config.json`** in the config folder (see below).
-3. **Env vars** `SEED` / `SERVER_URL` / `WATERSHED_HOUR` — used by the
+3. **Env vars** `SEED` / `SERVER_URL` / `WATERSHED_HOUR` /
+   `TUNING_NOISE_ENABLED` / `TUNING_NOISE_VOLUME` — used by the
    container entrypoint to generate that `config.json` when none exists.
 4. **Built-in defaults** in code.
 

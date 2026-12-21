@@ -5,8 +5,9 @@
 #   1. $CONFIG_DIR/config.json (default /config/config.json) if present —
 #      copied over the baked-in config so a mounted file always wins.
 #   2. Otherwise a minimal config generated from SEED / SERVER_URL /
-#      WATERSHED_HOUR env vars (everything else falls back to in-code
-#      defaults, including the built-in channel lineup). The generated
+#      WATERSHED_HOUR / TUNING_NOISE_ENABLED / TUNING_NOISE_VOLUME env
+#      vars (everything else falls back to in-code defaults, including
+#      the built-in channel lineup). The generated
 #      file is also saved to $CONFIG_DIR/config.json when writable, so
 #      it can be edited on the host and picked up on the next start.
 #
@@ -36,12 +37,23 @@ case "$WATERSHED" in
 esac
 if [ "$WATERSHED" -gt 23 ] 2>/dev/null; then WATERSHED=21; fi
 
+NOISE_ENABLED=false
+case "${TUNING_NOISE_ENABLED:-false}" in
+  true) NOISE_ENABLED=true ;;
+esac
+
+NOISE_VOLUME="${TUNING_NOISE_VOLUME:-0.035}"
+case "$NOISE_VOLUME" in
+  ''|*[!0-9.]*) NOISE_VOLUME=0.035 ;;
+esac
+
 TMP_CONFIG=$(mktemp 2>/dev/null || echo /tmp/jellyfin-config.json)
 {
   printf '{\n'
   printf '  "seed": "%s",\n' "$SEED_ESCAPED"
   printf '  "serverUrl": "%s",\n' "$SERVER_URL_ESCAPED"
-  printf '  "watershedHour": %s\n' "$WATERSHED"
+  printf '  "watershedHour": %s,\n' "$WATERSHED"
+  printf '  "tuningNoise": { "enabled": %s, "volume": %s }\n' "$NOISE_ENABLED" "$NOISE_VOLUME"
   printf '}\n'
 } > "$TMP_CONFIG" 2>/dev/null || exit 0
 # mktemp files are 0600; nginx workers (nginx user) must be able to read it
