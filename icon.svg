@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Jellyfin Channels icon</title>
+  <desc id="desc">A television set with an antenna and play button, for the Jellyfin Channels linear TV and programme guide app.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a1428"/>
+      <stop offset="100%" stop-color="#12264a"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="48" fill="url(#bg)"/>
+  <!-- antenna -->
+  <path d="M128 78 84 38M128 78l44-40" fill="none" stroke="#5ea8ff" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="84" cy="38" r="8" fill="#5ea8ff"/>
+  <circle cx="172" cy="38" r="8" fill="#5ea8ff"/>
+  <!-- screen -->
+  <rect x="48" y="78" width="160" height="112" rx="14" fill="none" stroke="#5ea8ff" stroke-width="10"/>
+  <!-- play -->
+  <path d="M112 106v56l48-28z" fill="#5ea8ff"/>
+  <!-- stand -->
+  <path d="M100 206h56M128 190v16" fill="none" stroke="#5ea8ff" stroke-width="10" stroke-linecap="round"/>
+</svg>

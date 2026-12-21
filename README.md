@@ -12,6 +12,25 @@ to change it. In Docker, mount your own over the shipped default:
 docker run -d -p 7777:7777 -v "$PWD/my-config.json:/usr/share/nginx/html/config.json:ro" jellyfin-channels
 ```
 
+## Unraid (Community Apps)
+
+Unraid metadata lives at the repo root, following the
+[unraid-community-apps-starter](https://github.com/unraid/unraid-community-apps-starter)
+layout:
+
+- `ca_profile.xml` — repository profile shown in Community Apps.
+- `templates/jellyfin-channels.xml` — Docker template (port `7777`, and a
+  read-only `/usr/share/nginx/html/config.json` path mount defaulting to
+  `/mnt/user/appdata/jellyfin-channels/config.json`). The image is a static
+  nginx build, so no `PUID`/`PGID` variables are offered.
+- `icon.svg` — app/repository icon referenced by both files above.
+
+URLs point at `github.com/leenattress/jellyfin-tv`. Still TODO before
+submitting via the Community Apps Validate/Scan flow: publish the image
+referenced by `Repository` (`ghcr.io/leenattress/jellyfin-tv`), replace the
+`YOUR_SUPPORT_TOPIC` forum placeholder, and add an OSI-approved `LICENSE`
+file.
+
 Defaults live in `public/config.json`:
 
 | Key | Meaning |

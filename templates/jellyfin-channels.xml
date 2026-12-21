@@ -1,0 +1,50 @@
+<Container version="2">
+  <Name>jellyfin-channels</Name>
+  <Repository>ghcr.io/leenattress/jellyfin-tv:latest</Repository>
+  <Registry>https://ghcr.io/leenattress/jellyfin-tv</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+
+  <!-- App icon -->
+  <Icon>https://raw.githubusercontent.com/leenattress/jellyfin-tv/main/icon.svg</Icon>
+
+  <!-- NOTE: The port in the entry ALWAYS refers to the container port, not the host port -->
+  <WebUI>http://[IP]:[PORT:7777]</WebUI>
+
+  <!-- Plain text description -->
+  <Overview>Fake linear TV channels and a full programme guide (EPG) built from your Jellyfin library. Log in with your Jellyfin server URL and account, then browse a cable-style guide of genre channels scheduled around the clock from your movies and series.
+
+The lineup is entirely yours: edit the mounted config.json to define channels by genre, era, or a general pool, pin a nightly film, and set a watershed for adult-rated filler — no rebuild needed to reshuffle the schedule. Aim for over 24 hours of runtime per channel pool or programmes will repeat within a day.</Overview>
+
+  <!-- NOTE: Either Support or Project is REQUIRED -->
+  <Support>https://forums.unraid.net/topic/YOUR_SUPPORT_TOPIC</Support>
+  <Project>https://github.com/leenattress/jellyfin-tv</Project>
+
+  <!-- Raw URL to this exact template file -->
+  <TemplateURL>https://raw.githubusercontent.com/leenattress/jellyfin-tv/main/templates/jellyfin-channels.xml</TemplateURL>
+
+  <!-- Readme first file -->
+  <ReadMe>https://raw.githubusercontent.com/leenattress/jellyfin-tv/main/README.md</ReadMe>
+
+  <Category>MediaApp:Video</Category>
+
+  <!-- Optional extra app search terms -->
+  <ExtraSearchTerms>jellyfin epg tv guide channels linear tv</ExtraSearchTerms>
+
+  <!-- Optional system requirements text -->
+  <Requires>A running Jellyfin server reachable from this container. Edit the mounted config.json on the host to define your channel lineup.</Requires>
+
+  <!-- Optional changelog text -->
+  <Changes>Initial release</Changes>
+
+  <!-- Optional date (YYYY-MM-DD or YYYY-MM-DD HH:MM:SS) -->
+  <Date>2026-12-21</Date>
+
+  <MinVer>6.1</MinVer>
+  <MaxVer>7.3</MaxVer>
+
+  <!-- v2 templates define ports/paths/variables with Config entries -->
+  <!-- NOTE: the image is a static nginx build; PUID/PGID are not supported and are intentionally omitted -->
+  <Config Name="WebUI" Target="7777" Default="7777" Mode="tcp" Description="HTTP port for the WebUI." Type="Port" Display="always" Required="true" Mask="false"/>
+  <Config Name="Config" Target="/usr/share/nginx/html/config.json" Default="/mnt/user/appdata/jellyfin-channels/config.json" Mode="ro" Description="Channel lineup and app settings, fetched at startup. Copy the shipped default config.json here and edit it; no rebuild needed to change it." Type="Path" Display="always" Required="false" Mask="false"/>
+</Container>

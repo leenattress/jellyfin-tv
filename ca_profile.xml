@@ -1,0 +1,14 @@
+<CommunityApplications>
+  <!-- Required profile -->
+  <Profile>Jellyfin Channels turns your Jellyfin movie and TV libraries into fake linear TV channels with a full electronic programme guide (EPG).
+
+Build your own channel lineup in `config.json` — channel names, numbers, genres, nightly films, and family/adult watersheds are all configurable at runtime, with no rebuild needed.
+
+This repository ships the Docker app template under `templates/`. See the README for configuration and channel-building docs, and open an issue or use the support forum link for help.</Profile>
+  <!-- Optional icon -->
+  <Icon>https://raw.githubusercontent.com/leenattress/jellyfin-tv/main/icon.svg</Icon>
+  <!-- Optional web page -->
+  <WebPage>https://github.com/leenattress/jellyfin-tv</WebPage>
+  <!-- Optional support link -->
+  <Forum>https://forums.unraid.net/topic/YOUR_SUPPORT_TOPIC</Forum>
+</CommunityApplications>
