@@ -107,6 +107,8 @@ in `src/epg.js` for the lineup):
 | `playback` | `{mode, maxStreamingBitrate, allowVideoStreamCopy, allowAudioStreamCopy, directPlayProfiles, transcodingProfiles}`. `mode`: `auto` = direct-play when server says browser supports it, else transcode; `transcode` = always HLS transcode; `direct` = never transcode (errors if unsupported). Profiles `null` = built-in defaults, or supply Jellyfin DeviceProfile arrays |
 | `tuningNoise` | `{enabled, volume}` — channel hiss sound while tuning. **`enabled` defaults to `false`** (visual static still shows); `volume` is gain 0–0.5, default `0.035` |
 
+**Audio & subtitle selection:** under the preview, **Audio** and **Subtitles** selectors appear whenever the current item has multiple audio tracks or embedded subtitle tracks (★ = server default). Changing either re-tunes the same programme at the same position with the chosen stream indexes (honoured server-side when transcoding; best-effort via the browser's track APIs on direct play). Chosen languages are remembered per browser (`localStorage`, also editable under Settings → Audio & subtitle defaults) and applied to future items. **Embedded subtitles only** — external subtitle files are ignored for now, and selectors live in the preview controls (not inside fullscreen).
+
 All Movies/TVShows libraries on the account are merged.
 
 ## Building your own channels

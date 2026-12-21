@@ -146,7 +146,20 @@ export default function App() {
     return [...pool, ...allEpisodes.filter(e => names.has(e.seriesName) && !ids.has(e.id))]
   }
 
-  async function playItem(item, offsetSec = 0, channelIndex = null, program = null, live = false) {
+  // Per-browser audio/subtitle language preferences (stream indexes
+  // vary per title, languages don't). subtitleLanguage 'off' = none.
+  function readStreamPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem('jellyfin_channels_stream_prefs') || '{}')
+      return { audioLanguage: p.audioLanguage ?? null, subtitleLanguage: p.subtitleLanguage ?? null }
+    } catch { return { audioLanguage: null, subtitleLanguage: null } }
+  }
+
+  function writeStreamPrefs(prefs) {
+    try { localStorage.setItem('jellyfin_channels_stream_prefs', JSON.stringify(prefs)) } catch { /* private mode */ }
+  }
+
+  async function playItem(item, offsetSec = 0, channelIndex = null, program = null, live = false, selection = null) {
     const raw = item.raw || item
     const base = cleanBase(serverUrl)
     setError('')
@@ -157,10 +170,15 @@ export default function App() {
       : raw.Name
     if (raw.Type !== 'Audio') setStatus(`Tuning to ${tuneLabel}…`)
     try {
-      const { url, isAudio } = await fetchPlaybackUrl(base, username, token, user.Id, raw, offsetSec)
+      const result = await fetchPlaybackUrl(base, username, token, user.Id, raw, offsetSec, selection, selection ? null : readStreamPrefs())
+      const { url, isAudio } = result
       setNowPlaying({
         item: raw, url, isAudio, startOffsetSec: offsetSec, channelIndex, live,
         startMs: program?.startMs ?? null, endMs: program?.endMs ?? null,
+        audioStreams: result.audioStreams || [],
+        subtitleStreams: result.subtitleStreams || [],
+        audioStreamIndex: result.audioStreamIndex ?? null,
+        subtitleStreamIndex: result.subtitleStreamIndex ?? null,
       })
       if (isAudio) { setTuning(false); stopWhiteNoise() }
       setStatus(isAudio ? `Playing: ${raw.Name}` : `Tuning to ${tuneLabel}…`)
@@ -170,6 +188,36 @@ export default function App() {
       setTuning(false)
       stopWhiteNoise()
     }
+  }
+
+  // Re-tune the current item with an explicit stream selection from the
+  // preview selectors, preserving playback position, and remember the
+  // chosen languages as preferences for future items.
+  function handleStreamChange(kind, value) {
+    if (!nowPlaying || nowPlaying.isAudio) return
+    const audioStreams = nowPlaying.audioStreams || []
+    const subtitleStreams = nowPlaying.subtitleStreams || []
+    let audioStreamIndex = nowPlaying.audioStreamIndex
+    let subtitleStreamIndex = nowPlaying.subtitleStreamIndex
+    const prefs = readStreamPrefs()
+    if (kind === 'audio') {
+      audioStreamIndex = Number(value)
+      const s = audioStreams.find(x => x.index === audioStreamIndex)
+      prefs.audioLanguage = s ? (s.language || s.title) : null
+    } else {
+      subtitleStreamIndex = value === '' ? -1 : Number(value)
+      const s = subtitleStreams.find(x => x.index === subtitleStreamIndex)
+      prefs.subtitleLanguage = subtitleStreamIndex < 0 ? 'off' : (s ? (s.language || s.title) : null)
+    }
+    writeStreamPrefs(prefs)
+    const offsetSec = (nowPlaying.live && nowPlaying.startMs != null)
+      ? Math.max(0, (Date.now() - nowPlaying.startMs) / 1000)
+      : (videoRef.current?.currentTime ?? nowPlaying.startOffsetSec ?? 0)
+    const program = nowPlaying.live && nowPlaying.startMs != null
+      ? { item: nowPlaying.item, startMs: nowPlaying.startMs, endMs: nowPlaying.endMs }
+      : null
+    playItem(nowPlaying.item, offsetSec, nowPlaying.channelIndex, program, nowPlaying.live,
+      { audioStreamIndex, subtitleStreamIndex })
   }
 
   function liveProgram(channelIndex) {
@@ -469,6 +517,7 @@ export default function App() {
             nowTitle={nowTitle}
             nextInfo={nextInfo}
             nowMs={nowMs}
+            onStreamChange={handleStreamChange}
             onPlaying={() => {
               setTuning(false)
               stopWhiteNoise()
@@ -499,6 +548,8 @@ export default function App() {
                   effectiveConfig={effectiveConfig}
                   serverUrl={serverUrl}
                   poolSizes={pools ? Object.fromEntries(Object.entries(pools).map(([id, pool]) => [id, pool.length])) : null}
+                  streamPrefs={readStreamPrefs()}
+                  onSaveStreamPrefs={p => { writeStreamPrefs({ ...readStreamPrefs(), ...p }); setStatus('Audio/subtitle defaults saved in this browser') }}
                   onSaveChannels={applyConfigOverride}
                   onSaveSettings={partial => applyConfigOverride(partial, { close: false })}
                   onReset={handleResetConfig}

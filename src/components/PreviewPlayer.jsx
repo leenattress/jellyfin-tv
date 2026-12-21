@@ -7,7 +7,11 @@ import { fmtTime } from '../epg.js'
 // with sound; More info opens the full-screen description. While a
 // channel is tuning the screen shows static instead of the old frame.
 // In fullscreen an EPG bar sits at the bottom (see index.css).
-export default function PreviewPlayer({ nowPlaying, videoRef, playerWrapRef, onWatch, onMoreInfo, tuning, onPlaying, channelNum, channelName, nowTitle, nextInfo, nowMs }) {
+function streamLabel(s) {
+  return s.title || [s.language, s.codec].filter(Boolean).join(' · ') || `Track ${s.index}`
+}
+
+export default function PreviewPlayer({ nowPlaying, videoRef, playerWrapRef, onWatch, onMoreInfo, tuning, onPlaying, channelNum, channelName, nowTitle, nextInfo, nowMs, onStreamChange }) {
   const [barEpoch, setBarEpoch] = useState(0)
 
   // Enter while fullscreen brings the EPG bar back (restart its cycle).
@@ -60,6 +64,35 @@ export default function PreviewPlayer({ nowPlaying, videoRef, playerWrapRef, onW
       <div className="preview-controls">
         <button type="button" onClick={onWatch} disabled={!nowPlaying || nowPlaying.isAudio}>Watch</button>
         <button type="button" onClick={onMoreInfo} disabled={!nowPlaying}>More info</button>
+        {nowPlaying && !nowPlaying.isAudio && (nowPlaying.audioStreams?.length > 1 || nowPlaying.subtitleStreams?.length > 0) && (
+          <div className="stream-selectors">
+            {nowPlaying.audioStreams?.length > 1 && (
+              <label>Audio:{' '}
+                <select
+                  value={nowPlaying.audioStreamIndex ?? ''}
+                  onChange={e => onStreamChange?.('audio', e.target.value)}
+                >
+                  {nowPlaying.audioStreams.map(s => (
+                    <option key={s.index} value={s.index}>{streamLabel(s)}{s.isDefault ? ' ★' : ''}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {nowPlaying.subtitleStreams?.length > 0 && (
+              <label>Subtitles:{' '}
+                <select
+                  value={nowPlaying.subtitleStreamIndex ?? -1}
+                  onChange={e => onStreamChange?.('subtitle', e.target.value)}
+                >
+                  <option value="">Off</option>
+                  {nowPlaying.subtitleStreams.map(s => (
+                    <option key={s.index} value={s.index}>{streamLabel(s)}{s.isDefault ? ' ★' : ''}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        )}
       </div>
     </aside>
   )
