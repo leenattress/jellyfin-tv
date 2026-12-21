@@ -4,18 +4,23 @@ import { useState, useEffect } from 'react'
 // override it, but a built-in default lineup ships in code so a fresh
 // install works with zero config. Genre names differ between movies
 // and TV in Jellyfin metadata, so channels list both.
+// Names reflect each pool's contents. Ids are stable slugs (saved
+// appointments and last-channel memory key on them) — rename freely,
+// never change an id. Ch.11 films are Fantasy-only so it doesn't
+// duplicate Ch.1's sci-fi films; series overlap is unavoidable since
+// Jellyfin tags series with the combined "Sci-Fi & Fantasy" genre.
 export const DEFAULT_CHANNELS = [
-  { id: 'scifi', num: 1, name: 'NEBULA ONE', movieGenres: ['Science Fiction'], seriesGenres: ['Sci-Fi & Fantasy'] },
-  { id: 'action', num: 2, name: 'HIGH VELOCITY', movieGenres: ['Action'], seriesGenres: ['Action & Adventure'] },
-  { id: 'thriller', num: 3, name: 'NIGHT HEAT', movieGenres: ['Thriller', 'Mystery'], seriesGenres: ['Mystery'] },
+  { id: 'scifi', num: 1, name: 'DEEP SPACE', movieGenres: ['Science Fiction'], seriesGenres: ['Sci-Fi & Fantasy'] },
+  { id: 'action', num: 2, name: 'FULL THROTTLE', movieGenres: ['Action'], seriesGenres: ['Action & Adventure'] },
+  { id: 'thriller', num: 3, name: 'SHADOW PLAY', movieGenres: ['Thriller', 'Mystery'], seriesGenres: ['Mystery'] },
   { id: 'horror', num: 4, name: 'CREATURE FEATURE', movieGenres: ['Horror'], seriesGenres: [] },
   { id: 'comedy', num: 5, name: 'LAFF CITY', movieGenres: ['Comedy'], seriesGenres: ['Comedy'] },
-  { id: 'drama', num: 6, name: 'HEARTBEAT', movieGenres: ['Drama'], seriesGenres: ['Drama'] },
-  { id: 'family', num: 7, name: 'KIDZ ZONE', nightName: 'RED ZONE', movieGenres: ['Family', 'Animation'], seriesGenres: ['Animation', 'Kids'] },
+  { id: 'drama', num: 6, name: 'CLOSE UP', movieGenres: ['Drama'], seriesGenres: ['Drama'] },
+  { id: 'family', num: 7, name: 'KIDZ ZONE', nightName: 'MOONLIGHT MATINEE', movieGenres: ['Family', 'Animation'], seriesGenres: ['Animation', 'Kids'] },
   { id: 'retro', num: 8, name: 'REELTIME CLASSICS', movieGenres: [], seriesGenres: [], beforeYear: 2000 },
-  { id: 'skyline', num: 9, name: 'SKYLINE ONE', movieGenres: [], seriesGenres: [], all: true, filmAt: '21:00' },
-  { id: 'networktwo', num: 10, name: 'NETWORK TWO', movieGenres: [], seriesGenres: [], general: true, filmAt: '22:30' },
-  { id: 'scififantasy', num: 11, name: 'SCI-FI FANTASY', movieGenres: ['Science Fiction', 'Fantasy'], seriesGenres: ['Sci-Fi & Fantasy', 'Fantasy'] },
+  { id: 'skyline', num: 9, name: 'THE MARQUEE', movieGenres: [], seriesGenres: [], all: true, filmAt: '21:00' },
+  { id: 'networktwo', num: 10, name: 'OVERFLOW', movieGenres: [], seriesGenres: [], general: true, filmAt: '22:30' },
+  { id: 'scififantasy', num: 11, name: 'SPELLBOUND', movieGenres: ['Fantasy'], seriesGenres: ['Sci-Fi & Fantasy', 'Fantasy'] },
 ]
 export const DEFAULT_GENERAL_MOVIE_GENRES = ['Drama', 'Comedy', 'Mystery', 'Crime', 'History', 'Documentary', 'Romance']
 

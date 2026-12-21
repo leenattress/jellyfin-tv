@@ -145,13 +145,13 @@ Retro (pre-2000 films only):
 Generalist with a nightly film at 21:00:
 
 ```json
-{ "id": "skyline", "name": "SKYLINE ONE", "all": true, "filmAt": "21:00" }
+{ "id": "skyline", "name": "THE MARQUEE", "all": true, "filmAt": "21:00" }
 ```
 
-Kids by day, adult block after the watershed:
+Kids by day, evening rebrand after the watershed:
 
 ```json
-{ "id": "family", "name": "KIDZ ZONE", "nightName": "RED ZONE",
+{ "id": "family", "name": "KIDZ ZONE", "nightName": "MOONLIGHT MATINEE",
   "movieGenres": ["Family", "Animation"], "seriesGenres": ["Animation", "Kids"] }
 ```
 
