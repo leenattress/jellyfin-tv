@@ -51,7 +51,7 @@ function ChannelRow({ channel, channelIndex, isSelected, isPlaying, programs, wi
   )
 }
 
-export default function EpgGrid({ appointments, nowMs, windowStart, windowEnd, selectedChannel, playingChannel, resolvePool, onProgramClick, onSelectChannel }) {
+export default function EpgGrid({ slots, nowMs, windowStart, windowEnd, selectedChannel, playingChannel, resolvePool, onProgramClick, onSelectChannel }) {
   const rowsRef = useRef(null)
 
   // Keep the highlighted row visible when surfing with ↑/↓.
@@ -68,7 +68,7 @@ export default function EpgGrid({ appointments, nowMs, windowStart, windowEnd, s
     }
   }, [selectedChannel])
   const pct = (ms) => `${Math.max(0, Math.min(100, (ms - windowStart) / (windowEnd - windowStart) * 100))}%`
-  const slots = Array.from({ length: Math.max(1, Math.floor(WINDOW_MS / SLOT_MS)) }, (_, i) => windowStart + i * SLOT_MS)
+  const guideSlots = Array.from({ length: Math.max(1, Math.floor(WINDOW_MS / SLOT_MS)) }, (_, i) => windowStart + i * SLOT_MS)
   const watershedMs = [0, 1].map((offset) => {
     const d = new Date(windowStart)
     d.setDate(d.getDate() + offset)
@@ -81,7 +81,7 @@ export default function EpgGrid({ appointments, nowMs, windowStart, windowEnd, s
       <div style={{ display: 'flex', flex: 'none', alignItems: 'center' }}>
         <div style={{ width: LABEL_WIDTH, flex: 'none', fontSize: HEADER_FONT }}>Channel</div>
         <div style={{ position: 'relative', flex: 1, minWidth: 0, height: '1.4em', fontSize: HEADER_FONT }}>
-          {slots.map(t => (
+          {guideSlots.map(t => (
             <span key={t} style={{ position: 'absolute', left: pct(t), whiteSpace: 'nowrap' }}>{fmtTime(t)}</span>
           ))}
           {watershedMs != null && (
@@ -97,7 +97,7 @@ export default function EpgGrid({ appointments, nowMs, windowStart, windowEnd, s
             channelIndex={i}
             isSelected={i === selectedChannel}
             isPlaying={i === playingChannel}
-            programs={programsInWindow(ch.id, resolvePool(ch.id), windowStart, windowEnd, appointments)}
+            programs={programsInWindow(ch.id, resolvePool(ch.id), windowStart, windowEnd, slots)}
             windowStart={windowStart}
             windowEnd={windowEnd}
             watershedMs={watershedMs}

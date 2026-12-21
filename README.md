@@ -67,7 +67,7 @@ in `src/epg.js` for the lineup):
 | Key | Meaning |
 |---|---|
 | `theme` | `{background, accent}` CSS colours. `background` = screen background; `accent` (main colour) = focus rings, playing-row outline, selected channel number, Ends time, fullscreen NOW badge |
-| `seed` | Schedule seed (any string, default `""`). Salts all scheduling randomness — movie shuffles, filler picks, nightly film rotation, appointment episode rotation, series queue start. Change it to reshuffle every channel; same seed = identical guide for everyone |
+| `seed` | Schedule seed (any string, default `""`). Salts all scheduling randomness — movie shuffles, filler picks, nightly film rotation, slot episode rotation, series queue start. Change it to reshuffle every channel; same seed = identical guide for everyone |
 | `serverUrl` | Pre-filled Jellyfin URL on the login screen (empty = user types it) |
 | `clientName` / `version` / `deviceIdPrefix` | Identity sent to Jellyfin. Change `deviceIdPrefix` if the same user logs in from another Jellyfin client (one token per DeviceId) |
 | `fetchLimits` | `{movies, series, episodes}` per library; `0` = unlimited |
@@ -107,7 +107,7 @@ Each entry:
 
 | Field | Required | Meaning |
 |---|---|---|
-| `id` | yes | Unique slug (used for pools, appointments, last-channel memory) |
+| `id` | yes | Unique slug (used for pools, slots, last-channel memory) |
 | `name` | yes | Display name in the guide |
 | `num` | no | Channel number shown. Defaults to position in the list (first = 1) |
 | `movieGenres` | no | Jellyfin **movie** genres feeding this channel |
@@ -120,7 +120,7 @@ Each entry:
 | `content` | no | Genre pools only: `"movies"` or `"episodes"` restricts the pool to one kind (default both) |
 | `fromYear` | no | With `beforeYear`: pool = films with `fromYear ≤ ProductionYear < beforeYear` (decade channels) |
 | `excludeGenres` | no | Genres removed from the pool, any pool type |
-| `maxRatingLevel` | no | Hard rating cap (0–4, see `ratingLevels`) on filler for this channel; pinned films/appointments exempt |
+| `maxRatingLevel` | no | Hard rating cap (0–4, see `ratingLevels`) on filler for this channel; pinned films/slots exempt |
 | `watershedHour` | no | Per-channel watershed override (0–23); default is the global top-level `watershedHour` |
 | `includeSpecials` | no | `false` drops Season 0 episodes from filler queues (default true) |
 | `movieOrder` | no | Film fill order: `"shuffle"` (default), `"oldest"`, `"newest"`, `"az"` |

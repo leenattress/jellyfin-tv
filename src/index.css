@@ -401,15 +401,15 @@ button:disabled { opacity: 0.45; cursor: default; }
 .preview-controls { display: flex; flex-direction: column; gap: 6px; }
 .preview-controls button { flex: 1; }
 
-/* ---- Appointments panel (collapsed by default; footer toggle) ---- */
-.appointments-bar {
+/* ---- Slots panel (collapsed by default; footer toggle) ---- */
+.slots-bar {
   flex: none;
   border: 1px solid var(--border);
   background: var(--panel);
   padding: clamp(4px, 1vmin, 10px) clamp(6px, 1.5vmin, 14px);
   margin-bottom: clamp(4px, 1vmin, 10px);
 }
-.appointments-bar ul { margin: 0.4em 0 0; padding-left: 1.2em; }
+.slots-bar ul { margin: 0.4em 0 0; padding-left: 1.2em; }
 
 /* ---- Channel lineup editor (footer "Channels…" toggle, post-login) ---- */
 .channel-editor {

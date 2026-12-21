@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { CHANNELS } from '../epg.js'
 
-// User-configured daily appointment slots (persisted by App to
+// User-configured daily slots (persisted by App to
 // localStorage as { channelId, at: "HH:MM", seriesName }).
-export default function AppointmentForm({ seriesNames, appointments, onAdd, onRemove }) {
+export default function SlotForm({ seriesNames, slots, onAdd, onRemove }) {
   const [series, setSeries] = useState('')
   const [channelId, setChannelId] = useState(CHANNELS[0].id)
   const [time, setTime] = useState('17:00')
@@ -14,9 +14,9 @@ export default function AppointmentForm({ seriesNames, appointments, onAdd, onRe
   }
 
   return (
-    <section className="appointments-bar">
+    <section className="slots-bar">
       <form onSubmit={handleSubmit}>
-        <label>Daily appointment:{' '}
+        <label>Daily slot:{' '}
           <select value={series} onChange={e => setSeries(e.target.value)}>
             <option value="">Select a show…</option>
             {seriesNames.map(name => <option key={name} value={name}>{name}</option>)}
@@ -25,12 +25,12 @@ export default function AppointmentForm({ seriesNames, appointments, onAdd, onRe
             {CHANNELS.map(ch => <option key={ch.id} value={ch.id}>{ch.num}. {ch.name}</option>)}
           </select>{' '}
           <input type="time" value={time} onChange={e => setTime(e.target.value)} />{' '}
-          <button type="submit">Add daily</button>
+          <button type="submit">Add slot</button>
         </label>
       </form>
-      {appointments.length > 0 && (
+      {slots.length > 0 && (
         <ul>
-          {appointments.map((a, i) => (
+          {slots.map((a, i) => (
             <li key={i}>
               {a.at} — {a.seriesName} on {CHANNELS.find(c => c.id === a.channelId)?.name || a.channelId}{' '}
               <button type="button" onClick={() => onRemove(i)}>Remove</button>

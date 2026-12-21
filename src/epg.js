@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react'
 // install works with zero config. Genre names differ between movies
 // and TV in Jellyfin metadata, so channels list both.
 // Names reflect each pool's contents. Ids are stable slugs (saved
-// appointments and last-channel memory key on them) — rename freely,
+// slots and last-channel memory key on them) — rename freely,
 // never change an id. Ch.11 films are Fantasy-only so it doesn't
 // duplicate Ch.1's sci-fi films; series overlap is unavoidable since
 // Jellyfin tags series with the combined "Sci-Fi & Fantasy" genre.
@@ -81,7 +81,7 @@ function toProgram(item, fallbackRuntime, label) {
 }
 
 // Build per-channel pools from raw Movies / Series / Episodes lists.
-// Returns { pools, allEpisodes } — allEpisodes lets appointments pull
+// Returns { pools, allEpisodes } — allEpisodes lets slots pull
 // episodes from any series regardless of channel genre matching.
 export function buildPools(movies, series, episodes) {
   const seriesById = new Map(series.map(s => [s.Id, s]))
@@ -131,16 +131,16 @@ export function buildPools(movies, series, episodes) {
   return { pools, allEpisodes: episodePrograms }
 }
 
-// Fixed daily appointments: same channel, same time, every day —
+// Fixed daily slots: same channel, same time, every day —
 // real-TV predictable habits. Episode rotates deterministically by date
 // (day-number mod episode count, seasons/episodes in order).
-// No hardcoded shows: appointments are user-configured in the UI and
+// No hardcoded shows: slots are user-configured in the UI and
 // persisted to localStorage ({ channelId, at: "HH:MM", seriesName }).
-export const DEFAULT_APPOINTMENTS = []
+export const DEFAULT_SLOTS = []
 
 // Watershed: unsuitable content only from watershedHour (default UK 21:00).
 // Filler programmes above watershedSafeMaxLevel may only START at/after it.
-// Pinned appointments/films are exempt (broadcaster responsibility).
+// Pinned slots/films are exempt (broadcaster responsibility).
 // Runtime-configurable via config.json (configureProgramming).
 export let WATERSHED_HOUR = 21
 let watershedSafeMaxLevel = 2
@@ -275,7 +275,7 @@ function pickFilm(pool, midnight, channelDef) {
   return movies[((dayIndex % movies.length) + movies.length) % movies.length]
 }
 
-function pickAppointmentEpisode(pool, seriesName, midnight) {
+function pickSlotEpisode(pool, seriesName, midnight) {
   const all = pool.filter(p => p.seriesName === seriesName)
   // Prefer regular seasons over Season-0 specials when available.
   const regular = all.filter(p => (p.raw.ParentIndexNumber ?? 0) >= 1)
@@ -289,31 +289,31 @@ function pickAppointmentEpisode(pool, seriesName, midnight) {
 }
 
 // Programs for one channel on one local date, laid end-to-end from midnight.
-// Fixed appointments are pinned at their time; filler programs that fit
+// Fixed slots are pinned at their time; filler programs that fit
 // entirely before each boundary are laid around them (short gaps possible
 // when nothing fits — dead air, like real TV between blocks).
-export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APPOINTMENTS) {
+export function scheduleForDay(channelId, pool, date, slots = DEFAULT_SLOTS) {
   const dayKey = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
   const channelDef = CHANNELS.find(c => c.id === channelId)
-  const channelAppointments = appointments.filter(a => a.channelId === channelId)
-  const apptKey = channelAppointments.map(a => `${a.at}=${a.seriesName}`).join(',')
+  const channelSlots = slots.filter(a => a.channelId === channelId)
+  const apptKey = channelSlots.map(a => `${a.at}=${a.seriesName}`).join(',')
   const key = `${scheduleSeed}|${channelId}|${channelDef?.salt || ''}|${dayKey}|${pool.length}|${apptKey}`
   if (scheduleCache.has(key)) return scheduleCache.get(key)
 
   const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
   const dayEnd = midnight + 24 * 3600 * 1000
-  const resolvedAppointments = channelAppointments.map(a => {
+  const resolvedSlots = channelSlots.map(a => {
     const [hh, mm] = a.at.split(':').map(Number)
     const startMs = midnight + (hh * 3600 + mm * 60) * 1000
-    return { ...a, startMs, episode: pickAppointmentEpisode(pool, a.seriesName, midnight) }
+    return { ...a, startMs, episode: pickSlotEpisode(pool, a.seriesName, midnight) }
   })
-  const excluded = new Set(resolvedAppointments.map(a => a.episode?.id).filter(Boolean))
+  const excluded = new Set(resolvedSlots.map(a => a.episode?.id).filter(Boolean))
 
   // Built-in nightly film slot (generalist channels): pinned like an
-  // appointment, merged chronologically with user appointments.
+  // slot, merged chronologically with user slots.
   const filmItem = channelDef?.filmAt ? pickFilm(pool, midnight, channelDef) : null
   if (filmItem) excluded.add(filmItem.id)
-  const pinned = [...resolvedAppointments]
+  const pinned = [...resolvedSlots]
   if (filmItem && channelDef.filmAt) {
     const [fh, fm] = channelDef.filmAt.split(':').map(Number)
     pinned.push({ startMs: midnight + (fh * 3600 + fm * 60) * 1000, episode: filmItem, film: true })
@@ -377,7 +377,7 @@ export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APP
 
   const takeFitting = (limitMs, cursor) => {
     // Per-channel maxRatingLevel is a hard cap on filler (pinned films /
-    // appointments stay exempt, like suitableAt itself). Per-channel
+    // slots stay exempt, like suitableAt itself). Per-channel
     // watershedHour overrides the global watershed for this channel.
     const fits = (item) => cursor + item.runtimeSec * 1000 <= limitMs
       && suitableAt(item, cursor, midnight, channelDef?.watershedHour ?? WATERSHED_HOUR)
@@ -430,7 +430,7 @@ export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APP
     cursor = appt.startMs
     if (appt.episode) {
       const endMs = appt.startMs + appt.episode.runtimeSec * 1000
-      programs.push({ item: appt.episode, startMs: appt.startMs, endMs, appointment: true, film: !!appt.film })
+      programs.push({ item: appt.episode, startMs: appt.startMs, endMs, slot: true, film: !!appt.film })
       cursor = endMs
     }
   }
@@ -441,13 +441,13 @@ export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APP
 }
 
 // All programs overlapping [windowStart, windowEnd), merging adjacent days.
-export function programsInWindow(channelId, pool, windowStart, windowEnd, appointments = DEFAULT_APPOINTMENTS) {
+export function programsInWindow(channelId, pool, windowStart, windowEnd, slots = DEFAULT_SLOTS) {
   const out = []
   const seen = new Set()
   for (const offsetDays of [-1, 0, 1]) {
     const day = new Date(windowStart)
     day.setDate(day.getDate() + offsetDays)
-    for (const p of scheduleForDay(channelId, pool, day, appointments)) {
+    for (const p of scheduleForDay(channelId, pool, day, slots)) {
       if (p.endMs <= windowStart || p.startMs >= windowEnd) continue
       const k = `${p.item.id}|${p.startMs}`
       if (seen.has(k)) continue

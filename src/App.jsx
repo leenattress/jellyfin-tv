@@ -15,7 +15,7 @@ import ChannelInfo from './components/ChannelInfo.jsx'
 import PreviewPlayer from './components/PreviewPlayer.jsx'
 import MoreInfo from './components/MoreInfo.jsx'
 import { startWhiteNoise, stopWhiteNoise, configureWhiteNoise } from './lib/whiteNoise.js'
-import AppointmentForm from './components/AppointmentForm.jsx'
+import SlotForm from './components/SlotForm.jsx'
 import SettingsPage from './components/SettingsPage.jsx'
 import EpgGrid from './components/EpgGrid.jsx'
 
@@ -70,10 +70,12 @@ export default function App() {
   const [pools, setPools] = useState(null)
   const [allEpisodes, setAllEpisodes] = useState([])
   const [seriesNames, setSeriesNames] = useState([])
-  const [appointments, setAppointments] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('epg_appointments') || '[]') } catch { return [] }
+  const [slots, setSlots] = useState(() => {
+    // epg_slots supersedes epg_appointments (pre-rename key); the
+    // effect below re-saves under the new key, migrating saved slots.
+    try { return JSON.parse(localStorage.getItem('epg_slots') || localStorage.getItem('epg_appointments') || '[]') } catch { return [] }
   })
-  const [showAppointments, setShowAppointments] = useState(false)
+  const [showSlots, setShowSlots] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [baseConfig, setBaseConfig] = useState(null)
   const [effectiveConfig, setEffectiveConfig] = useState(null)
@@ -117,8 +119,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    try { localStorage.setItem('epg_appointments', JSON.stringify(appointments)) } catch { /* private mode */ }
-  }, [appointments])
+    try { localStorage.setItem('epg_slots', JSON.stringify(slots)) } catch { /* private mode */ }
+  }, [slots])
 
   useEffect(() => {
     try { localStorage.setItem('epg_last_channel', String(lastChannel)) } catch { /* private mode */ }
@@ -134,11 +136,11 @@ export default function App() {
 
   useHlsPlayback({ nowPlaying, videoRef, hlsRef, onError: handlePlaybackError })
 
-  // Appointments may reference a series outside the channel's genre pool;
+  // Slots may reference a series outside the channel's genre pool;
   // pull those episodes in so scheduleForDay can resolve the slot.
   function resolvePool(channelId) {
     const pool = pools?.[channelId] || []
-    const names = new Set(appointments.filter(a => a.channelId === channelId).map(a => a.seriesName))
+    const names = new Set(slots.filter(a => a.channelId === channelId).map(a => a.seriesName))
     if (!names.size) return pool
     const ids = new Set(pool.map(p => p.id))
     return [...pool, ...allEpisodes.filter(e => names.has(e.seriesName) && !ids.has(e.id))]
@@ -173,7 +175,7 @@ export default function App() {
   function liveProgram(channelIndex) {
     const ch = CHANNELS[channelIndex]
     if (!ch) return null
-    return programsInWindow(ch.id, resolvePool(ch.id), nowMs - 3600000, nowMs + 3600000, appointments)
+    return programsInWindow(ch.id, resolvePool(ch.id), nowMs - 3600000, nowMs + 3600000, slots)
       .find(p => nowMs >= p.startMs && nowMs < p.endMs) || null
   }
 
@@ -201,7 +203,7 @@ export default function App() {
     if (autoTuneRef.current === key) return
     autoTuneRef.current = key
     playItem(program.item, (nowMs - program.startMs) / 1000, lastChannel, program, true)
-  }, [user, pools, allEpisodes, appointments, lastChannel, nowPlaying, nowMs]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, pools, allEpisodes, slots, lastChannel, nowPlaying, nowMs]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useChannelKeys({
     enabled: !!user && !!pools,
@@ -297,7 +299,7 @@ export default function App() {
     setSeriesNames([])
     setViewsList([])
     setWindowShiftMs(0)
-    setShowAppointments(false)
+    setShowSlots(false)
     setShowSettings(false)
     setMovieGenres([])
     setSeriesGenres([])
@@ -386,7 +388,7 @@ export default function App() {
   function channelPrograms(channelIndex, fromMs, toMs) {
     const ch = CHANNELS[channelIndex]
     if (!ch) return []
-    return programsInWindow(ch.id, resolvePool(ch.id), fromMs, toMs, appointments)
+    return programsInWindow(ch.id, resolvePool(ch.id), fromMs, toMs, slots)
   }
 
   const highlightedLive = channelPrograms(selectedChannel, nowMs - 3600000, nowMs + 3600000)
@@ -505,16 +507,16 @@ export default function App() {
                   onClose={() => setShowSettings(false)}
                 />
               )}
-              {showAppointments && (
-                <AppointmentForm
+              {showSlots && (
+                <SlotForm
                   seriesNames={seriesNames}
-                  appointments={appointments}
-                  onAdd={a => setAppointments(prev => [...prev, a])}
-                  onRemove={index => setAppointments(prev => prev.filter((_, n) => n !== index))}
+                  slots={slots}
+                  onAdd={a => setSlots(prev => [...prev, a])}
+                  onRemove={index => setSlots(prev => prev.filter((_, n) => n !== index))}
                 />
               )}
               <EpgGrid
-                appointments={appointments}
+                slots={slots}
                 nowMs={nowMs}
                 windowStart={windowStart}
                 windowEnd={windowEnd}
@@ -538,8 +540,8 @@ export default function App() {
           {fmtTime(windowStart)}–{fmtTime(windowEnd)}
           {windowShiftMs !== 0 ? ` (${windowShiftMs > 0 ? '+' : ''}${windowShiftMs / 3600000}h)` : ''}
         </span>
-        <button type="button" onClick={() => setShowAppointments(v => !v)} aria-expanded={showAppointments}>
-          {showAppointments ? 'Hide appointments' : 'Appointments'}
+        <button type="button" onClick={() => setShowSlots(v => !v)} aria-expanded={showSlots}>
+          {showSlots ? 'Hide slots' : 'Slots'}
         </button>
         <button type="button" onClick={() => setShowSettings(v => !v)} aria-expanded={showSettings} disabled={!pools}>
           {showSettings ? 'Hide settings' : 'Settings…'}
