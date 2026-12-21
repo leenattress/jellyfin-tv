@@ -398,11 +398,21 @@ button:disabled { opacity: 0.45; cursor: default; }
   font-size: clamp(13px, 2.1vmin, 21px);
   color: var(--muted);
 }
-.preview-controls { display: flex; flex-direction: column; gap: 6px; }
+.preview-controls { display: flex; flex-direction: column; gap: 6px; flex: none; width: clamp(9rem, 18vw, 13rem); min-width: 0; }
 .preview-controls button { flex: 1; }
-.stream-selectors { display: flex; flex-direction: column; gap: 6px; }
-.stream-selectors label { display: flex; align-items: center; gap: 6px; }
-.stream-selectors select { flex: 1; min-width: 0; }
+.stream-selectors { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
+.stream-selectors label { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
+.stream-selectors select {
+  flex: 1 1 auto;
+  /* A select's intrinsic min-content width is its longest option;
+     without these it forces the whole preview panel wider. */
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* ---- Slots panel (collapsed by default; footer toggle) ---- */
 .slots-bar {

@@ -8,6 +8,13 @@ import { fmtTime } from '../epg.js'
 // channel is tuning the screen shows static instead of the old frame.
 // In fullscreen an EPG bar sits at the bottom (see index.css).
 function streamLabel(s) {
+  const full = s.title || [s.language, s.codec].filter(Boolean).join(' · ') || `Track ${s.index}`
+  // Cap display length so long server titles can't stretch the
+  // controls column; full text remains in the option's title attr.
+  return full.length > 32 ? `${full.slice(0, 31)}…` : full
+}
+
+function streamFullLabel(s) {
   return s.title || [s.language, s.codec].filter(Boolean).join(' · ') || `Track ${s.index}`
 }
 
@@ -73,7 +80,7 @@ export default function PreviewPlayer({ nowPlaying, videoRef, playerWrapRef, onW
                   onChange={e => onStreamChange?.('audio', e.target.value)}
                 >
                   {nowPlaying.audioStreams.map(s => (
-                    <option key={s.index} value={s.index}>{streamLabel(s)}{s.isDefault ? ' ★' : ''}</option>
+                    <option key={s.index} value={s.index} title={streamFullLabel(s)}>{streamLabel(s)}{s.isDefault ? ' ★' : ''}</option>
                   ))}
                 </select>
               </label>
@@ -86,7 +93,7 @@ export default function PreviewPlayer({ nowPlaying, videoRef, playerWrapRef, onW
                 >
                   <option value="">Off</option>
                   {nowPlaying.subtitleStreams.map(s => (
-                    <option key={s.index} value={s.index}>{streamLabel(s)}{s.isDefault ? ' ★' : ''}</option>
+                    <option key={s.index} value={s.index} title={streamFullLabel(s)}>{streamLabel(s)}{s.isDefault ? ' ★' : ''}</option>
                   ))}
                 </select>
               </label>
