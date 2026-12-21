@@ -14,8 +14,9 @@ back to its in-code default (`public/config.json` now ships just
 
 Precedence, highest first:
 
-1. **In-app Channels editor** (footer “Channels…” button, after login) —
-   saved per-browser in `localStorage`, merged over `config.json`.
+1. **In-app Settings page** (footer “Settings…” button, after login) —
+   channels editor plus every other config key below; saved per-browser
+   in `localStorage`, merged over `config.json`.
 2. **`config.json`** in the config folder (see below).
 3. **Env vars** `SEED` / `SERVER_URL` / `WATERSHED_HOUR` — used by the
    container entrypoint to generate that `config.json` when none exists.
@@ -47,7 +48,7 @@ layout:
   `/config` folder mount defaulting to
   `/mnt/user/appdata/jellyfin-channels/config`, plus `SEED` / `SERVER_URL`
   / `WATERSHED_HOUR` variables used only when no `config.json` exists in
-  that folder). Channel lineups are edited in-app (footer “Channels…”
+  that folder). Channel lineups are edited in-app (footer “Settings…”
   button), not via files. The image is a static nginx build, so no
   `PUID`/`PGID` variables are offered.
 - `icon.svg` — app/repository icon referenced by both files above.
@@ -78,14 +79,16 @@ in `src/epg.js` for the lineup):
 | `windowHours` / `slotMinutes` / `windowStartOffsetMinutes` | Guide window size, time-slot size, and where the window anchors relative to the current slot (default −30m) |
 | `guideStepHours` / `guideJumpHours` | ←/→ and footer ± step / jump sizes |
 | `playback` | `{mode, maxStreamingBitrate, allowVideoStreamCopy, allowAudioStreamCopy, directPlayProfiles, transcodingProfiles}`. `mode`: `auto` = direct-play when server says browser supports it, else transcode; `transcode` = always HLS transcode; `direct` = never transcode (errors if unsupported). Profiles `null` = built-in defaults, or supply Jellyfin DeviceProfile arrays |
+| `tuningNoise` | `{enabled, volume}` — channel hiss sound while tuning. **`enabled` defaults to `false`** (visual static still shows); `volume` is gain 0–0.5, default `0.035` |
 
 All Movies/TVShows libraries on the account are merged.
 
 ## Building your own channels
 
-**Use the in-app editor:** after login, the footer **Channels…** button
-opens the lineup editor — add/remove channels, pick contents by genre
-(movie and series genre lists are populated from your actual Jellyfin
+**Use the in-app editor:** after login, the footer **Settings…** button
+opens the settings page — its Channels section edits the lineup
+(add/remove channels, pick contents by genre; movie and series genre
+lists are populated from your actual Jellyfin
 libraries, so names always match), before-year, all/general pools,
 nightly film time, night name, plus schedule seed and watershed hour.
 It shows each channel's pool size from the last EPG load and warns on

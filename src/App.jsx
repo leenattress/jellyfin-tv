@@ -14,9 +14,9 @@ import LoginForm from './components/LoginForm.jsx'
 import ChannelInfo from './components/ChannelInfo.jsx'
 import PreviewPlayer from './components/PreviewPlayer.jsx'
 import MoreInfo from './components/MoreInfo.jsx'
-import { startWhiteNoise, stopWhiteNoise } from './lib/whiteNoise.js'
+import { startWhiteNoise, stopWhiteNoise, configureWhiteNoise } from './lib/whiteNoise.js'
 import AppointmentForm from './components/AppointmentForm.jsx'
-import ChannelEditor from './components/ChannelEditor.jsx'
+import SettingsPage from './components/SettingsPage.jsx'
 import EpgGrid from './components/EpgGrid.jsx'
 
 const CONFIG_OVERRIDE_KEY = 'jellyfin_channels_config_override'
@@ -33,6 +33,7 @@ function applyRuntimeConfig(cfg) {
   configureProgramming(cfg)
   configureGuide(cfg)
   configureJellyfin(cfg)
+  configureWhiteNoise(cfg)
   if (cfg.theme?.background) document.documentElement.style.setProperty('--bg', cfg.theme.background)
   if (cfg.theme?.accent) document.documentElement.style.setProperty('--accent', cfg.theme.accent)
 }
@@ -73,8 +74,9 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem('epg_appointments') || '[]') } catch { return [] }
   })
   const [showAppointments, setShowAppointments] = useState(false)
-  const [showChannels, setShowChannels] = useState(false)
+  const [showSettings, setShowSettings] = useState(false)
   const [baseConfig, setBaseConfig] = useState(null)
+  const [effectiveConfig, setEffectiveConfig] = useState(null)
   const [cfgSeed, setCfgSeed] = useState('')
   const [cfgWatershed, setCfgWatershed] = useState(21)
   const [movieGenres, setMovieGenres] = useState([])
@@ -101,6 +103,7 @@ export default function App() {
         try { storedServer = localStorage.getItem('jellyfin_channels_server_url') } catch { /* private mode */ }
         if (effective.serverUrl && !storedServer) setServerUrl(effective.serverUrl)
         applyRuntimeConfig(effective)
+        setEffectiveConfig(effective)
         setCfgSeed(effective.seed ?? '')
         setCfgWatershed(effective.watershedHour ?? 21)
         // Clamp indexes to the configured lineup length.
@@ -295,7 +298,7 @@ export default function App() {
     setViewsList([])
     setWindowShiftMs(0)
     setShowAppointments(false)
-    setShowChannels(false)
+    setShowSettings(false)
     setMovieGenres([])
     setSeriesGenres([])
   }
@@ -307,19 +310,21 @@ export default function App() {
 
   // Persist editor changes as a localStorage override over config.json,
   // re-apply runtime config, and rebuild pools from the library.
-  function applyConfigOverride(partial) {
+  function applyConfigOverride(partial, { close = true } = {}) {
     const next = { ...readConfigOverride(), ...partial }
     try { localStorage.setItem(CONFIG_OVERRIDE_KEY, JSON.stringify(next)) } catch { /* private mode */ }
     const effective = { ...(baseConfig || {}), ...next }
     applyRuntimeConfig(effective)
+    setEffectiveConfig(effective)
     setCfgSeed(effective.seed ?? '')
     setCfgWatershed(effective.watershedHour ?? 21)
+    if ('serverUrl' in partial) setServerUrl(partial.serverUrl || '')
     if (CHANNELS.length) {
       setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
       setLastChannel(s => Math.min(s, CHANNELS.length - 1))
     }
-    setShowChannels(false)
-    setStatus('Lineup saved in this browser — rebuilding EPG…')
+    if (close) setShowSettings(false)
+    setStatus('Saved in this browser — rebuilding EPG…')
     if (user && token && viewsList.length) loadEpg(cleanBase(serverUrl), token, viewsList)
   }
 
@@ -327,22 +332,23 @@ export default function App() {
     try { localStorage.removeItem(CONFIG_OVERRIDE_KEY) } catch { /* private mode */ }
     const effective = baseConfig || {}
     applyRuntimeConfig(effective)
+    setEffectiveConfig(effective)
     setCfgSeed(effective.seed ?? '')
     setCfgWatershed(effective.watershedHour ?? 21)
     if (CHANNELS.length) {
       setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
       setLastChannel(s => Math.min(s, CHANNELS.length - 1))
     }
-    setShowChannels(false)
+    setShowSettings(false)
     setStatus('Reset to config.json — rebuilding EPG…')
     if (user && token && viewsList.length) loadEpg(cleanBase(serverUrl), token, viewsList)
   }
 
   function handleExportConfig() {
     const effective = {
-      ...(baseConfig || {}),
+      ...(effectiveConfig || baseConfig || {}),
       ...readConfigOverride(),
-      channels: JSON.parse(JSON.stringify(CHANNELS)),
+      channels: JSON.parse(JSON.stringify(CONFIGURED_CHANNELS.length ? CONFIGURED_CHANNELS : CHANNELS)),
       seed: cfgSeed,
       watershedHour: cfgWatershed,
     }
@@ -359,10 +365,10 @@ export default function App() {
     try {
       const parsed = JSON.parse(await file.text())
       const picked = {}
-      for (const key of ['channels', 'generalMovieGenres', 'seed', 'watershedHour', 'serverUrl']) {
+      for (const key of ['channels', 'generalMovieGenres', 'seed', 'watershedHour', 'serverUrl', 'theme', 'tuningNoise', 'playback', 'fetchLimits', 'clientName', 'version', 'deviceIdPrefix', 'ratingLevels', 'watershedSafeMaxLevel', 'unratedLevel', 'fallbackMovieSec', 'fallbackEpisodeSec', 'minRealRuntimeSec', 'windowHours', 'slotMinutes', 'windowStartOffsetMinutes', 'guideStepHours', 'guideJumpHours']) {
         if (parsed && key in parsed) picked[key] = parsed[key]
       }
-      if (!Object.keys(picked).length) throw new Error('No recognisable config keys (channels/seed/watershedHour) in file')
+      if (!Object.keys(picked).length) throw new Error('No recognisable config keys in file')
       applyConfigOverride(picked)
     } catch (err) {
       setError(`Import failed: ${err.message}`)
@@ -483,19 +489,20 @@ export default function App() {
         ) : (
           <>
             <div className="epg-column">
-              {showChannels && (
-                <ChannelEditor
+              {showSettings && (
+                <SettingsPage
                   channels={CONFIGURED_CHANNELS.length ? CONFIGURED_CHANNELS : CHANNELS}
                   movieGenres={movieGenres}
                   seriesGenres={seriesGenres}
-                  seed={cfgSeed}
-                  watershedHour={cfgWatershed}
+                  effectiveConfig={effectiveConfig}
+                  serverUrl={serverUrl}
                   poolSizes={pools ? Object.fromEntries(Object.entries(pools).map(([id, pool]) => [id, pool.length])) : null}
-                  onSave={applyConfigOverride}
+                  onSaveChannels={applyConfigOverride}
+                  onSaveSettings={partial => applyConfigOverride(partial, { close: false })}
                   onReset={handleResetConfig}
                   onExport={handleExportConfig}
                   onImportFile={handleImportConfig}
-                  onClose={() => setShowChannels(false)}
+                  onClose={() => setShowSettings(false)}
                 />
               )}
               {showAppointments && (
@@ -534,8 +541,8 @@ export default function App() {
         <button type="button" onClick={() => setShowAppointments(v => !v)} aria-expanded={showAppointments}>
           {showAppointments ? 'Hide appointments' : 'Appointments'}
         </button>
-        <button type="button" onClick={() => setShowChannels(v => !v)} aria-expanded={showChannels} disabled={!pools}>
-          {showChannels ? 'Hide channels' : 'Channels…'}
+        <button type="button" onClick={() => setShowSettings(v => !v)} aria-expanded={showSettings} disabled={!pools}>
+          {showSettings ? 'Hide settings' : 'Settings…'}
         </button>
         <span className="footer-status" style={error ? { color: 'var(--danger)' } : undefined}>
           {error || status}

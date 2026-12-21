@@ -440,6 +440,35 @@ button:disabled { opacity: 0.45; cursor: default; }
 .channel-editor-import { cursor: pointer; }
 .channel-editor-import input { max-width: 12em; }
 
+/* ---- Settings page (embeds the channel editor + config sections) ---- */
+.settings-page {
+  flex: none;
+  max-height: 72vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: clamp(6px, 1.2vmin, 14px);
+  margin-bottom: clamp(4px, 1vmin, 10px);
+  scrollbar-width: thin;
+}
+.settings-page .channel-editor {
+  max-height: none;
+  overflow: visible;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.settings-section {
+  border-top: 1px solid var(--border);
+  margin-top: 0.9em;
+  padding-top: 0.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+.settings-section h3 { margin: 0.2em 0; font-size: clamp(14px, 2vmin, 20px); }
+.settings-hint { color: var(--muted); font-size: clamp(12px, 1.7vmin, 16px); }
+
 /* ---- EPG grid fills remaining height ---- */
 .epg-fill {
   flex: 1;

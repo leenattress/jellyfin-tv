@@ -1,5 +1,6 @@
 {
   "seed": "",
   "serverUrl": "",
-  "watershedHour": 21
+  "watershedHour": 21,
+  "tuningNoise": { "enabled": false, "volume": 0.035 }
 }
