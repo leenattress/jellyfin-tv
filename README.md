@@ -14,6 +14,20 @@ highlighted channel, and the 21:00 watershed line.*
 
 *Fullscreen viewing: just the programme, with a cable-style now/next caption.*
 
+## Status: vibe-coded experiment
+
+Honest labelling: this is vibe-coded slop. It was built with AI assistance
+purely to see whether such a thing was even possible — fake linear channels
+and a full EPG generated from a Jellyfin library, in a browser, with no
+backend. It is **full of bugs**: rough edges, half-finished ideas, behaviour
+that only holds together on the author's own server, and config shapes that
+may change without notice.
+
+It works well enough to be a daily driver at home, which is how the bugs
+get found, but treat it as an experiment, not production software. Use it
+at your own risk, expect weirdness, and don't be surprised when something
+breaks. If it breaks in an interesting way, an issue is welcome.
+
 ## Configuration (`config.json`)
 
 **Zero config needed.** A default channel lineup and sensible schedule
@@ -21,7 +35,7 @@ defaults are built into the code, so a plain `docker run` (or Unraid
 install) works straight away. Runtime config is only an *override*
 layer, fetched at startup from `/config.json`; any omitted key falls
 back to its in-code default (`public/config.json` now ships just
-`seed`, `serverUrl`, `watershedHour`).
+`seed`, `serverUrl`, `watershedHour`, `tuningNoise`).
 
 Precedence, highest first:
 
