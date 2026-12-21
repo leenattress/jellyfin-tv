@@ -43,6 +43,8 @@ The lineup is entirely yours: edit the mounted config.json to define channels by
   <MinVer>6.1</MinVer>
   <MaxVer>7.3</MaxVer>
 
+  <License>MIT</License>
+
   <!-- v2 templates define ports/paths/variables with Config entries -->
   <!-- NOTE: the image is a static nginx build; PUID/PGID are not supported and are intentionally omitted -->
   <Config Name="WebUI" Target="7777" Default="7777" Mode="tcp" Description="HTTP port for the WebUI." Type="Port" Display="always" Required="true" Mask="false"/>

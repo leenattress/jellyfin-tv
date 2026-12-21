@@ -27,9 +27,8 @@ layout:
 
 URLs point at `github.com/leenattress/jellyfin-tv`. Still TODO before
 submitting via the Community Apps Validate/Scan flow: publish the image
-referenced by `Repository` (`ghcr.io/leenattress/jellyfin-tv`), replace the
-`YOUR_SUPPORT_TOPIC` forum placeholder, and add an OSI-approved `LICENSE`
-file.
+referenced by `Repository` (`ghcr.io/leenattress/jellyfin-tv`) and replace
+the `YOUR_SUPPORT_TOPIC` forum placeholder. Licensed MIT — see `LICENSE`.
 
 Defaults live in `public/config.json`:
 
