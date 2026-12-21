@@ -87,11 +87,23 @@ export async function fetchEpgData(base, username, tokenValue, viewsList, onProg
     if (!res.ok) throw new Error(`EPG fetch ${type} failed (${res.status})`)
     return res.json()
   }
+  // Classify views, tolerating servers that omit CollectionType
+  // (fall back to the view name) and users with e.g. two movie
+  // libraries or no TV library at all (either list may be empty).
+  const classify = (v) => {
+    if (v.CollectionType === 'movies' || v.CollectionType === 'tvshows') return v.CollectionType
+    const name = String(v.Name || '').toLowerCase()
+    if (/\bmovies?\b|\bfilms?\b/.test(name)) return 'movies'
+    if (/\btv\b|\bshows?\b|\bseries\b/.test(name)) return 'tvshows'
+    return null
+  }
+  const moviesViews = viewsList.filter(v => classify(v) === 'movies')
+  const showsViews = viewsList.filter(v => classify(v) === 'tvshows')
   const jobs = []
-  for (const v of viewsList.filter(v => v.CollectionType === 'movies')) {
+  for (const v of moviesViews) {
     jobs.push({ key: 'movies', view: v, type: 'Movie', limit: fetchLimits.movies, fields: 'Genres,ProductionYear,RunTimeTicks' })
   }
-  for (const v of viewsList.filter(v => v.CollectionType === 'tvshows')) {
+  for (const v of showsViews) {
     jobs.push({ key: 'series', view: v, type: 'Series', limit: fetchLimits.series, fields: 'Genres,ProductionYear,RunTimeTicks' })
     jobs.push({ key: 'episodes', view: v, type: 'Episode', limit: fetchLimits.episodes, fields: 'RunTimeTicks,SeriesId,IndexNumber,ParentIndexNumber' })
   }
@@ -119,12 +131,17 @@ export async function fetchEpgData(base, username, tokenValue, viewsList, onProg
       report()
     }
   }))
-  const byKey = (key) => jobs.filter(j => j.key === key).flatMap(j => j.items)
+  // Dedupe by Id: overlapping libraries must not double-schedule items.
+  const byKey = (key) => {
+    const seen = new Set()
+    return jobs.filter(j => j.key === key).flatMap(j => j.items)
+      .filter(item => { if (seen.has(item.Id)) return false; seen.add(item.Id); return true })
+  }
   const movies = byKey('movies')
   const series = byKey('series')
   const episodes = byKey('episodes')
   const { pools, allEpisodes } = buildPools(movies, series, episodes)
-  return { pools, allEpisodes, seriesNames: series.map(s => s.Name).sort() }
+  return { pools, allEpisodes, seriesNames: [...new Set(series.map(s => s.Name))].sort() }
 }
 
 // Full item detail for the More Info screen: overview, ratings,
