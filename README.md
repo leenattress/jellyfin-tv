@@ -3,6 +3,17 @@
 Fake linear TV channels + EPG from your Jellyfin library. See `Dockerfile`
 (two-stage: pnpm build → nginx serving on port 7777).
 
+## Screenshots
+
+![EPG guide with channel list, programme grid, watershed marker, and live preview](screenshots/epg-ui.webp)
+
+*The guide: channels built from your library, a live preview tuned to the
+highlighted channel, and the 21:00 watershed line.*
+
+![Fullscreen playback with channel name, now/next, and clock](screenshots/full-screen.webp)
+
+*Fullscreen viewing: just the programme, with a cable-style now/next caption.*
+
 ## Configuration (`config.json`)
 
 **Zero config needed.** A default channel lineup and sensible schedule
