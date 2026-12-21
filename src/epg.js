@@ -1,22 +1,39 @@
 import { useState, useEffect } from 'react'
 
-// Channel lineup lives entirely in config.json (see README
-// "Building your own channels"). Genre names differ between movies
-// and TV in Jellyfin metadata, so config lists both.
+// Channel lineup: config.json (or the in-app Channels editor) can
+// override it, but a built-in default lineup ships in code so a fresh
+// install works with zero config. Genre names differ between movies
+// and TV in Jellyfin metadata, so channels list both.
+export const DEFAULT_CHANNELS = [
+  { id: 'scifi', num: 1, name: 'NEBULA ONE', movieGenres: ['Science Fiction'], seriesGenres: ['Sci-Fi & Fantasy'] },
+  { id: 'action', num: 2, name: 'HIGH VELOCITY', movieGenres: ['Action'], seriesGenres: ['Action & Adventure'] },
+  { id: 'thriller', num: 3, name: 'NIGHT HEAT', movieGenres: ['Thriller', 'Mystery'], seriesGenres: ['Mystery'] },
+  { id: 'horror', num: 4, name: 'CREATURE FEATURE', movieGenres: ['Horror'], seriesGenres: [] },
+  { id: 'comedy', num: 5, name: 'LAFF CITY', movieGenres: ['Comedy'], seriesGenres: ['Comedy'] },
+  { id: 'drama', num: 6, name: 'HEARTBEAT', movieGenres: ['Drama'], seriesGenres: ['Drama'] },
+  { id: 'family', num: 7, name: 'KIDZ ZONE', nightName: 'RED ZONE', movieGenres: ['Family', 'Animation'], seriesGenres: ['Animation', 'Kids'] },
+  { id: 'retro', num: 8, name: 'REELTIME CLASSICS', movieGenres: [], seriesGenres: [], beforeYear: 2000 },
+  { id: 'skyline', num: 9, name: 'SKYLINE ONE', movieGenres: [], seriesGenres: [], all: true, filmAt: '21:00' },
+  { id: 'networktwo', num: 10, name: 'NETWORK TWO', movieGenres: [], seriesGenres: [], general: true, filmAt: '22:30' },
+  { id: 'scififantasy', num: 11, name: 'SCI-FI FANTASY', movieGenres: ['Science Fiction', 'Fantasy'], seriesGenres: ['Sci-Fi & Fantasy', 'Fantasy'] },
+]
+export const DEFAULT_GENERAL_MOVIE_GENRES = ['Drama', 'Comedy', 'Mystery', 'Crime', 'History', 'Documentary', 'Romance']
+
 export let CHANNELS = []
 
-let generalMovieGenres = []
+let generalMovieGenres = [...DEFAULT_GENERAL_MOVIE_GENRES]
 
-// Runtime config (loaded from config.json before first login): sets
-// the channel lineup and the generalist-channel movie genres.
-// A channels entry needs at least { id, name }; num defaults to its
-// position, movieGenres/seriesGenres default to [].
+// Runtime config (loaded from config.json before first login, then any
+// in-app editor override): sets the channel lineup and the generalist-
+// channel movie genres. Missing/empty channels fall back to the
+// built-in default lineup. A channels entry needs at least { id, name };
+// num defaults to its position, movieGenres/seriesGenres default to [].
 export function configureChannels(channels, generalGenres) {
   if (Array.isArray(generalGenres)) generalMovieGenres = generalGenres
-  if (!Array.isArray(channels) || !channels.length) return
-  const valid = channels.filter(ch => ch && ch.id && ch.name)
-  if (!valid.length) return
-  CHANNELS = valid.map((ch, i) => ({
+  const list = Array.isArray(channels) && channels.length ? channels : DEFAULT_CHANNELS
+  const valid = list.filter(ch => ch && ch.id && ch.name)
+  const finalList = valid.length ? valid : DEFAULT_CHANNELS
+  CHANNELS = finalList.map((ch, i) => ({
     movieGenres: [],
     seriesGenres: [],
     ...ch,

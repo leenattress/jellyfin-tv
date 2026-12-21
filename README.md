@@ -5,12 +5,36 @@ Fake linear TV channels + EPG from your Jellyfin library. See `Dockerfile`
 
 ## Configuration (`config.json`)
 
-Runtime config is fetched at startup from `/config.json` — no rebuild needed
-to change it. In Docker, mount your own over the shipped default:
+**Zero config needed.** A default channel lineup and sensible schedule
+defaults are built into the code, so a plain `docker run` (or Unraid
+install) works straight away. Runtime config is only an *override*
+layer, fetched at startup from `/config.json`; any omitted key falls
+back to its in-code default (`public/config.json` now ships just
+`seed`, `serverUrl`, `watershedHour`).
+
+Precedence, highest first:
+
+1. **In-app Channels editor** (footer “Channels…” button, after login) —
+   saved per-browser in `localStorage`, merged over `config.json`.
+2. **`config.json`** in the config folder (see below).
+3. **Env vars** `SEED` / `SERVER_URL` / `WATERSHED_HOUR` — used by the
+   container entrypoint to generate that `config.json` when none exists.
+4. **Built-in defaults** in code.
+
+In Docker, mount a config *folder* (a single-file mount breaks if the
+file doesn't exist on the host yet — Docker creates a directory):
 
 ```bash
-docker run -d -p 7777:7777 -v "$PWD/my-config.json:/usr/share/nginx/html/config.json:ro" jellyfin-channels
+docker run -d -p 7777:7777 -v "$PWD/config:/config" jellyfin-channels
+# or skip the folder entirely and use env vars:
+docker run -d -p 7777:7777 -e SEED=myseed -e SERVER_URL=http://jellyfin:8096 jellyfin-channels
+# legacy single-file mounts over /usr/share/nginx/html/config.json still work
 ```
+
+On first start the entrypoint writes a minimal generated `config.json`
+into the config folder if one isn't there; edit it on the host and
+restart to change those three values. For channels, use the in-app
+editor instead of hand-editing JSON (see below).
 
 ## Unraid (Community Apps)
 
@@ -19,10 +43,13 @@ Unraid metadata lives at the repo root, following the
 layout:
 
 - `ca_profile.xml` — repository profile shown in Community Apps.
-- `templates/jellyfin-channels.xml` — Docker template (port `7777`, and a
-  read-only `/usr/share/nginx/html/config.json` path mount defaulting to
-  `/mnt/user/appdata/jellyfin-channels/config.json`). The image is a static
-  nginx build, so no `PUID`/`PGID` variables are offered.
+- `templates/jellyfin-channels.xml` — Docker template (port `7777`, a
+  `/config` folder mount defaulting to
+  `/mnt/user/appdata/jellyfin-channels/config`, plus `SEED` / `SERVER_URL`
+  / `WATERSHED_HOUR` variables used only when no `config.json` exists in
+  that folder). Channel lineups are edited in-app (footer “Channels…”
+  button), not via files. The image is a static nginx build, so no
+  `PUID`/`PGID` variables are offered.
 - `icon.svg` — app/repository icon referenced by both files above.
 
 URLs point at `github.com/leenattress/jellyfin-tv`. Support is GitHub
@@ -32,7 +59,8 @@ point `<Support>` at it if one is created later). The image referenced by
 `.github/workflows/docker-publish.yml` on every push to `main`. Licensed
 MIT — see `LICENSE`.
 
-Defaults live in `public/config.json`:
+All keys are optional overrides over in-code defaults (`DEFAULT_CHANNELS`
+in `src/epg.js` for the lineup):
 
 | Key | Meaning |
 |---|---|
@@ -41,7 +69,7 @@ Defaults live in `public/config.json`:
 | `serverUrl` | Pre-filled Jellyfin URL on the login screen (empty = user types it) |
 | `clientName` / `version` / `deviceIdPrefix` | Identity sent to Jellyfin. Change `deviceIdPrefix` if the same user logs in from another Jellyfin client (one token per DeviceId) |
 | `fetchLimits` | `{movies, series, episodes}` per library; `0` = unlimited |
-| `channels` | The channel lineup: **required**, every field lives here (see “Building your own channels” below) |
+| `channels` | Channel lineup override. Omit for the built-in default lineup; prefer the in-app Channels editor over hand-editing (see “Building your own channels” below) |
 | `generalMovieGenres` | Movie genres used by `general: true` channels without their own `movieGenres` |
 | `watershedHour` | Hour (0–23) after which adult-rated filler may start; also when `nightName` channels rebrand |
 | `ratingLevels` | Map of severity `0`–`4` → rating strings (BBFC/US by default). Partial overrides merge over defaults |
@@ -55,9 +83,21 @@ All Movies/TVShows libraries on the account are merged.
 
 ## Building your own channels
 
-The lineup is entirely `channels` in `config.json` — names, numbers,
-genres, years, everything. There is no built-in lineup in the code; if
-`channels` is missing/empty the app shows a config error.
+**Use the in-app editor:** after login, the footer **Channels…** button
+opens the lineup editor — add/remove channels, pick contents by genre
+(movie and series genre lists are populated from your actual Jellyfin
+libraries, so names always match), before-year, all/general pools,
+nightly film time, night name, plus schedule seed and watershed hour.
+It shows each channel's pool size from the last EPG load and warns on
+empty pools. Save applies immediately in that browser (localStorage
+override over `config.json`, EPG rebuilt); **Export config.json** downloads
+the effective config for backup or for mounting on the host, **Import**
+loads one back, and **Reset to config.json** discards browser changes.
+
+Hand-editing `channels` in `config.json` still works as an alternative
+(and is what the editor exports/imports). If `channels` is
+missing/empty/invalid there, the built-in default lineup in
+`src/epg.js` (`DEFAULT_CHANNELS`) is used.
 
 Each entry:
 
@@ -81,8 +121,10 @@ TV use different names** (e.g. movies: `"Science Fiction"`, series:
 `"Sci-Fi & Fantasy"`; movies: `"Action"`, series: `"Action & Adventure"`).
 Find yours in the Jellyfin web UI on any item's page (genre tags), or via
 the API: `GET /Items/{id}` returns a `Genres` array. A channel with wrong
-genre names simply gets an **empty pool** — check the browser console for
-`[EPG] pools:` sizes after login to debug.
+genre names simply gets an **empty pool** — the Channels editor's genre
+pickers (populated from your library) and its per-channel pool-size
+warnings exist precisely to avoid this; the browser console `[EPG] pools:`
+sizes after login also help when hand-editing JSON.
 
 Aim for >24h of runtime per channel pool or programmes repeat within a day.
 

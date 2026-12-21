@@ -411,6 +411,35 @@ button:disabled { opacity: 0.45; cursor: default; }
 }
 .appointments-bar ul { margin: 0.4em 0 0; padding-left: 1.2em; }
 
+/* ---- Channel lineup editor (footer "Channels…" toggle, post-login) ---- */
+.channel-editor {
+  flex: none;
+  max-height: 55vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: clamp(6px, 1.2vmin, 14px);
+  margin-bottom: clamp(4px, 1vmin, 10px);
+  scrollbar-width: thin;
+}
+.channel-editor-head { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+.channel-editor-head h2 { margin: 0; font-size: clamp(15px, 2.2vmin, 22px); }
+.channel-editor-hint { color: var(--muted); font-size: clamp(12px, 1.7vmin, 16px); margin: 0.4em 0; }
+.channel-editor-warn { color: var(--danger); font-size: clamp(12px, 1.7vmin, 16px); margin: 0.4em 0; }
+.channel-editor-card {
+  border: 1px solid var(--border);
+  margin: 0.6em 0;
+  padding: 0.5em 0.8em 0.8em;
+}
+.channel-editor-card legend { padding: 0 0.4em; }
+.channel-editor-genres { display: flex; flex-wrap: wrap; gap: 1em; margin-top: 0.5em; }
+.channel-editor-genres label { display: flex; flex-direction: column; gap: 0.3em; }
+.channel-editor-extra { margin-top: 0.5em; display: flex; flex-wrap: wrap; gap: 1em; }
+.channel-editor-global { margin: 0.8em 0; display: flex; flex-wrap: wrap; gap: 1em; }
+.channel-editor-actions { display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; }
+.channel-editor-import { cursor: pointer; }
+.channel-editor-import input { max-width: 12em; }
+
 /* ---- EPG grid fills remaining height ---- */
 .epg-fill {
   flex: 1;

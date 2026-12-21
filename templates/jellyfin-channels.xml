@@ -14,7 +14,7 @@
   <!-- Plain text description -->
   <Overview>Fake linear TV channels and a full programme guide (EPG) built from your Jellyfin library. Log in with your Jellyfin server URL and account, then browse a cable-style guide of genre channels scheduled around the clock from your movies and series.
 
-The lineup is entirely yours: edit the mounted config.json to define channels by genre, era, or a general pool, pin a nightly film, and set a watershed for adult-rated filler — no rebuild needed to reshuffle the schedule. Aim for over 24 hours of runtime per channel pool or programmes will repeat within a day.</Overview>
+Works out of the box with a built-in channel lineup, and the lineup is entirely yours to change afterwards in the app's Channels editor (footer button) — channels by genre, era, or a general pool, nightly films, and a watershed for adult-rated filler. Settings are kept in your browser, and the editor can export/import a config.json. Aim for over 24 hours of runtime per channel pool or programmes will repeat within a day.</Overview>
 
   <!-- NOTE: Either Support or Project is REQUIRED -->
   <Support>https://github.com/leenattress/jellyfin-tv/issues</Support>
@@ -32,7 +32,7 @@ The lineup is entirely yours: edit the mounted config.json to define channels by
   <ExtraSearchTerms>jellyfin epg tv guide channels linear tv</ExtraSearchTerms>
 
   <!-- Optional system requirements text -->
-  <Requires>A running Jellyfin server reachable from this container. Edit the mounted config.json on the host to define your channel lineup.</Requires>
+  <Requires>A running Jellyfin server reachable from this container. No config file needed for the default lineup; optional SEED / SERVER_URL / WATERSHED_HOUR variables below apply when no config.json exists in the config folder.</Requires>
 
   <!-- Optional changelog text -->
   <Changes>Initial release</Changes>
@@ -48,5 +48,8 @@ The lineup is entirely yours: edit the mounted config.json to define channels by
   <!-- v2 templates define ports/paths/variables with Config entries -->
   <!-- NOTE: the image is a static nginx build; PUID/PGID are not supported and are intentionally omitted -->
   <Config Name="WebUI" Target="7777" Default="7777" Mode="tcp" Description="HTTP port for the WebUI." Type="Port" Display="always" Required="true" Mask="false"/>
-  <Config Name="Config" Target="/usr/share/nginx/html/config.json" Default="/mnt/user/appdata/jellyfin-channels/config.json" Mode="ro" Description="Channel lineup and app settings, fetched at startup. Copy the shipped default config.json here and edit it; no rebuild needed to change it." Type="Path" Display="always" Required="false" Mask="false"/>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/jellyfin-channels/config" Mode="rw" Description="Config folder. If config.json exists here it is used as-is; otherwise one is generated from the SEED / SERVER_URL / WATERSHED_HOUR variables below (built-in defaults fill in the rest, including the channel lineup)." Type="Path" Display="always" Required="false" Mask="false"/>
+  <Config Name="Seed" Target="SEED" Default="" Description="Schedule seed: any string. Change it to reshuffle every channel; same seed = identical guide. Only used when no config.json exists in the Config folder." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Server URL" Target="SERVER_URL" Default="" Description="Jellyfin URL pre-filled on the login screen (empty = user types it). Only used when no config.json exists in the Config folder." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Watershed hour" Target="WATERSHED_HOUR" Default="21" Description="Hour (0-23) after which adult-rated filler may start. Only used when no config.json exists in the Config folder." Type="Variable" Display="advanced" Required="false" Mask="false"/>
 </Container>

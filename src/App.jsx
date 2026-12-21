@@ -16,7 +16,26 @@ import PreviewPlayer from './components/PreviewPlayer.jsx'
 import MoreInfo from './components/MoreInfo.jsx'
 import { startWhiteNoise, stopWhiteNoise } from './lib/whiteNoise.js'
 import AppointmentForm from './components/AppointmentForm.jsx'
+import ChannelEditor from './components/ChannelEditor.jsx'
 import EpgGrid from './components/EpgGrid.jsx'
+
+const CONFIG_OVERRIDE_KEY = 'jellyfin_channels_config_override'
+
+function readConfigOverride() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(CONFIG_OVERRIDE_KEY) || '{}')
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch { return {} }
+}
+
+function applyRuntimeConfig(cfg) {
+  configureChannels(cfg.channels, cfg.generalMovieGenres)
+  configureProgramming(cfg)
+  configureGuide(cfg)
+  configureJellyfin(cfg)
+  if (cfg.theme?.background) document.documentElement.style.setProperty('--bg', cfg.theme.background)
+  if (cfg.theme?.accent) document.documentElement.style.setProperty('--accent', cfg.theme.accent)
+}
 
 function loadLastChannel() {
   // Range-clamped after config loads (lineup comes from config.json).
@@ -54,6 +73,12 @@ export default function App() {
     try { return JSON.parse(localStorage.getItem('epg_appointments') || '[]') } catch { return [] }
   })
   const [showAppointments, setShowAppointments] = useState(false)
+  const [showChannels, setShowChannels] = useState(false)
+  const [baseConfig, setBaseConfig] = useState(null)
+  const [cfgSeed, setCfgSeed] = useState('')
+  const [cfgWatershed, setCfgWatershed] = useState(21)
+  const [movieGenres, setMovieGenres] = useState([])
+  const [seriesGenres, setSeriesGenres] = useState([])
   const [fetchProgress, setFetchProgress] = useState(null)
   const [viewsList, setViewsList] = useState([])
   const [windowShiftMs, setWindowShiftMs] = useState(0)
@@ -66,18 +91,18 @@ export default function App() {
     fetch('config.json', { cache: 'no-store' })
       .then(res => (res.ok ? res.json() : {}))
       .catch(() => ({}))
-      .then((cfg) => {
+      .then((fetchedCfg) => {
         if (cancelled) return
+        setBaseConfig(fetchedCfg)
+        // In-app editor overrides (localStorage) win over config.json.
+        const effective = { ...fetchedCfg, ...readConfigOverride() }
         // A previously connected server (localStorage) beats the config default.
         let storedServer = null
         try { storedServer = localStorage.getItem('jellyfin_channels_server_url') } catch { /* private mode */ }
-        if (cfg.serverUrl && !storedServer) setServerUrl(cfg.serverUrl)
-        configureChannels(cfg.channels, cfg.generalMovieGenres)
-        configureProgramming(cfg)
-        configureGuide(cfg)
-        if (cfg.theme?.background) document.documentElement.style.setProperty('--bg', cfg.theme.background)
-        if (cfg.theme?.accent) document.documentElement.style.setProperty('--accent', cfg.theme.accent)
-        configureJellyfin(cfg)
+        if (effective.serverUrl && !storedServer) setServerUrl(effective.serverUrl)
+        applyRuntimeConfig(effective)
+        setCfgSeed(effective.seed ?? '')
+        setCfgWatershed(effective.watershedHour ?? 21)
         // Clamp indexes to the configured lineup length.
         if (CHANNELS.length) {
           setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
@@ -225,6 +250,8 @@ export default function App() {
       setPools(data.pools)
       setAllEpisodes(data.allEpisodes)
       setSeriesNames(data.seriesNames)
+      setMovieGenres(data.movieGenres || [])
+      setSeriesGenres(data.seriesGenres || [])
       setStatus(`Logged in as ${username} — EPG ready`)
     } catch (err) {
       setError(err.message)
@@ -268,11 +295,78 @@ export default function App() {
     setViewsList([])
     setWindowShiftMs(0)
     setShowAppointments(false)
+    setShowChannels(false)
+    setMovieGenres([])
+    setSeriesGenres([])
   }
 
   function handleRefetch() {
     if (!user || !token || !viewsList.length) return
     loadEpg(cleanBase(serverUrl), token, viewsList)
+  }
+
+  // Persist editor changes as a localStorage override over config.json,
+  // re-apply runtime config, and rebuild pools from the library.
+  function applyConfigOverride(partial) {
+    const next = { ...readConfigOverride(), ...partial }
+    try { localStorage.setItem(CONFIG_OVERRIDE_KEY, JSON.stringify(next)) } catch { /* private mode */ }
+    const effective = { ...(baseConfig || {}), ...next }
+    applyRuntimeConfig(effective)
+    setCfgSeed(effective.seed ?? '')
+    setCfgWatershed(effective.watershedHour ?? 21)
+    if (CHANNELS.length) {
+      setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
+      setLastChannel(s => Math.min(s, CHANNELS.length - 1))
+    }
+    setShowChannels(false)
+    setStatus('Lineup saved in this browser — rebuilding EPG…')
+    if (user && token && viewsList.length) loadEpg(cleanBase(serverUrl), token, viewsList)
+  }
+
+  function handleResetConfig() {
+    try { localStorage.removeItem(CONFIG_OVERRIDE_KEY) } catch { /* private mode */ }
+    const effective = baseConfig || {}
+    applyRuntimeConfig(effective)
+    setCfgSeed(effective.seed ?? '')
+    setCfgWatershed(effective.watershedHour ?? 21)
+    if (CHANNELS.length) {
+      setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
+      setLastChannel(s => Math.min(s, CHANNELS.length - 1))
+    }
+    setShowChannels(false)
+    setStatus('Reset to config.json — rebuilding EPG…')
+    if (user && token && viewsList.length) loadEpg(cleanBase(serverUrl), token, viewsList)
+  }
+
+  function handleExportConfig() {
+    const effective = {
+      ...(baseConfig || {}),
+      ...readConfigOverride(),
+      channels: JSON.parse(JSON.stringify(CHANNELS)),
+      seed: cfgSeed,
+      watershedHour: cfgWatershed,
+    }
+    const blob = new Blob([JSON.stringify(effective, null, 2) + '\n'], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'config.json'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  async function handleImportConfig(file) {
+    try {
+      const parsed = JSON.parse(await file.text())
+      const picked = {}
+      for (const key of ['channels', 'generalMovieGenres', 'seed', 'watershedHour', 'serverUrl']) {
+        if (parsed && key in parsed) picked[key] = parsed[key]
+      }
+      if (!Object.keys(picked).length) throw new Error('No recognisable config keys (channels/seed/watershedHour) in file')
+      applyConfigOverride(picked)
+    } catch (err) {
+      setError(`Import failed: ${err.message}`)
+    }
   }
 
   function handleProgramClick(program, channelIndex) {
@@ -389,6 +483,21 @@ export default function App() {
         ) : (
           <>
             <div className="epg-column">
+              {showChannels && (
+                <ChannelEditor
+                  channels={CHANNELS}
+                  movieGenres={movieGenres}
+                  seriesGenres={seriesGenres}
+                  seed={cfgSeed}
+                  watershedHour={cfgWatershed}
+                  poolSizes={pools ? Object.fromEntries(Object.entries(pools).map(([id, pool]) => [id, pool.length])) : null}
+                  onSave={applyConfigOverride}
+                  onReset={handleResetConfig}
+                  onExport={handleExportConfig}
+                  onImportFile={handleImportConfig}
+                  onClose={() => setShowChannels(false)}
+                />
+              )}
               {showAppointments && (
                 <AppointmentForm
                   seriesNames={seriesNames}
@@ -424,6 +533,9 @@ export default function App() {
         </span>
         <button type="button" onClick={() => setShowAppointments(v => !v)} aria-expanded={showAppointments}>
           {showAppointments ? 'Hide appointments' : 'Appointments'}
+        </button>
+        <button type="button" onClick={() => setShowChannels(v => !v)} aria-expanded={showChannels} disabled={!pools}>
+          {showChannels ? 'Hide channels' : 'Channels…'}
         </button>
         <span className="footer-status" style={error ? { color: 'var(--danger)' } : undefined}>
           {error || status}

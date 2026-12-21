@@ -141,7 +141,15 @@ export async function fetchEpgData(base, username, tokenValue, viewsList, onProg
   const series = byKey('series')
   const episodes = byKey('episodes')
   const { pools, allEpisodes } = buildPools(movies, series, episodes)
-  return { pools, allEpisodes, seriesNames: [...new Set(series.map(s => s.Name))].sort() }
+  // Unique genre lists from the actual library, for the Channels editor
+  // pickers (genre names must match Jellyfin metadata exactly).
+  const uniqueGenres = (items) => [...new Set(items.flatMap(i => i.Genres || []))].sort()
+  return {
+    pools, allEpisodes,
+    seriesNames: [...new Set(series.map(s => s.Name))].sort(),
+    movieGenres: uniqueGenres(movies),
+    seriesGenres: uniqueGenres(series),
+  }
 }
 
 // Full item detail for the More Info screen: overview, ratings,
