@@ -35,6 +35,9 @@ WATERSHED="${WATERSHED_HOUR:-21}"
 case "$WATERSHED" in
   ''|*[!0-9]*) WATERSHED=21 ;;
 esac
+# Strip leading zeros so the generated JSON number stays valid ("09" is not)
+WATERSHED=$(printf '%s' "$WATERSHED" | sed 's/^0*//')
+[ -z "$WATERSHED" ] && WATERSHED=0
 if [ "$WATERSHED" -gt 23 ] 2>/dev/null; then WATERSHED=21; fi
 
 NOISE_ENABLED=false
@@ -44,7 +47,7 @@ esac
 
 NOISE_VOLUME="${TUNING_NOISE_VOLUME:-0.035}"
 case "$NOISE_VOLUME" in
-  ''|*[!0-9.]*) NOISE_VOLUME=0.035 ;;
+  ''|*[!0-9.]*|*.*.*|.|.*) NOISE_VOLUME=0.035 ;;
 esac
 
 TMP_CONFIG=$(mktemp 2>/dev/null || echo /tmp/jellyfin-config.json)

@@ -60,7 +60,7 @@ docker run -d -p 7777:7777 -e SEED=myseed -e SERVER_URL=http://jellyfin:8096 jel
 
 On first start the entrypoint writes a minimal generated `config.json`
 into the config folder if one isn't there; edit it on the host and
-restart to change those three values. For channels, use the in-app
+restart to change those values. For channels, use the in-app
 editor instead of hand-editing JSON (see below).
 
 ## Unraid (Community Apps)
@@ -73,7 +73,7 @@ layout:
 - `templates/jellyfin-channels.xml` — Docker template (port `7777`, a
   `/config` folder mount defaulting to
   `/mnt/user/appdata/jellyfin-channels/config`, plus `SEED` / `SERVER_URL`
-  / `WATERSHED_HOUR` variables used only when no `config.json` exists in
+  / `WATERSHED_HOUR` / `TUNING_NOISE_*` variables used only when no `config.json` exists in
   that folder). Channel lineups are edited in-app (footer “Settings…”
   button), not via files. The image is a static nginx build, so no
   `PUID`/`PGID` variables are offered.
@@ -195,19 +195,22 @@ Kids by day, evening rebrand after the watershed:
   "movieGenres": ["Family", "Animation"], "seriesGenres": ["Animation", "Kids"] }
 ```
 
-# React + Vite
+## Development
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+pnpm is the package manager (never npm/yarn — see `AGENTS.md`):
 
-Currently, two official plugins are available:
+```bash
+pnpm install
+pnpm run dev        # Vite dev server with hot reload
+pnpm run lint       # oxlint
+pnpm run build      # production build into dist/
+docker build -t jellyfin-tv:local-test .
+docker run --rm -p 7777:7777 jellyfin-tv:local-test
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Pushing to `main` publishes `ghcr.io/leenattress/jellyfin-tv:latest`
+(plus an immutable `sha-<commit>` tag) via GitHub Actions; docs/screenshot-only
+pushes are ignored by that workflow. Areas of the code: scheduling/pools in
+`src/epg.js`, Jellyfin API + playback in `src/lib/jellyfin.js`, UI in
+`src/App.jsx` and `src/components/` (lineup/settings editors included).
+Expect the usual vibe-coded caveats from the status section above.

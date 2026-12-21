@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-// In-app channel lineup editor (post-login, footer "Channels…" button).
+// In-app channel lineup editor (post-login, Settings page Channels section).
 // Edits a draft copy; Save hands { channels, seed, watershedHour } to App,
 // which persists it as a localStorage override over config.json and
 // refetches the EPG. Genre options come from the user's actual Jellyfin
@@ -67,6 +67,9 @@ export default function ChannelEditor({ channels, movieGenres, seriesGenres, see
       if (i !== index) return ch
       const base = commonFields(ch)
       if (type === 'genres') return { ...base, movieGenres: ch.movieGenres || [], seriesGenres: ch.seriesGenres || [] }
+      // content only applies to genre pools; drop it on type switch so
+      // it can't hide the general pool's movie-genre picker etc.
+      delete base.content
       if (type === 'beforeYear') return { ...base, movieGenres: [], seriesGenres: [], beforeYear: ch.beforeYear || 2000, ...(ch.fromYear ? { fromYear: ch.fromYear } : {}) }
       if (type === 'all') return { ...base, movieGenres: [], seriesGenres: [], all: true }
       return { ...base, movieGenres: ch.movieGenres || [], seriesGenres: [], general: true }
@@ -103,6 +106,11 @@ export default function ChannelEditor({ channels, movieGenres, seriesGenres, see
           if (!out.fromYear) delete out.fromYear
         }
         if (out.content === 'both' || out.content === '') delete out.content
+        // Drop genre lists the content mode hides, so exports stay clean.
+        if (!out.beforeYear && !out.fromYear && !out.all && !out.general) {
+          if (out.content === 'movies') out.seriesGenres = []
+          if (out.content === 'episodes') out.movieGenres = []
+        }
         if (out.movieOrder === 'shuffle' || out.movieOrder === '') delete out.movieOrder
         if (out.enabled === undefined || out.enabled === true) delete out.enabled
         if (out.includeSpecials === undefined || out.includeSpecials === true) delete out.includeSpecials
