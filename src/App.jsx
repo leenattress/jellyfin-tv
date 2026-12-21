@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
-import { CHANNELS, configureChannels, configureProgramming, configureGuide, clearScheduleCache, WATERSHED_HOUR, WINDOW_MS, SLOT_MS, WINDOW_START_OFFSET_MS, GUIDE_STEP_MS, GUIDE_JUMP_MS, programsInWindow, useNowMs, fmtTime, channelDisplayName } from './epg.js'
+import { CHANNELS, CONFIGURED_CHANNELS, configureChannels, configureProgramming, configureGuide, clearScheduleCache, WATERSHED_HOUR, WINDOW_MS, SLOT_MS, WINDOW_START_OFFSET_MS, GUIDE_STEP_MS, GUIDE_JUMP_MS, programsInWindow, useNowMs, fmtTime, channelDisplayName } from './epg.js'
 import {
   cleanBase,
   authenticate,
@@ -485,7 +485,7 @@ export default function App() {
             <div className="epg-column">
               {showChannels && (
                 <ChannelEditor
-                  channels={CHANNELS}
+                  channels={CONFIGURED_CHANNELS.length ? CONFIGURED_CHANNELS : CHANNELS}
                   movieGenres={movieGenres}
                   seriesGenres={seriesGenres}
                   seed={cfgSeed}

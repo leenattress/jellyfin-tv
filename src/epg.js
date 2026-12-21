@@ -24,7 +24,11 @@ export const DEFAULT_CHANNELS = [
 ]
 export const DEFAULT_GENERAL_MOVIE_GENRES = ['Drama', 'Comedy', 'Mystery', 'Crime', 'History', 'Documentary', 'Romance']
 
+// CHANNELS = channels shown in the guide (enabled !== false).
+// CONFIGURED_CHANNELS = everything configured, including disabled
+// channels, so the editor can list and re-enable them.
 export let CHANNELS = []
+export let CONFIGURED_CHANNELS = []
 
 let generalMovieGenres = [...DEFAULT_GENERAL_MOVIE_GENRES]
 
@@ -38,12 +42,14 @@ export function configureChannels(channels, generalGenres) {
   const list = Array.isArray(channels) && channels.length ? channels : DEFAULT_CHANNELS
   const valid = list.filter(ch => ch && ch.id && ch.name)
   const finalList = valid.length ? valid : DEFAULT_CHANNELS
-  CHANNELS = finalList.map((ch, i) => ({
+  CONFIGURED_CHANNELS = finalList.map((ch, i) => ({
     movieGenres: [],
     seriesGenres: [],
     ...ch,
     num: ch.num ?? i + 1,
   }))
+  const enabled = CONFIGURED_CHANNELS.filter(ch => ch.enabled !== false)
+  CHANNELS = enabled.length ? enabled : CONFIGURED_CHANNELS
 }
 
 let fallbackMovieSec = 5400
@@ -97,8 +103,10 @@ export function buildPools(movies, series, episodes) {
   const pools = {}
   for (const ch of CHANNELS) {
     const pool = []
-    if (ch.beforeYear) {
-      pool.push(...moviePrograms.filter(m => m.year && m.year < ch.beforeYear))
+    if (ch.beforeYear || ch.fromYear) {
+      pool.push(...moviePrograms.filter(m => m.year
+        && (!ch.beforeYear || m.year < ch.beforeYear)
+        && (!ch.fromYear || m.year >= ch.fromYear)))
     } else if (ch.all) {
       pool.push(...moviePrograms, ...episodePrograms)
     } else if (ch.general) {
@@ -106,10 +114,19 @@ export function buildPools(movies, series, episodes) {
       pool.push(...moviePrograms.filter(m => m.genres.some(g => genres.includes(g))))
       pool.push(...episodePrograms)
     } else {
-      pool.push(...moviePrograms.filter(m => m.genres.some(g => ch.movieGenres.includes(g))))
-      pool.push(...episodePrograms.filter(e => e.genres.some(g => ch.seriesGenres.includes(g))))
+      // content: 'movies' | 'episodes' restricts the genre pool to one
+      // kind (default both). Empty genre list already implied "none".
+      if (ch.content !== 'episodes') {
+        pool.push(...moviePrograms.filter(m => m.genres.some(g => ch.movieGenres.includes(g))))
+      }
+      if (ch.content !== 'movies') {
+        pool.push(...episodePrograms.filter(e => e.genres.some(g => ch.seriesGenres.includes(g))))
+      }
     }
-    pools[ch.id] = pool
+    // excludeGenres applies to every pool type.
+    pools[ch.id] = ch.excludeGenres?.length
+      ? pool.filter(p => !p.genres.some(g => ch.excludeGenres.includes(g)))
+      : pool
   }
   return { pools, allEpisodes: episodePrograms }
 }
@@ -205,8 +222,8 @@ export function channelDisplayName(ch, nowMs) {
   return nowMs >= ws.getTime() ? ch.nightName : ch.name
 }
 
-export function suitableAt(program, startMs, midnight) {
-  if (startMs >= midnight + WATERSHED_HOUR * 3600 * 1000) return true
+export function suitableAt(program, startMs, midnight, watershedHour = WATERSHED_HOUR) {
+  if (startMs >= midnight + watershedHour * 3600 * 1000) return true
   return ratingLevel(program.rating) <= watershedSafeMaxLevel
 }
 
@@ -250,10 +267,11 @@ export function clearScheduleCache() { scheduleCache.clear() }
 
 // Nightly film for generalist channels: deterministic rotation by date
 // over the channel's movies sorted by name.
-function pickFilm(pool, midnight) {
+function pickFilm(pool, midnight, channelDef) {
   const movies = pool.filter(p => p.type === 'Movie').sort((a, b) => a.name.localeCompare(b.name))
   if (!movies.length) return null
-  const dayIndex = Math.floor(midnight / 86400000) + seedOffset('film')
+  const saltKey = channelDef?.salt ? `film|${channelDef.id}|${channelDef.salt}` : 'film'
+  const dayIndex = Math.floor(midnight / 86400000) + seedOffset(saltKey)
   return movies[((dayIndex % movies.length) + movies.length) % movies.length]
 }
 
@@ -276,9 +294,10 @@ function pickAppointmentEpisode(pool, seriesName, midnight) {
 // when nothing fits — dead air, like real TV between blocks).
 export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APPOINTMENTS) {
   const dayKey = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+  const channelDef = CHANNELS.find(c => c.id === channelId)
   const channelAppointments = appointments.filter(a => a.channelId === channelId)
   const apptKey = channelAppointments.map(a => `${a.at}=${a.seriesName}`).join(',')
-  const key = `${scheduleSeed}|${channelId}|${dayKey}|${pool.length}|${apptKey}`
+  const key = `${scheduleSeed}|${channelId}|${channelDef?.salt || ''}|${dayKey}|${pool.length}|${apptKey}`
   if (scheduleCache.has(key)) return scheduleCache.get(key)
 
   const midnight = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
@@ -292,8 +311,7 @@ export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APP
 
   // Built-in nightly film slot (generalist channels): pinned like an
   // appointment, merged chronologically with user appointments.
-  const channelDef = CHANNELS.find(c => c.id === channelId)
-  const filmItem = channelDef?.filmAt ? pickFilm(pool, midnight) : null
+  const filmItem = channelDef?.filmAt ? pickFilm(pool, midnight, channelDef) : null
   if (filmItem) excluded.add(filmItem.id)
   const pinned = [...resolvedAppointments]
   if (filmItem && channelDef.filmAt) {
@@ -318,8 +336,10 @@ export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APP
   for (const [name, eps] of seriesQueues) {
     const sorted = [...eps].sort((a, b) => (seasonKey(a) - seasonKey(b)) || ((a.raw.IndexNumber ?? 0) - (b.raw.IndexNumber ?? 0)))
     const regular = sorted.filter(p => (p.raw.ParentIndexNumber ?? 0) >= 1)
-    const specials = sorted.filter(p => (p.raw.ParentIndexNumber ?? 0) === 0)
-    const start = regular.length ? (((dayNumber + seedOffset(`${channelId}|${name}`)) % regular.length) + regular.length) % regular.length : 0
+    const specials = channelDef?.includeSpecials === false
+      ? []
+      : sorted.filter(p => (p.raw.ParentIndexNumber ?? 0) === 0)
+    const start = regular.length ? (((dayNumber + seedOffset(`${channelId}|${channelDef?.salt || ''}|${name}`)) % regular.length) + regular.length) % regular.length : 0
     seriesQueues.set(name, [...regular.slice(start), ...regular.slice(0, start), ...specials])
   }
 
@@ -329,7 +349,8 @@ export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APP
   // total remaining runtime). Taking a head advances that series to its
   // next episode — order preserved by construction — and airtime share
   // tracks the pool's runtime mix instead of starving episodes.
-  const rng = makeRng(`${seedSalt()}${channelId}|${dayKey}|fill`)
+  const channelSalt = channelDef?.salt ? `${channelDef.salt}|` : ''
+  const rng = makeRng(`${seedSalt()}${channelSalt}${channelId}|${dayKey}|fill`)
   const seriesRuntimeLeft = new Map()
   for (const [name, queue] of seriesQueues) {
     seriesRuntimeLeft.set(name, queue.reduce((sum, p) => sum + p.runtimeSec, 0))
@@ -337,17 +358,41 @@ export function scheduleForDay(channelId, pool, date, appointments = DEFAULT_APP
   let remainingMovies = []
   let pass = 0
   const refillMovies = () => {
-    remainingMovies = seededShuffle(
-      pool.filter(p => p.type === 'Movie' && !excluded.has(p.id)),
-      `${seedSalt()}${channelId}|${dayKey}|${pass++}`)
+    const moviesOnly = pool.filter(p => p.type === 'Movie' && !excluded.has(p.id))
+    switch (channelDef?.movieOrder) {
+      case 'oldest':
+        remainingMovies = moviesOnly.sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999) || a.name.localeCompare(b.name))
+        break
+      case 'newest':
+        remainingMovies = moviesOnly.sort((a, b) => (b.year ?? 0) - (a.year ?? 0) || a.name.localeCompare(b.name))
+        break
+      case 'az':
+        remainingMovies = moviesOnly.sort((a, b) => a.name.localeCompare(b.name))
+        break
+      default:
+        remainingMovies = seededShuffle(moviesOnly, `${seedSalt()}${channelSalt}${channelId}|${dayKey}|${pass++}`)
+    }
   }
   refillMovies()
 
   const takeFitting = (limitMs, cursor) => {
-    const fits = (item) => cursor + item.runtimeSec * 1000 <= limitMs && suitableAt(item, cursor, midnight)
+    // Per-channel maxRatingLevel is a hard cap on filler (pinned films /
+    // appointments stay exempt, like suitableAt itself). Per-channel
+    // watershedHour overrides the global watershed for this channel.
+    const fits = (item) => cursor + item.runtimeSec * 1000 <= limitMs
+      && suitableAt(item, cursor, midnight, channelDef?.watershedHour ?? WATERSHED_HOUR)
+      && (channelDef?.maxRatingLevel === undefined || ratingLevel(item.rating) <= channelDef.maxRatingLevel)
     for (let tries = 0; tries < 3; tries++) {
       const candidates = []
-      remainingMovies.forEach((item, idx) => { if (fits(item)) candidates.push({ kind: 'movie', idx, item, weight: item.runtimeSec }) })
+      if (channelDef?.movieOrder && channelDef.movieOrder !== 'shuffle') {
+        // Ordered modes: only the earliest fitting film competes, so
+        // film sequence follows the chosen order (series heads still
+        // compete by weight). Default shuffle: every film competes.
+        const idx = remainingMovies.findIndex(fits)
+        if (idx >= 0) candidates.push({ kind: 'movie', idx, item: remainingMovies[idx], weight: remainingMovies[idx].runtimeSec })
+      } else {
+        remainingMovies.forEach((item, idx) => { if (fits(item)) candidates.push({ kind: 'movie', idx, item, weight: item.runtimeSec }) })
+      }
       for (const [name, queue] of seriesQueues) {
         if (queue.length && fits(queue[0])) candidates.push({ kind: 'series', name, item: queue[0], weight: seriesRuntimeLeft.get(name) || 0 })
       }

@@ -113,8 +113,17 @@ Each entry:
 | `general` | no | Pool = all episodes + movies matching `movieGenres` (or top-level `generalMovieGenres` if none set) |
 | `filmAt` | no | `"HH:MM"` nightly film pinned at that time, rotating daily by date |
 | `nightName` | no | Alternative name shown after `watershedHour` (same schedule, new identity) |
+| `content` | no | Genre pools only: `"movies"` or `"episodes"` restricts the pool to one kind (default both) |
+| `fromYear` | no | With `beforeYear`: pool = films with `fromYear ≤ ProductionYear < beforeYear` (decade channels) |
+| `excludeGenres` | no | Genres removed from the pool, any pool type |
+| `maxRatingLevel` | no | Hard rating cap (0–4, see `ratingLevels`) on filler for this channel; pinned films/appointments exempt |
+| `watershedHour` | no | Per-channel watershed override (0–23); default is the global top-level `watershedHour` |
+| `includeSpecials` | no | `false` drops Season 0 episodes from filler queues (default true) |
+| `movieOrder` | no | Film fill order: `"shuffle"` (default), `"oldest"`, `"newest"`, `"az"` |
+| `salt` | no | Per-channel reshuffle string: change it (editor has a ↻ button) to reshuffle only this channel |
+| `enabled` | no | `false` hides the channel from the guide (still listed in the editor) |
 
-Pool rules are checked in that order: `beforeYear` → `all` → `general` → genre match.
+Pool rules are checked in that order: `beforeYear`/`fromYear` → `all` → `general` → genre match; `excludeGenres` then filters every pool. All of the above are exposed in the in-app Channels editor.
 
 **Genre names must match your Jellyfin metadata exactly — and movies and
 TV use different names** (e.g. movies: `"Science Fiction"`, series:
