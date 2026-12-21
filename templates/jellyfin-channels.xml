@@ -17,7 +17,7 @@
 The lineup is entirely yours: edit the mounted config.json to define channels by genre, era, or a general pool, pin a nightly film, and set a watershed for adult-rated filler — no rebuild needed to reshuffle the schedule. Aim for over 24 hours of runtime per channel pool or programmes will repeat within a day.</Overview>
 
   <!-- NOTE: Either Support or Project is REQUIRED -->
-  <Support>https://forums.unraid.net/topic/YOUR_SUPPORT_TOPIC</Support>
+  <Support>https://github.com/leenattress/jellyfin-tv/issues</Support>
   <Project>https://github.com/leenattress/jellyfin-tv</Project>
 
   <!-- Raw URL to this exact template file -->

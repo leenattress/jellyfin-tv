@@ -25,10 +25,12 @@ layout:
   nginx build, so no `PUID`/`PGID` variables are offered.
 - `icon.svg` — app/repository icon referenced by both files above.
 
-URLs point at `github.com/leenattress/jellyfin-tv`. Still TODO before
-submitting via the Community Apps Validate/Scan flow: publish the image
-referenced by `Repository` (`ghcr.io/leenattress/jellyfin-tv`) and replace
-the `YOUR_SUPPORT_TOPIC` forum placeholder. Licensed MIT — see `LICENSE`.
+URLs point at `github.com/leenattress/jellyfin-tv`. Support is GitHub
+Issues (no Unraid forum topic yet; add `<Forum>` to `ca_profile.xml` and
+point `<Support>` at it if one is created later). The image referenced by
+`Repository` (`ghcr.io/leenattress/jellyfin-tv`) is published by
+`.github/workflows/docker-publish.yml` on every push to `main`. Licensed
+MIT — see `LICENSE`.
 
 Defaults live in `public/config.json`:
 
