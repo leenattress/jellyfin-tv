@@ -1,14 +1,38 @@
 # docs/ — table of contents for agents
 
-Start here when a task needs TV/10-foot UX knowledge. Each document is
-self-contained, carries inline source URLs for every claim, and ends with
-“so what for jellyfin-tv” implications for this codebase. Read the
-relevant document(s) *before* designing or changing that area — do not
-work from memory of these topics.
+Start here when a task needs TV/10-foot UX knowledge. This folder is the
+research library for **human interaction with television interfaces**,
+built from the curated sources in [`../LINKS.md`](../LINKS.md) plus the
+platform documentation gathered for the original combined report. That
+report (`RESEARCH.md`, Roku-first with Apple/Android/Amazon/Microsoft/
+BBC/NNg) was fully absorbed into this docs set and then deleted; it
+remains recoverable from git history at commit `d39dbc5` — inline
+“combined report” references in these documents mean that file at
+`d39dbc5`. These documents expand individual threads with sources that
+report did not cover in depth (Netflix engineering, BBC GEL technical
+guides, LG/Samsung platform rules, Xbox focus engagement, EPG case
+studies, and pattern literature).
+
+Each document is self-contained, carries inline source URLs for every
+claim, and ends with “so what for jellyfin-tv” implications for this
+codebase. Read the relevant document(s) *before* designing or changing
+that area — do not work from memory of these topics.
+
+How to read these:
+
+- Every factual claim carries an inline source URL. Paraphrased unless
+  quoted; short quotations are attributed.
+- “So what for jellyfin-tv” sections map findings onto this codebase
+  (static Vite/React SPA, nginx, TV browsers) — including where platform
+  guidance **does not transfer** (no remote-control events of its own,
+  no store certification, mouse/keyboard also present).
+- Access notes: Apple HIG page bodies returned blank via fetch in this
+  environment (see the combined report at `d39dbc5` §15); where a claim
+  rests on a source summary rather than the fetched page itself, the
+  document says so.
 
 | Document | Covers | Consult when… |
 |---|---|---|
-| [README.md](README.md) | Index of the library, how to read it, attribution/access notes | First visit; orienting in the docs set |
 | [01-focus-and-navigation.md](01-focus-and-navigation.md) | D-pad focus engines (Netflix declarative/spatial, Xbox XY navigation + focus engagement, BBC GEL focus, LG hybrid pointer, Samsung grid rules), focus states/memory/footprints, axis roles, long-press, least-clicks paths | Changing keyboard/remote handling, focus visuals, grid navigation, modal/panel behaviour |
 | [02-legibility-layout-colour.md](02-legibility-layout-colour.md) | 10-foot text/target floors, overscan safe areas, dark-room colour/contrast, near-black elevation, colour-only-indicator bans | Sizing any text or control, moving chrome near screen edges, choosing colours/focus rings |
 | [03-epg-patterns.md](03-epg-patterns.md) | Production EPG behaviour: time-vs-channel axes, focus while scrolling, current/past/future selection semantics, long/missing/locked programmes, day boundaries, density-vs-legibility | Changing the guide grid, window paging, gap/no-data tiles, programme selection |
@@ -29,6 +53,12 @@ work from memory of these topics.
   point there.
 - [`../README.md`](../README.md) — user-facing status (vibe-coded experiment),
   configuration, channels, development flow.
+
+## Sources
+
+Primary platform documentation and first-party engineering writing,
+accessed 2026-12-22. Full URL lists are at the foot of each document.
+Curated starting point: [`../LINKS.md`](../LINKS.md).
 
 ## Working rules for these docs
 

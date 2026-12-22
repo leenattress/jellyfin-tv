@@ -23,7 +23,7 @@ the client/bundle/rerender/js rules.
 
 This repo has a research library under `docs/` — start at
 `docs/AGENTS.md` (table of contents: what each document covers and when
-to consult it), or `docs/README.md` for the index. When a task involves
+to consult it). When a task involves
 TV interaction design — focus/D-pad navigation, the EPG grid, playback
 controls, legibility/layout/colour, low-end performance, artwork,
 errors/sign-in/settings, or content organisation — **read the relevant
