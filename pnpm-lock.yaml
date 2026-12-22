@@ -39,6 +39,9 @@ importers:
 
   packages/tenfoot:
     devDependencies:
+      '@storybook/addon-docs':
+        specifier: ^11.1.0
+        version: 11.1.0(@types/react@19.3.4)(storybook@11.1.0(@types/react@19.3.4)(react@19.3.1))
       '@storybook/react-vite':
         specifier: ^11.1.0
         version: 11.1.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.1.0(@types/react@19.3.4)(react@19.3.1))(typescript@7.1.2)(vite@8.4.4(esbuild@0.28.2))
@@ -227,6 +230,28 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@jridgewell/gen-mapping@0.3.13':
+    resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
+
+  '@jridgewell/remapping@2.3.5':
+    resolution: {integrity: sha512-LI9u/+laYG4Ds1TDKSJW2YPrIlcVYOwi2fUC6xB43lueCjgxV4lffOCZCtYFiH6TNOX+tQKXx97T4IKHbhyHEQ==}
+
+  '@jridgewell/resolve-uri@3.1.3':
+    resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
+    engines: {node: '>=6.0.0'}
+
+  '@jridgewell/sourcemap-codec@1.6.0':
+    resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
+
+  '@jridgewell/trace-mapping@0.3.31':
+    resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@mdx-js/react@3.1.1':
+    resolution: {integrity: sha512-f++rKLQgUVYDAtECQ6fn/is15GkEH9+nZPM3MS0RcxVqoTfawHvDlSCH7JbMhAM6uJ32v3eXLvLmLvjGu7PTQw==}
+    peerDependencies:
+      '@types/react': '>=16'
+      react: '>=16'
 
   '@napi-rs/wasm-runtime@1.3.1':
     resolution: {integrity: sha512-HwDMQm8QfcE7bkg1ufyYB6N+cQ6weleHcU7WDwqviUmO5NLdxQCVd+TSXuLuor5moiGiH74mYsJUNhyI21wjzQ==}
@@ -662,6 +687,15 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
+  '@storybook/addon-docs@11.1.0':
+    resolution: {integrity: sha512-JAJOv800HYBJRjWVu+/RfGMFcypWn2uK4LBWMb03c51f1Q1/rvHJN4/zZeyJ18IuEJY3qHnvOmO3r8rOEkkyiA==}
+    peerDependencies:
+      '@types/react': ^18.0.0 || ^19.0.0
+      storybook: ^11.1.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   '@storybook/builder-vite@11.1.0':
     resolution: {integrity: sha512-uOc9uAMGIs6B6l5Lq9EKE5VaLHIG5hqoTXthwhChS3u/xqvNKBgNm1Vl+tJh5azPEGKYfHPJ9mBOElHY6WIgGw==}
     peerDependencies:
@@ -718,6 +752,9 @@ packages:
 
   '@tybys/wasm-util@0.11.3':
     resolution: {integrity: sha512-XH2aTATkLWMdOSvCl33Ntplqo75WQThGtsY1Qo7Fw7tMVh4HimC06fVYlZnErRZbBUNvmK5caxo3CZJxyHTsiQ==}
+
+  '@types/mdx@2.0.14':
+    resolution: {integrity: sha512-T48PeuJtvLosNTPVhfnIp3i/n3a4g4Bad7YCq5k64D4u7NwDrAotikQ+5+sjtUvBmxCMlbo3dVL+C2dP0rWHzg==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -868,6 +905,11 @@ packages:
         optional: true
       oxc-transform-react:
         optional: true
+
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
+    engines: {node: '>=0.4.0'}
+    hasBin: true
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -1055,6 +1097,10 @@ packages:
     engines: {node: '>=16.20.0'}
     hasBin: true
 
+  unplugin@2.3.11:
+    resolution: {integrity: sha512-5uKD0nqiYVzlmCRs01Fhs2BdkEgBS3SAVP6ndrBsuK42iC2+JHyxM05Rm9G8+5mkmRtzMZGY8Ct5+mliZxU/Ww==}
+    engines: {node: '>=18.12.0'}
+
   vite@8.4.4:
     resolution: {integrity: sha512-UTXAyqEBRcwJNo562rfFirbxBDHRJg7RbYGBdSDsBp+UyZQqc3aOX39Mi0ga4gPT8T0/9w8lMTaDC/RTaJO+RQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
@@ -1097,6 +1143,9 @@ packages:
         optional: true
       yaml:
         optional: true
+
+  webpack-virtual-modules@0.6.2:
+    resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
 snapshots:
 
@@ -1193,6 +1242,31 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@jridgewell/gen-mapping@0.3.13':
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+      '@jridgewell/trace-mapping': 0.3.31
+
+  '@jridgewell/remapping@2.3.5':
+    dependencies:
+      '@jridgewell/gen-mapping': 0.3.13
+      '@jridgewell/trace-mapping': 0.3.31
+
+  '@jridgewell/resolve-uri@3.1.3': {}
+
+  '@jridgewell/sourcemap-codec@1.6.0': {}
+
+  '@jridgewell/trace-mapping@0.3.31':
+    dependencies:
+      '@jridgewell/resolve-uri': 3.1.3
+      '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@mdx-js/react@3.1.1(@types/react@19.3.4)(react@19.3.1)':
+    dependencies:
+      '@types/mdx': 2.0.14
+      '@types/react': 19.3.4
+      react: 19.3.1
 
   '@napi-rs/wasm-runtime@1.3.1(@emnapi/core@1.11.0)(@emnapi/runtime@1.11.0)':
     dependencies:
@@ -1432,6 +1506,17 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
+  '@storybook/addon-docs@11.1.0(@types/react@19.3.4)(storybook@11.1.0(@types/react@19.3.4)(react@19.3.1))':
+    dependencies:
+      '@mdx-js/react': 3.1.1(@types/react@19.3.4)(react@19.3.1)
+      '@storybook/icons': 2.2.0(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      storybook: 11.1.0(@types/react@19.3.4)(react@19.3.1)
+      unplugin: 2.3.11
+    optionalDependencies:
+      '@types/react': 19.3.4
+
   '@storybook/builder-vite@11.1.0(storybook@11.1.0(@types/react@19.3.4)(react@19.3.1))(vite@8.4.4(esbuild@0.28.2))':
     dependencies:
       storybook: 11.1.0(@types/react@19.3.4)(react@19.3.1)
@@ -1468,6 +1553,8 @@ snapshots:
 
   '@tybys/wasm-util@0.11.3':
     optional: true
+
+  '@types/mdx@2.0.14': {}
 
   '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
@@ -1544,6 +1631,8 @@ snapshots:
     dependencies:
       '@rolldown/pluginutils': 1.1.2
       vite: 8.4.4(esbuild@0.28.2)
+
+  acorn@8.19.2: {}
 
   csstype@3.2.4: {}
 
@@ -1796,6 +1885,13 @@ snapshots:
       '@typescript/typescript-win32-arm64': 7.1.2
       '@typescript/typescript-win32-x64': 7.1.2
 
+  unplugin@2.3.11:
+    dependencies:
+      '@jridgewell/remapping': 2.3.5
+      acorn: 8.19.2
+      picomatch: 4.0.7
+      webpack-virtual-modules: 0.6.2
+
   vite@8.4.4(esbuild@0.28.2):
     dependencies:
       lightningcss: 1.33.0
@@ -1807,3 +1903,5 @@ snapshots:
       esbuild: 0.28.2
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
+
+  webpack-virtual-modules@0.6.2: {}

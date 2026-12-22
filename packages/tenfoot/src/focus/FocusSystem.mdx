@@ -1,0 +1,133 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as FocusStories from './FocusEngine.stories.tsx';
+
+<Meta of={FocusStories} title="Focus/System" />
+
+# The TenFoot focus system
+
+Why a television interface needs an explicit focus engine, what this one does,
+and how to build with it. Distilled from the research library (docs 01, 02,
+10 in the host repository) — every load-bearing claim there traces to a
+primary source; the short versions live here so this page stands alone.
+
+## Why focus is the whole ballgame on TV
+
+- **There is no pointer.** On a TV the focus indicator *is* the cursor: it is how
+  the viewer knows where they are and what Enter/OK will do. If focus is lost,
+  doubled, or invisible, users conclude the app has frozen — there is no clicking
+  around to recover. (Netflix: recurring per-view focus bugs — multiple focused,
+  nothing focused, focus stolen by background views.)
+- **Attention is divided.** Viewers lean back, glance away, and operate eyes-free
+  by muscle memory. Focus must be findable at a glance from 3 m and predictable
+  from muscle memory alone.
+- **Every move costs a press.** Sequential navigation means layouts are judged by
+  press count: things that are far apart in presses might as well not exist.
+
+## The model in one paragraph
+
+One provider owns a single `focusedKey`. Components register as `Focusable`
+with a stable `focusKey`, their DOM element, an optional activate callback, and
+optional explicit neighbour overrides. Arrow keys are handled centrally:
+candidates are filtered to the pressed direction (frustum test on element
+centres), then the nearest neighbour wins by Minkowski-gap distance — the same
+family of algorithm Netflix describes in *Pass the Remote*. Enter/Space activates
+the focused element. Everything else (hover, Tab, clicks) converges on the same
+single focused key, synced to DOM focus so assistive tech and the visual ring
+always agree.
+
+## Concepts
+
+### Focus zones and modal trapping
+
+A `FocusZone` is a boundary (a dialog, a panel, the guide grid itself). While a
+zone is active, arrows and Enter only consider its descendants — navigation
+cannot leak to UI underneath. Activating a zone moves focus to its first element
+(or its remembered one); deactivating restores the previous footprint, or the
+first element of the newly-top zone. This is the web analogue of Roku's modal
+boundaries and BBC GEL's `inert` guidance: the background is not focusable
+while a modal is open, and dismissal keys (Esc/Back) always have an owner.
+
+### Focus memory and footprints
+
+Re-entering a region should restore the last focused item, not reset to the
+first — at remote-control speed, re-finding item 15 costs 15 presses. Zones
+record the invoker's focus on entry and restore it on exit; inactive regions
+may show a dimmed footprint where focus will return.
+
+### Explicit neighbours beat geometry
+
+Spatial navigation is a heuristic. When layout intent differs from geometry
+(a toolbar that must be reached before a list, a rail that should be entered
+last), declare `neighbours={{ left: 'rail-home', ... }}` on the element instead
+of fighting the algorithm. Prefer structural overrides sparingly and locally.
+
+### Activation
+
+Enter/Space calls the focused element's `onActivate` (falling back to a DOM
+`click()`). Pointer click focuses *and* activates through normal DOM events —
+one model, two modalities, never two cursors.
+
+## Using it
+
+```tsx
+import { FocusProvider, Focusable, FocusZone } from 'tenfoot';
+
+<FocusProvider initialFocusKey="card-0">
+  {/* arrows move, Enter activates — no per-component key handling */}
+  <Focusable focusKey="card-0" onActivate={() => play()}>Card</Focusable>
+
+  {/* modal: traps arrows while open, restores focus on close */}
+  {open && (
+    <FocusZone id="settings-modal">
+      <Focusable focusKey="settings-close" onActivate={() => setOpen(false)}>
+        Close
+      </Focusable>
+    </FocusZone>
+  )}
+</FocusProvider>
+```
+
+Rules of thumb:
+
+- Every interactive element is a `Focusable` (or a real `<button>` wrapped in one);
+  non-interactive elements never register.
+- Keys are unique and stable across renders — they are the focus path.
+- Let geometry handle ordinary grids; declare neighbours only where intent differs.
+- A zone that opens must take focus; a zone that closes must give it back.
+
+## Live demos
+
+<Canvas of={FocusStories.CardGrid} />
+
+<Canvas of={FocusStories.ModalTrapAndRestore} />
+
+Try it: click into the story, use arrow keys. In the modal demo, arrows cannot
+reach the button behind the panel, and closing restores focus to *Open panel*.
+
+## Limits and honest gaps
+
+- Rects are measured fresh at keypress time, so scrolling/resizing is safe; but
+  there is no scroll-into-view management yet — hosts should ensure the focused
+  element is visible (e.g. `scrollIntoView` on focus in long lists).
+- Wrap-around is opt-in per provider (`wrap`); the default stops at edges.
+- Screen-reader announcements depend on DOM focus sync, which the provider does
+  (`el.focus()`), but rich ARIA labelling stays the consumer's job (research
+  doc 15).
+- This engine handles directional focus only. Type-ahead, number entry, and
+  search jumps (research docs 09–10) layer on top of the same focused key.
+
+## References
+
+- Netflix TechBlog — *Pass the Remote: User Input on TV Devices* (declarative
+  focus, spatial navigation, focus requests, failure modes):
+  https://netflixtechblog.com/pass-the-remote-user-input-on-tv-devices-923f6920c9a8
+- BBC GEL — *Focus* (focus order, visible focus, inert dialogs):
+  https://bbc.github.io/gel/foundations/focus/
+- Microsoft — *Gamepad and remote control interactions* (XY navigation, focus
+  engagement/trapping):
+  https://learn.microsoft.com/en-us/windows/uwp/ui-input/gamepad-and-remote-interactions
+- Roku — *Focus management / modal boundary* (zones, remember-last-focus):
+  https://developer.roku.com/dev/docs/rsg-sdk-standing-docs-guides-focus-management-focus-boundary
+  https://developer.roku.com/dev/docs/rsg-sdk-standing-docs-guides-focus-management-modal-boundary
+- UI/UX Atlas — *TV & 10-Foot UI Design* (focus ring/scale standards):
+  https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
