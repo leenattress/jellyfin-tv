@@ -87,7 +87,6 @@ export default function App() {
     selectedChannel,
     onPlayLive: playLive,
     onSelectChannel: setSelectedChannel,
-    onShiftWindow: (deltaMs) => setWindowShiftMs(s => s + deltaMs),
   })
 
   function watchFullscreen() {
@@ -301,6 +300,7 @@ export default function App() {
                 resolvePool={resolvePool}
                 onProgramClick={handleProgramClick}
                 onSelectChannel={setSelectedChannel}
+                onShiftWindow={(deltaMs) => setWindowShiftMs(s => s + deltaMs)}
                 highlightedChannel={CHANNELS[selectedChannel]}
                 highlightedProgram={highlightedLive}
               />

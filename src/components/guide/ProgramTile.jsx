@@ -27,9 +27,8 @@ function episodeCode(item) {
 // One programme tile, positioned by the shared pct() time scale.
 // Past programmes dim, the live one inverts, pinned slots/films carry
 // a small badge. Hover/focus reports the tile to the focused panel.
-export default function ProgramTile({ program, windowStart, windowEnd, nowMs, pct, onSelect, onHover, onLeave }) {
+export default function ProgramTile({ program, windowStart, windowEnd, nowMs, pct, isFocused, onSelect, onHover, onLeave, onFocusProgram }) {
   const isLive = nowMs >= program.startMs && nowMs < program.endMs
-  const isPast = program.endMs <= nowMs
   const left = pct(Math.max(program.startMs, windowStart))
   const width = `calc(${pct(Math.min(program.endMs, windowEnd))} - ${left})`
   const item = program.item
@@ -44,13 +43,13 @@ export default function ProgramTile({ program, windowStart, windowEnd, nowMs, pc
   return (
     <button
       type="button"
-      className={['guide-tile', isLive && 'guide-tile-live', isPast && 'guide-tile-past'].filter(Boolean).join(' ')}
+      className={['guide-tile', isLive && 'guide-tile-live', isFocused && 'guide-tile-focused'].filter(Boolean).join(' ')}
       title={`${timeRange} ${item.label}`}
       style={{ left, width }}
       onClick={() => onSelect(program)}
       onMouseEnter={() => onHover?.(program)}
       onMouseLeave={() => onLeave?.()}
-      onFocus={() => onHover?.(program)}
+      onFocus={() => (onFocusProgram || onHover)?.(program)}
       onBlur={() => onLeave?.()}
     >
       <span className="guide-tile-title">

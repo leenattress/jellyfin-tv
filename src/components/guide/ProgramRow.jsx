@@ -17,7 +17,7 @@ function gapSpans(programs, windowStart, windowEnd) {
   return gaps
 }
 
-export default function ProgramRow({ channel, channelIndex, isSelected, isPlaying, programs, windowStart, windowEnd, nowMs, pct, onProgramClick, onSelectChannel, onHoverProgram }) {
+export default function ProgramRow({ channel, channelIndex, isSelected, isPlaying, isRailFocused, focusedStart, programs, windowStart, windowEnd, nowMs, pct, onTileClick, onRailClick, onHoverProgram, onFocusProgram }) {
   const displayName = channelDisplayName(channel, nowMs)
   const gaps = gapSpans(programs, windowStart, windowEnd)
   return (
@@ -29,9 +29,13 @@ export default function ProgramRow({ channel, channelIndex, isSelected, isPlayin
         channel={channel}
         displayName={displayName}
         channelIndex={channelIndex}
-        onSelectChannel={onSelectChannel}
+        isRailFocused={isRailFocused}
+        onSelectChannel={onRailClick}
       />
       <div className="guide-track">
+        {programs.length === 0 && (
+          <div className="guide-nodata" aria-hidden="true"><span>No data</span></div>
+        )}
         {gaps.map(([s, e]) => (
           <div
             key={`gap-${s}`}
@@ -50,8 +54,10 @@ export default function ProgramRow({ channel, channelIndex, isSelected, isPlayin
             windowEnd={windowEnd}
             nowMs={nowMs}
             pct={pct}
-            onSelect={(program) => onProgramClick(program, channelIndex)}
-            onHover={(program) => onHoverProgram?.({ program, channel })}
+            isFocused={focusedStart != null && p.startMs === focusedStart}
+            onSelect={() => onTileClick(p, channel)}
+            onHover={() => onHoverProgram?.({ program: p, channel })}
+            onFocusProgram={(program) => onFocusProgram?.(program, channel)}
             onLeave={() => onHoverProgram?.(null)}
           />
         ))}

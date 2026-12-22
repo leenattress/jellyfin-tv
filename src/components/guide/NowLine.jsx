@@ -14,6 +14,22 @@ export function NowLine({ frac }) {
   )
 }
 
+// Solid screen behind everything already aired (left of the now
+// line, right of the rail). Clicks pass through to the tiles beneath.
+export function PastScreen({ frac, hidden }) {
+  if (hidden || frac == null || frac <= 0) return null
+  return (
+    <div
+      className="guide-past-screen"
+      style={{
+        left: 'var(--guide-rail)',
+        width: `calc((100% - var(--guide-rail)) * ${Math.min(1, frac)})`,
+      }}
+      aria-hidden="true"
+    />
+  )
+}
+
 export function WatershedLine({ frac }) {
   if (frac == null || frac < 0 || frac > 1) return null
   return (
