@@ -1,12 +1,4 @@
-import { fmtTime } from '../lib/format.js'
-
-function fmtRemaining(ms) {
-  const mins = Math.max(0, Math.ceil(ms / 60000))
-  if (mins < 60) return `${mins} min left`
-  const h = Math.floor(mins / 60)
-  const m = mins % 60
-  return m ? `${h}h ${m}m left` : `${h}h left`
-}
+import { fmtTime, fmtRemaining } from '../lib/format.js'
 
 // Now/next banner pattern: identity group (channel, programme,
 // episode) on the left, a single time block (ends + remaining) on

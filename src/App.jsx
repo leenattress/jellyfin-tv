@@ -17,7 +17,7 @@ import LoginForm from './components/LoginForm.jsx'
 import ChannelInfo from './components/ChannelInfo.jsx'
 import PreviewPlayer from './components/PreviewPlayer.jsx'
 import SlotForm from './components/SlotForm.jsx'
-import EpgGrid from './components/EpgGrid.jsx'
+import GuideGrid from './components/guide/GuideGrid.jsx'
 
 // On-demand panels (bundle-dynamic-imports): only fetched when opened.
 const SettingsPage = lazy(() => import('./components/SettingsPage.jsx'))
@@ -291,7 +291,7 @@ export default function App() {
                   onRemove={index => setSlots(prev => prev.filter((_, n) => n !== index))}
                 />
               )}
-              <EpgGrid
+              <GuideGrid
                 slots={slots}
                 nowMs={nowMs}
                 windowStart={windowStart}
@@ -301,6 +301,8 @@ export default function App() {
                 resolvePool={resolvePool}
                 onProgramClick={handleProgramClick}
                 onSelectChannel={setSelectedChannel}
+                highlightedChannel={CHANNELS[selectedChannel]}
+                highlightedProgram={highlightedLive}
               />
             </div>
           </>
