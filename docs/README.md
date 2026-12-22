@@ -16,6 +16,10 @@ engagement, EPG case studies, and pattern literature).
 | [04 — Playback controls](04-playback-controls.md) | What transport behaviour do platform guidelines mandate (play/pause, seek, skip, prev/next, HUD/options menus, captions/audio in fullscreen)? |
 | [05 — Performance on low-end TV hardware](05-performance-low-end-devices.md) | What breaks first on cheap TVs/sticks, and how do Netflix/Roku-class teams budget memory, images, animation, and data? |
 | [06 — Artwork and content presentation](06-artwork-and-content-presentation.md) | Why artwork choice matters as much as recommendation, poster/cards/spotlights patterns, and what personalised imagery teaches a text-first guide. |
+| [07 — Philosophy and cognitive load](07-philosophy-and-cognitive-load.md) | The invisible-UI doctrine, fewest-rules learnability, flow, and spatial memory (why stability and landmarks matter). |
+| [08 — Errors, loading, sign-in, settings](08-errors-loading-sign-in-settings.md) | Feedback thresholds, forgiving plain-language errors, sign-in friction and session persistence, settings placement. |
+| [09 — Content organisation and discovery](09-content-organisation-and-discovery.md) | Editorial vs taxonomy organisation, broad/shallow structure, tagging, search, continue-watching, communal privacy. |
+| [10 — Conflicts and recommendations](10-conflicts-and-recommendations.md) | Where sources disagree, what doesn't transfer from Roku to a browser SPA, and the consolidated P0–P2 backlog with current status. |
 
 ## How to read these
 
