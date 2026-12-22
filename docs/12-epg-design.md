@@ -25,7 +25,7 @@ see [01](01-focus-and-navigation.md).
 - Treat missing data, gaps, very short and very long programmes as designed states
   with their own placeholders — never blank accidents.
 - Bound the data window explicitly (page by day/window on demand) instead of
-  loading/ent lasting schedules up front.
+  loading entire schedules up front.
 
 **Don't**
 
