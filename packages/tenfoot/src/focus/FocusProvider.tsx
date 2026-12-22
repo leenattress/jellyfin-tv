@@ -41,9 +41,17 @@ export interface FocusProviderProps {
   wrap?: boolean;
   /** Set false to suspend global key handling (e.g. while typing elsewhere). */
   enabled?: boolean;
+  /**
+   * Tween an overlay focus ring between focused rects instead of painting
+   * the ring on each element. Additive and opt-in (default false):
+   * components keep working unchanged - with this on, per-element
+   * `[data-focused]` rings are suppressed by CSS and the single overlay
+   * takes over. Respects prefers-reduced-motion (ring snaps, no tween).
+   */
+  animateFocus?: boolean;
 }
 
-export function FocusProvider({ children, initialFocusKey, wrap = false, enabled = true }: FocusProviderProps) {
+export function FocusProvider({ children, initialFocusKey, wrap = false, enabled = true, animateFocus = false }: FocusProviderProps) {
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
   const focusedRef = useRef<string | null>(null);
   const registryRef = useRef(new Map<string, RegistryEntry>());
@@ -57,14 +65,76 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
     setZones(next);
   };
 
+  // Animated focus ring overlay state (animateFocus only). The overlay is a
+  // single fixed element whose rect tweens between focused elements, so
+  // the ring itself never distorts (border width stays constant).
+  const [ringRect, setRingRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const [ringAnimated, setRingAnimated] = useState(false);
+  const ringInitRef = useRef(false);
+
+  const animateRef = useRef(animateFocus);
+  useEffect(() => { animateRef.current = animateFocus; }, [animateFocus]);
+
+  const measureEl = useCallback((el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return null;
+    const ringPx = parseFloat(getComputedStyle(el).getPropertyValue('--tf-focus-ring-width')) || 4;
+    const ex = ringPx + 2; // ring width + outline offset, matching static rings
+    return { x: r.left - ex, y: r.top - ex, w: r.width + ex * 2, h: r.height + ex * 2 };
+  }, []);
+
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Keep the ring glued to the focused element across scroll/resize
+  // without tweening (snap), then re-enable tweening next frame.
+  useEffect(() => {
+    if (!animateFocus) return;
+    let raf = 0;
+    const retarget = () => {
+      cancelAnimationFrame(raf);
+      setRingAnimated(false);
+      const key = focusedRef.current;
+      const el = key ? registryRef.current.get(key)?.el : undefined;
+      setRingRect(el ? measureEl(el) : null);
+      raf = requestAnimationFrame(() => { if (!reducedMotion()) setRingAnimated(true); });
+    };
+    window.addEventListener('scroll', retarget, true);
+    window.addEventListener('resize', retarget);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', retarget, true);
+      window.removeEventListener('resize', retarget);
+    };
+  }, [animateFocus, measureEl]);
+
   const applyFocus = useCallback((key: string | null) => {
     focusedRef.current = key;
     setFocusedKey(key);
     if (key) {
       const el = registryRef.current.get(key)?.el;
       try { el?.focus({ preventScroll: true }); } catch { /* element may be detached */ }
+      // Animated ring follows focus immediately (event-driven, not via an
+      // effect): first placement snaps, later moves tween, reduced-motion
+      // always snaps.
+      if (animateRef.current && el) {
+        const rect = measureEl(el);
+        if (rect) {
+          if (!ringInitRef.current) {
+            ringInitRef.current = true;
+            setRingAnimated(false);
+            requestAnimationFrame(() => { if (!reducedMotion()) setRingAnimated(true); });
+          } else if (reducedMotion()) {
+            setRingAnimated(false);
+          } else {
+            setRingAnimated(true);
+          }
+          setRingRect(rect);
+        } else {
+          setRingRect(null);
+        }
+      }
     }
-  }, []);
+  }, [measureEl]);
 
   const focusKey = useCallback((key: string) => {
     if (registryRef.current.has(key)) applyFocus(key);
@@ -208,10 +278,37 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
     focusKey,
   }), [focusedKey, register, unregister, focusKey, zones]);
 
+  const overlay = animateFocus && ringRect ? (
+    <div
+      className="tf-focus-ring-overlay"
+      aria-hidden="true"
+      style={{
+        left: ringRect.x,
+        top: ringRect.y,
+        width: ringRect.w,
+        height: ringRect.h,
+        transition: ringAnimated
+          ? 'left 160ms ease, top 160ms ease, width 160ms ease, height 160ms ease'
+          : 'none',
+      }}
+    />
+  ) : null;
+
+  // display:contents wrapper: children lay out exactly as without it, but
+  // CSS can suppress per-element rings while the overlay ring is active.
+  const content = animateFocus ? (
+    <div data-tf-animated-focus="true" style={{ display: 'contents' }}>
+      {children}
+    </div>
+  ) : (
+    <>{children}</>
+  );
+
   return (
     <FocusContext.Provider value={value}>
       <ZoneApiContext.Provider value={zoneApiRef}>
-        {children}
+        {overlay}
+        {content}
       </ZoneApiContext.Provider>
     </FocusContext.Provider>
   );

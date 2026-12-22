@@ -48,6 +48,29 @@ export const PosterShelf: Story = {
   ),
 };
 
+export const AnimatedPosterShelf: Story = {
+  render: () => (
+    <FocusProvider initialFocusKey="anim-film-0" animateFocus>
+      <Shelf title="Because you watched (animated focus)">
+        {FILMS.map((f, i) => (
+          <Card
+            key={f.seed}
+            focusKey={`anim-film-${i}`}
+            title={f.title}
+            meta={f.meta}
+            badge={f.badge}
+            artworkSrc={poster(f.seed)}
+            style={{ width: 160 }}
+          />
+        ))}
+      </Shelf>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+        The ring tweens card to card and stays glued to the focused card while the row scrolls.
+      </p>
+    </FocusProvider>
+  ),
+};
+
 export const MixedBrowse: Story = {
   render: () => (
     <FocusProvider initialFocusKey="mix-film-0">

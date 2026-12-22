@@ -7,3 +7,38 @@
   outline: var(--tf-focus-ring-width, 4px) solid var(--tf-focus-ring-color, #5ea8ff);
   outline-offset: 2px;
 }
+
+/* Animated focus (FocusProvider animateFocus): one fixed overlay ring
+   tweens between focused rects. While active, per-element rings are
+   suppressed so exactly one ring is ever visible; the overlay itself
+   is pointer-transparent and never focusable. */
+.tf-focus-ring-overlay {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  box-sizing: border-box;
+  border: var(--tf-focus-ring-width, 4px) solid var(--tf-focus-ring-color, #5ea8ff);
+  border-radius: var(--tf-radius-control, 6px);
+}
+
+[data-tf-animated-focus='true'] [data-focused='true'] {
+  outline: none;
+}
+
+/* Explicit classes too: component ring rules (class + attribute) would
+   otherwise win on source order, since this file is imported first. */
+[data-tf-animated-focus='true'] .tf-card[data-focused='true'],
+[data-tf-animated-focus='true'] .tf-button[data-focused='true'],
+[data-tf-animated-focus='true'] .tf-focusable[data-focused='true'] {
+  outline: none;
+}
+
+/* Card scale is a static-ring cue; with the tweened ring it would fight
+   the measured rect, so it stands down in animated mode. */
+[data-tf-animated-focus='true'] .tf-card[data-focused='true'] {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-focus-ring-overlay { transition: none !important; }
+}

@@ -127,7 +127,9 @@ Restyle via a theme object (`themeStyleVars`), never per-card overrides.
   card shows a monogram tile in the cell colour. That is deliberate
   (degrade to text gracefully) but it is not a designed placeholder.
 - The scale cue is appropriate on sparse browse surfaces; do not reuse
-  Card as-is for dense grids (see When not to use it).
+  Card as-is for dense grids (see When not to use it). With
+  `animateFocus` on the provider, the scale and static ring stand down
+  and the provider's tweened overlay ring takes over instead.
 - Live data (ratings, expiry, availability) is the consumer's job to
   pass as `meta`/`badge`; see
   [doc 21, metadata quality](../../../../docs/21-metadata-quality.md)

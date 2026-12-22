@@ -67,6 +67,43 @@ Enter/Space calls the focused element's `onActivate` (falling back to a DOM
 `click()`). Pointer click focuses *and* activates through normal DOM events -
 one model, two modalities, never two cursors.
 
+### Animated focus (optional)
+
+Static per-element rings are the default. Passing `animateFocus` to
+`FocusProvider` instead renders one fixed overlay ring that tweens its
+rect (position and size, 160ms) from the previously focused element to
+the newly focused one, so the viewer can track where focus is travelling
+instead of re-acquiring it at each press. It is opt-in and additive by
+design: components are unchanged, their `[data-focused]` rings (and the
+Card scale cue) are suppressed by CSS while the overlay is active, and
+exactly one ring is ever visible. The overlay re-measures on scroll and
+resize, so it stays glued to the focused element while rows scroll
+underneath it, and it snaps without tweening under
+`prefers-reduced-motion`.
+
+Do:
+
+- Enable `animateFocus` once, at the provider, for a whole surface;
+  never mix static rings and the overlay on the same screen.
+- Keep the tween fast (the built-in 160ms): focus movement is a
+  navigation affordance, not decoration, and it must never gate the
+  next keypress.
+
+Don't:
+
+- Don't build your own flying ring per component. One overlay owned by
+  the provider is the whole mechanism; per-component animation diverges
+  and doubles rings.
+- Don't animate with `transform: scale()` between rects: scaling
+  distorts border width mid-flight. The overlay tweens width/height so
+  ring thickness stays constant.
+- Don't place a `FocusProvider` with `animateFocus` inside a transformed
+  or filtered ancestor: `position: fixed` coordinates are then relative
+  to that ancestor, not the viewport, and the ring will misplace.
+
+See the Animated focus demo under Live demos below, plus the animated
+row in the Shelf organism stories, which keeps scrolling under the ring.
+
 ## Using it
 
 ```tsx
@@ -100,6 +137,8 @@ Rules of thumb:
 <Canvas of={FocusStories.CardGrid} />
 
 <Canvas of={FocusStories.ModalTrapAndRestore} />
+
+<Canvas of={FocusStories.AnimatedFocus} />
 
 Try it: click into the story, use arrow keys. In the modal demo, arrows cannot
 reach the button behind the panel, and closing restores focus to *Open panel*.

@@ -55,6 +55,27 @@ export const CardGrid: Story = {
   render: () => <GridDemo />,
 };
 
+function AnimatedGridDemo() {
+  return (
+    <FocusProvider initialFocusKey="anim-card-0" animateFocus>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 160px)', gap: 12 }}>
+        {Array.from({ length: 9 }, (_, i) => (
+          <Focusable key={i} focusKey={`anim-card-${i}`} className="tf-focusable" style={cardStyle}>
+            Card {i + 1}
+          </Focusable>
+        ))}
+      </div>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+        Same grid, one tweened ring: arrows move focus and the ring travels between rects.
+      </p>
+    </FocusProvider>
+  );
+}
+
+export const AnimatedFocus: Story = {
+  render: () => <AnimatedGridDemo />,
+};
+
 function ModalDemo() {
   const [open, setOpen] = useState(false);
   const [log, setLog] = useState<string[]>([]);
