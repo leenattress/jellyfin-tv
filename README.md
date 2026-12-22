@@ -87,7 +87,7 @@ point `<Support>` at it if one is created later). The image referenced by
 MIT — see `LICENSE`.
 
 All keys are optional overrides over in-code defaults (`DEFAULT_CHANNELS`
-in `src/epg.js` for the lineup):
+in `src/lib/epg/channels.js` for the lineup):
 
 | Key | Meaning |
 |---|---|
@@ -128,7 +128,7 @@ loads one back, and **Reset to config.json** discards browser changes.
 Hand-editing `channels` in `config.json` still works as an alternative
 (and is what the editor exports/imports). If `channels` is
 missing/empty/invalid there, the built-in default lineup in
-`src/epg.js` (`DEFAULT_CHANNELS`) is used.
+`src/lib/epg/channels.js` (`DEFAULT_CHANNELS`) is used.
 
 Each entry:
 
