@@ -1,0 +1,134 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as CardStories from './Card.stories.tsx';
+
+<Meta of={CardStories} />
+
+# Card (molecule)
+
+The artwork cell every browse surface is built from: one title's image,
+its fixed-corner badges, and (usually) the title text under it. It is a
+`Focusable`, so it takes part in TenFoot focus: arrows land on it, Enter
+or click activates it, and the focused state is a thick token ring plus
+a modest scale.
+
+## When to use it
+
+- Browse shelves of films, series, episodes, or channels where the image
+  is the decision evidence.
+- Any horizontal row where each item is one selectable title.
+
+## When not to use it
+
+- Dense programme grids (EPGs): cells there stay title-led text, and
+  artwork moves to the focused-details surface instead. See
+  [doc 06, The EPG exception](../../../../docs/06-artwork-and-content-presentation.md)
+  and [doc 12, EPG design](../../../../docs/12-epg-design.md).
+- Items that are actions rather than titles (Play, Settings): use the
+  Button atom, not a Card.
+- Hero/spotlight treatments: a full-bleed billboard is a Hero, not a big
+  Card. See [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md).
+
+## Usage
+
+```tsx
+import { Card } from 'tenfoot';
+
+<Card
+  focusKey="film-42"
+  title="The Long Voyage"
+  meta="2024 - Drama"
+  duration="2h 08m"
+  badge="NEW"
+  artworkSrc="/art/film-42-poster.jpg"
+  style={{ width: 170 }}
+  onActivate={() => play('film-42')}
+/>
+```
+
+Pick per shelf, and keep consistent within the shelf:
+
+- `ratio="poster"` (2:3) with `titlePlacement="in-art"`: the poster
+  convention, title baked into the artwork
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- `ratio="landscape"` (16:9) with `titlePlacement="below"`: the card
+  convention, text consistently under the thumb
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+
+## Examples
+
+<Canvas of={CardStories.PosterRow} />
+
+<Canvas of={CardStories.LandscapeRow} />
+
+<Canvas of={CardStories.TitleInArt} />
+
+<Canvas of={CardStories.States} />
+
+## Do
+
+- Keep one geometry per shelf: same ratio, same title placement, badges
+  in the same corners on every card
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Keep one stable image per title across sessions; changing artwork
+  casually destroys recognisability
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Size artwork requests to the display box and lazy-load off-screen
+  cards (the component already lazy-loads the `img`)
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 05](../../../../docs/05-performance-low-end-devices.md)).
+- Let the focus engine own the focused look: thick ring plus scale,
+  never colour alone
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Use `progress` only in continue-watching style rows, where it answers
+  "how much is left" at a glance
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+
+## Don't
+
+- Don't mix ratios or title placements inside one shelf
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't render the title both baked into art and below it
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't put per-cell artwork in dense guides; density and legibility
+  collapse and image decode memory explodes
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Don't use misleading artwork (clickbait framing wins starts and loses
+  satisfaction) ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Don't signal selected/disabled by colour alone: `selected` draws a
+  check and speaks "selected"; `disabled` also leaves the focus path so
+  arrows skip the card
+  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+- Don't disable the scale-up on sparse surfaces by overriding it away:
+  the ring must stay unmissable at 3 m
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+
+## Accessibility
+
+- The card is a `role="button"` focusable with an `aria-label` built from
+  title and meta (plus "selected" when selected).
+- With `titlePlacement="in-art"`, the image alt defaults to the title;
+  with `below`, the visible text carries the name and the image is
+  decorative (`alt=""` unless `artworkAlt` is given).
+- Text uses token type floors (body/meta at the platform floor, never
+  below) ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- `prefers-reduced-motion` removes the scale transition and transform.
+
+## Theming
+
+All visuals come from tokens: cell surface, border, radius, accent
+(badges, check, progress), focus ring, type sizes, motion duration.
+Restyle via a theme object (`themeStyleVars`), never per-card overrides.
+
+## Limits
+
+- No built-in image fallback art direction: without `artworkSrc` the
+  card shows a monogram tile in the cell colour. That is deliberate
+  (degrade to text gracefully) but it is not a designed placeholder.
+- The scale cue is appropriate on sparse browse surfaces; do not reuse
+  Card as-is for dense grids (see When not to use it).
+- Live data (ratings, expiry, availability) is the consumer's job to
+  pass as `meta`/`badge`; see
+  [doc 21, metadata quality](../../../../docs/21-metadata-quality.md)
+  for labelling missing or stale data honestly.

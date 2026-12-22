@@ -1,0 +1,130 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ShelfStories from './Shelf.stories.tsx';
+
+<Meta of={ShelfStories} />
+
+# Shelf (organism)
+
+A labelled horizontal row of Cards: the workhorse organism of TV browse
+surfaces. The track scrolls horizontally and follows focus, so arrowing
+right keeps the focused card in view and the next card peeks at the edge.
+That peek is the scroll affordance: it signals "more this way" without
+any instructions ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+
+## When to use it
+
+- Any horizontally browsable collection: Recently added, Continue
+  watching, genre rows, cast rows.
+- Stacked rows on a browse/home surface, one shelf per collection.
+
+## When not to use it
+
+- Time-ordered programme data: that is a guide grid, not a shelf. See
+  [doc 12, EPG design](../../../../docs/12-epg-design.md).
+- Collections the user scans all at once (settings lists, filters):
+  those are vertical lists; a horizontal shelf hides most of them
+  behind scrolling.
+- Single items: one Card alone is not a shelf and needs no label/track.
+
+## Usage
+
+```tsx
+import { FocusProvider, Shelf, Card } from 'tenfoot';
+
+<FocusProvider initialFocusKey="row-film-0">
+  <Shelf title="Recently added">
+    {films.map((f, i) => (
+      <Card
+        key={f.id}
+        focusKey={`row-film-${i}`}
+        title={f.title}
+        ratio="poster"
+        titlePlacement="in-art"
+        artworkSrc={f.artwork}
+        style={{ width: 160 }}
+        onActivate={() => play(f.id)}
+      />
+    ))}
+  </Shelf>
+</FocusProvider>
+```
+
+A Shelf must sit inside a `FocusProvider`: it reads the focused key and
+scrolls the focused card into view. An empty shelf (no children) renders
+`emptyLabel` instead of a blank track.
+
+## Examples
+
+<Canvas of={ShelfStories.PosterShelf} />
+
+<Canvas of={ShelfStories.MixedBrowse} />
+
+<Canvas of={ShelfStories.EmptyShelf} />
+
+## Do
+
+- Give every shelf a section label ("Recently added", "Continue
+  watching"); labels are how users re-find rows by memory
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
+  [doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
+- Keep one card geometry per shelf: all 2:3 posters or all 16:9 cards
+  with text below, never mixed
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Let the last card peek/clip at the right edge; do not add scroll arrows
+  or paging chrome
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Stack shelves with a clear vertical rhythm; Up/Down should move to the
+  nearest card in the row above/below, which the focus engine handles by
+  geometry ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Handle the empty case with an honest label (`emptyLabel`), not a
+  blank gap ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
+
+## Don't
+
+- Don't mix ratios, title placements, or badge corners inside a shelf
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't put per-shelf pagination, dot indicators, or "see all" buttons
+  competing with the row itself unless the collection needs a full page;
+  rows are browsed by focus, not paged
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't nest shelves inside shelves, and don't let a shelf scroll
+  vertically: one axis per container
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Don't render a shelf with data still loading as if it were empty:
+  show a skeleton row instead (states layer), and reserve `emptyLabel`
+  for genuinely empty collections
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
+- Don't force RTL/LTR assumptions: the track uses normal document flow,
+  so direction follows the page; verify in RTL locales
+  ([doc 13](../../../../docs/13-localisation-and-rtl.md)).
+
+## Accessibility
+
+- The shelf is a labelled region (`section` with `aria-labelledby`
+  pointing at its heading), so screen-reader users hear the row name
+  before its cards.
+- Focus scrolling uses `scrollIntoView` with `block: 'nearest'`, so the
+  focused card is revealed without the page jumping; reduced-motion
+  users get instant scrolling.
+- Empty state is a `role="status"` message, not silent nothing.
+
+## Theming
+
+Row gap, heading type, empty-state surface, and focus ring all come from
+tokens (`--tf-space-gap`, `--tf-font-heading`, `--tf-border`,
+`--tf-focus-ring-*` via `themeStyleVars`). Card sizing is the consumer's
+`style` (width), by design: templates compose, shelves organise.
+
+## Limits
+
+- Scroll-following is nearest-edge only: no snapping, no virtualised
+  rendering for very long rows. Hundreds of cards will scroll natively
+  but still mount all DOM nodes; virtualise at the consumer level if a
+  catalogue row can exceed a few hundred items
+  ([doc 05](../../../../docs/05-performance-low-end-devices.md)).
+- Cross-row focus memory is geometric (nearest card above/below), not
+  per-shelf remembered position; see
+  [doc 01](../../../../docs/01-focus-and-navigation.md) on focus memory
+  for the stronger pattern, planned for a later focus-engine revision.
+- No loading/skeleton state yet: that arrives with the shared States
+  components.

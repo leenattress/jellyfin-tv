@@ -48,6 +48,8 @@ export interface TenfootTheme {
     /** Control padding. */
     controlPadY: string;
     controlPadX: string;
+    /** Gap between cards in a row/shelf. */
+    gap: string;
   };
   radius: {
     control: string;
@@ -90,6 +92,7 @@ export const tenfootTheme: TenfootTheme = {
     safeBlock: 'clamp(16px, 3vh, 54px)',
     controlPadY: '0.55em',
     controlPadX: '1.1em',
+    gap: 'clamp(8px, 1.2vw, 20px)',
   },
   radius: {
     control: '6px',
@@ -138,6 +141,7 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-safe-block': theme.space.safeBlock,
     '--tf-control-pad-y': theme.space.controlPadY,
     '--tf-control-pad-x': theme.space.controlPadX,
+    '--tf-space-gap': theme.space.gap,
     '--tf-radius-control': theme.radius.control,
     '--tf-radius-card': theme.radius.card,
     '--tf-radius-panel': theme.radius.panel,

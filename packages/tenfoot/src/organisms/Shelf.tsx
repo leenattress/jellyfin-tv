@@ -1,0 +1,53 @@
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useFocusContext } from '../focus/context.js';
+
+export interface ShelfProps {
+  /** Section label above the row. Every row carries one (docs/11). */
+  title?: string;
+  /** Rendered instead of the track when there are no children. */
+  emptyLabel?: string;
+  children?: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/**
+ * Shelf (organism) - a labelled horizontal row of cards.
+ *
+ * One card geometry per shelf (all posters, or all landscapes - docs/11).
+ * The track scrolls horizontally and follows focus: when the focused
+ * card is inside this shelf it is scrolled into view (nearest edge), so
+ * the last card peeks at the edge and signals "more this way". Must sit
+ * inside a FocusProvider - it reads the engine's focused key to scroll.
+ * Empty shelves render `emptyLabel` instead of a blank track.
+ */
+export function Shelf({ title, emptyLabel = 'Nothing here yet.', children, className, style }: ShelfProps) {
+  const { focusedKey } = useFocusContext();
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const headingId = useId();
+  const isEmpty = !children || (Array.isArray(children) && children.length === 0);
+
+  useEffect(() => {
+    if (!focusedKey || isEmpty) return;
+    const viewport = viewportRef.current;
+    const el = viewport?.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(focusedKey)}"]`);
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  }, [focusedKey, isEmpty]);
+
+  return (
+    <section className={`tf-shelf${className ? ` ${className}` : ''}`} style={style} aria-labelledby={title ? headingId : undefined}>
+      {title && (
+        <h2 id={headingId} className="tf-shelf-title">{title}</h2>
+      )}
+      {isEmpty ? (
+        <div className="tf-shelf-empty" role="status">{emptyLabel}</div>
+      ) : (
+        <div ref={viewportRef} className="tf-shelf-viewport">
+          <div className="tf-shelf-track">{children}</div>
+        </div>
+      )}
+    </section>
+  );
+}
