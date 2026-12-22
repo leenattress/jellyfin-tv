@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useState, useRef, useMemo, lazy, Suspense } from 'react'
 import { CHANNELS, CONFIGURED_CHANNELS, channelDisplayName } from './lib/epg/channels.js'
 import { WATERSHED_HOUR } from './lib/epg/programming.js'
 import { WINDOW_MS, SLOT_MS, WINDOW_START_OFFSET_MS, GUIDE_STEP_MS, GUIDE_JUMP_MS } from './lib/epg/guide.js'
@@ -16,10 +16,12 @@ import { useChannelKeys } from './hooks/useChannelKeys.js'
 import LoginForm from './components/LoginForm.jsx'
 import ChannelInfo from './components/ChannelInfo.jsx'
 import PreviewPlayer from './components/PreviewPlayer.jsx'
-import MoreInfo from './components/MoreInfo.jsx'
 import SlotForm from './components/SlotForm.jsx'
-import SettingsPage from './components/SettingsPage.jsx'
 import EpgGrid from './components/EpgGrid.jsx'
+
+// On-demand panels (bundle-dynamic-imports): only fetched when opened.
+const SettingsPage = lazy(() => import('./components/SettingsPage.jsx'))
+const MoreInfo = lazy(() => import('./components/MoreInfo.jsx'))
 
 // Composition root: session state (login identity) and UI toggles live
 // here; config lifecycle (useRuntimeConfig), library data (useEpgData),
@@ -158,6 +160,13 @@ export default function App() {
     return programsInWindow(ch.id, resolvePool(ch.id), fromMs, toMs, slots)
   }
 
+  // Stable object identity across the 1s clock tick (only recomputed
+  // when pools change), so SettingsPage props don't churn every render.
+  const poolSizes = useMemo(
+    () => (pools ? Object.fromEntries(Object.entries(pools).map(([id, pool]) => [id, pool.length])) : null),
+    [pools],
+  )
+
   const highlightedLive = channelPrograms(selectedChannel, nowMs - 3600000, nowMs + 3600000)
     .find(p => nowMs >= p.startMs && nowMs < p.endMs) || null
   const playingChannelIndex = nowPlaying?.channelIndex ?? lastChannel
@@ -255,13 +264,14 @@ export default function App() {
           <>
             <div className="epg-column">
               {showSettings && (
+                <Suspense fallback={<div className="loading-screen">Loading settings…</div>}>
                 <SettingsPage
                   channels={CONFIGURED_CHANNELS.length ? CONFIGURED_CHANNELS : CHANNELS}
                   movieGenres={movieGenres}
                   seriesGenres={seriesGenres}
                   effectiveConfig={effectiveConfig}
                   serverUrl={serverUrl}
-                  poolSizes={pools ? Object.fromEntries(Object.entries(pools).map(([id, pool]) => [id, pool.length])) : null}
+                  poolSizes={poolSizes}
                   streamPrefs={streamPrefs}
                   onSaveStreamPrefs={p => { updateStreamPrefs(p); setStatus('Audio/subtitle defaults saved in this browser') }}
                   onSaveChannels={applyConfigOverride}
@@ -271,6 +281,7 @@ export default function App() {
                   onImportFile={handleImportConfig}
                   onClose={() => setShowSettings(false)}
                 />
+                </Suspense>
               )}
               {showSlots && (
                 <SlotForm
@@ -322,14 +333,16 @@ export default function App() {
       </footer>
 
       {showInfo && nowPlaying && (
-        <MoreInfo
-          item={nowPlaying.item}
-          base={cleanBase(serverUrl)}
-          username={username}
-          token={token}
-          userId={user.Id}
-          onClose={() => setShowInfo(false)}
-        />
+        <Suspense fallback={null}>
+          <MoreInfo
+            item={nowPlaying.item}
+            base={cleanBase(serverUrl)}
+            username={username}
+            token={token}
+            userId={user.Id}
+            onClose={() => setShowInfo(false)}
+          />
+        </Suspense>
       )}
     </main>
   )

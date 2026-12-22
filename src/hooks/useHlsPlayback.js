@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
-import Hls from 'hls.js'
+
+// hls.js is loaded dynamically (bundle-conditional): it's the largest
+// dependency and only needed for transcoded HLS streams, not direct play.
 
 // Attaches/destroys the HLS instance for the current nowPlaying item in
 // the always-on preview screen (right panel). Preview plays MUTED so
@@ -27,13 +29,23 @@ export function useHlsPlayback({ nowPlaying, videoRef, hlsRef, onError }) {
     if (!video.muted) video.volume = 1
     // Direct-play URLs are plain files — only feed Hls.js actual playlists.
     const isHlsStream = /\.m3u8(\?|$)/.test(nowPlaying.url)
-    if (Hls.isSupported() && isHlsStream) {
-      const hls = new Hls()
-      hlsRef.current = hls
-      hls.loadSource(nowPlaying.url)
-      hls.attachMedia(video)
+    if (isHlsStream) {
+      let cancelled = false
+      let hls = null
       let seeked = false
-      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+      import('hls.js').then(({ default: Hls }) => {
+        if (cancelled) return
+        if (!Hls.isSupported()) {
+          // Native HLS (Safari): plain src assignment plays the playlist.
+          video.src = nowPlaying.url
+          video.play().catch(() => {})
+          return
+        }
+        hls = new Hls()
+        hlsRef.current = hls
+        hls.loadSource(nowPlaying.url)
+        hls.attachMedia(video)
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
         video.muted = !document.fullscreenElement
         if (!video.muted) video.volume = 1
         // Best-effort rendition selection matching the PlaybackInfo
@@ -61,10 +73,21 @@ export function useHlsPlayback({ nowPlaying, videoRef, hlsRef, onError }) {
         }
         video.play().catch(() => {})
       })
-      hls.on(Hls.Events.ERROR, (_event, data) => {
-        if (data.fatal) onError(`HLS error: ${data.details}`)
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (data.fatal) onError(`HLS error: ${data.details}`)
+        })
+      }).catch(() => {
+        // Chunk load failed: fall back to native playback attempt.
+        if (!cancelled) {
+          video.src = nowPlaying.url
+          video.play().catch(() => {})
+        }
       })
-      return () => { hls.destroy(); hlsRef.current = null }
+      return () => {
+        cancelled = true
+        hls?.destroy()
+        if (hlsRef.current === hls) hlsRef.current = null
+      }
     }
     // Direct play: the file carries all tracks; select via the
     // browser's text/audio track APIs where exposed (embedded subs).

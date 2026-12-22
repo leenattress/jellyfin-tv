@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useMemo } from 'react'
 import { CHANNELS, channelDisplayName } from '../lib/epg/channels.js'
 import { programsInWindow } from '../lib/epg/schedule.js'
 import { WATERSHED_HOUR } from '../lib/epg/programming.js'
@@ -64,13 +64,16 @@ export default function EpgGrid({ slots, nowMs, windowStart, windowEnd, selected
     }
   }, [selectedChannel])
   const pct = (ms) => `${Math.max(0, Math.min(100, (ms - windowStart) / (windowEnd - windowStart) * 100))}%`
-  const guideSlots = Array.from({ length: Math.max(1, Math.floor(WINDOW_MS / SLOT_MS)) }, (_, i) => windowStart + i * SLOT_MS)
-  const watershedMs = [0, 1].map((offset) => {
+  const guideSlots = useMemo(
+    () => Array.from({ length: Math.max(1, Math.floor(WINDOW_MS / SLOT_MS)) }, (_, i) => windowStart + i * SLOT_MS),
+    [windowStart],
+  )
+  const watershedMs = useMemo(() => [0, 1].map((offset) => {
     const d = new Date(windowStart)
     d.setDate(d.getDate() + offset)
     d.setHours(WATERSHED_HOUR, 0, 0, 0)
     return d.getTime()
-  }).find(t => t > windowStart && t < windowEnd)
+  }).find(t => t > windowStart && t < windowEnd), [windowStart, windowEnd])
 
   return (
     <div className="epg-fill">
