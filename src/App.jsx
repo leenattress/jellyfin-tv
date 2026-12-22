@@ -1,140 +1,64 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
-import { CHANNELS, CONFIGURED_CHANNELS, configureChannels, channelDisplayName } from './lib/epg/channels.js'
-import { configureProgramming, WATERSHED_HOUR } from './lib/epg/programming.js'
-import { configureGuide, WINDOW_MS, SLOT_MS, WINDOW_START_OFFSET_MS, GUIDE_STEP_MS, GUIDE_JUMP_MS } from './lib/epg/guide.js'
-import { clearScheduleCache, programsInWindow } from './lib/epg/schedule.js'
+import { useState, useRef } from 'react'
+import { CHANNELS, CONFIGURED_CHANNELS, channelDisplayName } from './lib/epg/channels.js'
+import { WATERSHED_HOUR } from './lib/epg/programming.js'
+import { WINDOW_MS, SLOT_MS, WINDOW_START_OFFSET_MS, GUIDE_STEP_MS, GUIDE_JUMP_MS } from './lib/epg/guide.js'
+import { programsInWindow } from './lib/epg/schedule.js'
 import { fmtTime } from './lib/format.js'
+import { cleanBase, authenticate, fetchViews } from './lib/jellyfin.js'
 import { useNowMs } from './hooks/useNowMs.js'
 import { useSlots } from './hooks/useSlots.js'
 import { useStreamPrefs } from './hooks/useStreamPrefs.js'
-import {
-  cleanBase,
-  authenticate,
-  fetchViews,
-  fetchEpgData,
-  configureJellyfin,
-} from './lib/jellyfin.js'
-import { fetchPlaybackUrl } from './lib/playback.js'
-import { useHlsPlayback } from './hooks/useHlsPlayback.js'
+import { useChannelSelection } from './hooks/useChannelSelection.js'
+import { useRuntimeConfig } from './hooks/useRuntimeConfig.js'
+import { useEpgData } from './hooks/useEpgData.js'
+import { useChannelPlayer } from './hooks/useChannelPlayer.js'
 import { useChannelKeys } from './hooks/useChannelKeys.js'
 import LoginForm from './components/LoginForm.jsx'
 import ChannelInfo from './components/ChannelInfo.jsx'
 import PreviewPlayer from './components/PreviewPlayer.jsx'
 import MoreInfo from './components/MoreInfo.jsx'
-import { startWhiteNoise, stopWhiteNoise, configureWhiteNoise } from './lib/whiteNoise.js'
 import SlotForm from './components/SlotForm.jsx'
 import SettingsPage from './components/SettingsPage.jsx'
 import EpgGrid from './components/EpgGrid.jsx'
 
-const CONFIG_OVERRIDE_KEY = 'jellyfin_channels_config_override'
-
-function readConfigOverride() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(CONFIG_OVERRIDE_KEY) || '{}')
-    return parsed && typeof parsed === 'object' ? parsed : {}
-  } catch { return {} }
-}
-
-function applyRuntimeConfig(cfg) {
-  configureChannels(cfg.channels, cfg.generalMovieGenres)
-  configureProgramming(cfg)
-  configureGuide(cfg)
-  configureJellyfin(cfg)
-  configureWhiteNoise(cfg)
-  if (cfg.theme?.background) document.documentElement.style.setProperty('--bg', cfg.theme.background)
-  if (cfg.theme?.accent) document.documentElement.style.setProperty('--accent', cfg.theme.accent)
-}
-
-function loadLastChannel() {
-  // Range-clamped after config loads (lineup comes from config.json).
-  try {
-    const n = Number(localStorage.getItem('epg_last_channel'))
-    return Number.isInteger(n) && n >= 0 ? n : 0
-  } catch { return 0 }
-}
-
+// Composition root: session state (login identity) and UI toggles live
+// here; config lifecycle (useRuntimeConfig), library data (useEpgData),
+// playback (useChannelPlayer), and guide selection
+// (useChannelSelection) each live in their own hook.
 export default function App() {
   const [serverUrl, setServerUrl] = useState(() => {
     try { return localStorage.getItem('jellyfin_channels_server_url') || '' } catch { return '' }
   })
-  const [configReady, setConfigReady] = useState(false)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [token, setToken] = useState('')
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
-  const [nowPlaying, setNowPlaying] = useState(null)
   const [showInfo, setShowInfo] = useState(false)
-  const [tuning, setTuning] = useState(false)
-  const videoRef = useRef(null)
-  const hlsRef = useRef(null)
-  const playerWrapRef = useRef(null)
-
-  const [selectedChannel, setSelectedChannel] = useState(() => loadLastChannel())
-  const [lastChannel, setLastChannel] = useState(() => loadLastChannel())
-  const autoTuneRef = useRef(null)
-  const [pools, setPools] = useState(null)
-  const [allEpisodes, setAllEpisodes] = useState([])
-  const [seriesNames, setSeriesNames] = useState([])
-  const [slots, setSlots] = useSlots()
-  const [streamPrefs, updateStreamPrefs] = useStreamPrefs()
   const [showSlots, setShowSlots] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
-  const [baseConfig, setBaseConfig] = useState(null)
-  const [effectiveConfig, setEffectiveConfig] = useState(null)
-  const [cfgSeed, setCfgSeed] = useState('')
-  const [cfgWatershed, setCfgWatershed] = useState(21)
-  const [movieGenres, setMovieGenres] = useState([])
-  const [seriesGenres, setSeriesGenres] = useState([])
-  const [fetchProgress, setFetchProgress] = useState(null)
-  const [viewsList, setViewsList] = useState([])
   const [windowShiftMs, setWindowShiftMs] = useState(0)
+  const playerWrapRef = useRef(null)
+
+  const { selectedChannel, setSelectedChannel, lastChannel, setLastChannel, clampChannelIndex } = useChannelSelection()
+  const epg = useEpgData({ setStatus, setError })
+  const { pools, allEpisodes, seriesNames, movieGenres, seriesGenres, viewsList, fetchProgress } = epg
+  const [slots, setSlots] = useSlots()
+  const [streamPrefs, updateStreamPrefs] = useStreamPrefs()
   const nowMs = useNowMs(!!user)
 
-  // Runtime config: fetched before anything renders for real, so a
-  // mounted config.json (Docker volume) applies without a rebuild.
-  useEffect(() => {
-    let cancelled = false
-    fetch('config.json', { cache: 'no-store' })
-      .then(res => (res.ok ? res.json() : {}))
-      .catch(() => ({}))
-      .then((fetchedCfg) => {
-        if (cancelled) return
-        setBaseConfig(fetchedCfg)
-        // In-app editor overrides (localStorage) win over config.json.
-        const effective = { ...fetchedCfg, ...readConfigOverride() }
-        // A previously connected server (localStorage) beats the config default.
-        let storedServer = null
-        try { storedServer = localStorage.getItem('jellyfin_channels_server_url') } catch { /* private mode */ }
-        if (effective.serverUrl && !storedServer) setServerUrl(effective.serverUrl)
-        applyRuntimeConfig(effective)
-        setEffectiveConfig(effective)
-        setCfgSeed(effective.seed ?? '')
-        setCfgWatershed(effective.watershedHour ?? 21)
-        // Clamp indexes to the configured lineup length.
-        if (CHANNELS.length) {
-          setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
-          setLastChannel(s => Math.min(s, CHANNELS.length - 1))
-        }
-        setConfigReady(true)
-      })
-    return () => { cancelled = true }
-  }, [])
-
-  useEffect(() => {
-    try { localStorage.setItem('epg_last_channel', String(lastChannel)) } catch { /* private mode */ }
-  }, [lastChannel])
-
-  // Stable callback: useHlsPlayback lists onError in its effect deps,
-  // so an inline arrow here would tear down + restart HLS every render.
-  const handlePlaybackError = useCallback((msg) => {
-    setError(msg)
-    setTuning(false)
-    stopWhiteNoise()
-  }, [])
-
-  useHlsPlayback({ nowPlaying, videoRef, hlsRef, onError: handlePlaybackError })
+  const {
+    configReady, effectiveConfig,
+    applyConfigOverride, handleResetConfig, handleExportConfig, handleImportConfig,
+  } = useRuntimeConfig({
+    setServerUrl, setStatus, setError,
+    onApplied: () => clampChannelIndex(CHANNELS.length),
+    onRefetch: () => {
+      if (user && token && viewsList.length) epg.loadEpg(cleanBase(serverUrl), username, token, viewsList)
+    },
+    onClose: () => setShowSettings(false),
+  })
 
   // Slots may reference a series outside the channel's genre pool;
   // pull those episodes in so scheduleForDay can resolve the slot.
@@ -146,99 +70,14 @@ export default function App() {
     return [...pool, ...allEpisodes.filter(e => names.has(e.seriesName) && !ids.has(e.id))]
   }
 
-  async function playItem(item, offsetSec = 0, channelIndex = null, program = null, live = false, selection = null) {
-    const raw = item.raw || item
-    const base = cleanBase(serverUrl)
-    setError('')
-    setTuning(true)
-    startWhiteNoise()
-    const tuneLabel = channelIndex != null && CHANNELS[channelIndex]
-      ? channelDisplayName(CHANNELS[channelIndex], nowMs)
-      : raw.Name
-    if (raw.Type !== 'Audio') setStatus(`Tuning to ${tuneLabel}…`)
-    try {
-      const result = await fetchPlaybackUrl(base, username, token, user.Id, raw, offsetSec, selection, selection ? null : streamPrefs)
-      const { url, isAudio } = result
-      setNowPlaying({
-        item: raw, url, isAudio, startOffsetSec: offsetSec, channelIndex, live,
-        startMs: program?.startMs ?? null, endMs: program?.endMs ?? null,
-        audioStreams: result.audioStreams || [],
-        subtitleStreams: result.subtitleStreams || [],
-        audioStreamIndex: result.audioStreamIndex ?? null,
-        subtitleStreamIndex: result.subtitleStreamIndex ?? null,
-      })
-      if (isAudio) { setTuning(false); stopWhiteNoise() }
-      setStatus(isAudio ? `Playing: ${raw.Name}` : `Tuning to ${tuneLabel}…`)
-    } catch (err) {
-      setError(err.message)
-      setStatus('')
-      setTuning(false)
-      stopWhiteNoise()
-    }
-  }
-
-  // Re-tune the current item with an explicit stream selection from the
-  // preview selectors, preserving playback position, and remember the
-  // chosen languages as preferences for future items.
-  function handleStreamChange(kind, value) {
-    if (!nowPlaying || nowPlaying.isAudio) return
-    const audioStreams = nowPlaying.audioStreams || []
-    const subtitleStreams = nowPlaying.subtitleStreams || []
-    let audioStreamIndex = nowPlaying.audioStreamIndex
-    let subtitleStreamIndex = nowPlaying.subtitleStreamIndex
-    const prefsUpdate = {}
-    if (kind === 'audio') {
-      audioStreamIndex = Number(value)
-      const s = audioStreams.find(x => x.index === audioStreamIndex)
-      prefsUpdate.audioLanguage = s ? (s.language || s.title) : null
-    } else {
-      subtitleStreamIndex = value === '' ? -1 : Number(value)
-      const s = subtitleStreams.find(x => x.index === subtitleStreamIndex)
-      prefsUpdate.subtitleLanguage = subtitleStreamIndex < 0 ? 'off' : (s ? (s.language || s.title) : null)
-    }
-    updateStreamPrefs(prefsUpdate)
-    const offsetSec = (nowPlaying.live && nowPlaying.startMs != null)
-      ? Math.max(0, (Date.now() - nowPlaying.startMs) / 1000)
-      : (videoRef.current?.currentTime ?? nowPlaying.startOffsetSec ?? 0)
-    const program = nowPlaying.live && nowPlaying.startMs != null
-      ? { item: nowPlaying.item, startMs: nowPlaying.startMs, endMs: nowPlaying.endMs }
-      : null
-    playItem(nowPlaying.item, offsetSec, nowPlaying.channelIndex, program, nowPlaying.live,
-      { audioStreamIndex, subtitleStreamIndex })
-  }
-
-  function liveProgram(channelIndex) {
-    const ch = CHANNELS[channelIndex]
-    if (!ch) return null
-    return programsInWindow(ch.id, resolvePool(ch.id), nowMs - 3600000, nowMs + 3600000, slots)
-      .find(p => nowMs >= p.startMs && nowMs < p.endMs) || null
-  }
-
-  function playLive(channelIndex) {
-    const program = liveProgram(channelIndex)
-    if (!program) {
-      setStatus(`Nothing live on ${CHANNELS[channelIndex]?.name} right now`)
-      return
-    }
-    setLastChannel(channelIndex)
-    playItem(program.item, (nowMs - program.startMs) / 1000, channelIndex, program, true)
-  }
-
-  // Always-on preview: tune to the last channel's live program on load
-  // and roll to the next program when the current one ends. Guarded by
-  // autoTuneRef so Stop/manual tunes are not overridden every tick.
-  useEffect(() => {
-    if (!user || !pools) return
-    const previewExpired = nowPlaying && nowPlaying.live && nowPlaying.channelIndex === lastChannel
-      && nowPlaying.endMs && nowMs >= nowPlaying.endMs
-    if (nowPlaying && !previewExpired) return
-    const program = liveProgram(lastChannel)
-    if (!program) return
-    const key = `${lastChannel}|${program.startMs}`
-    if (autoTuneRef.current === key) return
-    autoTuneRef.current = key
-    playItem(program.item, (nowMs - program.startMs) / 1000, lastChannel, program, true)
-  }, [user, pools, allEpisodes, slots, lastChannel, nowPlaying, nowMs]) // eslint-disable-line react-hooks/exhaustive-deps
+  const {
+    nowPlaying, tuning, videoRef,
+    playItem, playLive, stopPlayer, handleStreamChange, handlePlaying,
+  } = useChannelPlayer({
+    username, token, user, serverUrl, streamPrefs, updateStreamPrefs,
+    nowMs, lastChannel, setLastChannel, pools, allEpisodes, slots, resolvePool,
+    setStatus, setError,
+  })
 
   useChannelKeys({
     enabled: !!user && !!pools,
@@ -248,18 +87,6 @@ export default function App() {
     onSelectChannel: setSelectedChannel,
     onShiftWindow: (deltaMs) => setWindowShiftMs(s => s + deltaMs),
   })
-
-  function stopPlayer() {
-    if (nowPlaying) autoTuneRef.current = `${nowPlaying.channelIndex}|${nowPlaying.startMs}`
-    try { videoRef.current?.pause() } catch { /* already gone */ }
-    hlsRef.current?.destroy()
-    hlsRef.current = null
-    try { if (document.fullscreenElement) document.exitFullscreen() } catch { /* ignore */ }
-    setNowPlaying(null)
-    setTuning(false)
-    stopWhiteNoise()
-    setStatus('Stopped')
-  }
 
   function watchFullscreen() {
     const video = videoRef.current
@@ -277,29 +104,6 @@ export default function App() {
     } catch { /* not allowed */ }
   }
 
-  async function loadEpg(base, tokenValue, viewsList) {
-    try {
-      setStatus('Loading EPG data…')
-      setFetchProgress(0)
-      clearScheduleCache()
-      const data = await fetchEpgData(base, username, tokenValue, viewsList, (p) => {
-        setFetchProgress(p)
-        setStatus(`Loading EPG data… ${Math.round(p * 100)}%`)
-      })
-      console.log('[EPG] pools:', Object.fromEntries(Object.entries(data.pools).map(([id, pool]) => [id, pool.length])))
-      setPools(data.pools)
-      setAllEpisodes(data.allEpisodes)
-      setSeriesNames(data.seriesNames)
-      setMovieGenres(data.movieGenres || [])
-      setSeriesGenres(data.seriesGenres || [])
-      setStatus(`Logged in as ${username} — EPG ready`)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setFetchProgress(null)
-    }
-  }
-
   async function handleLogin(e) {
     e.preventDefault()
     setError('')
@@ -311,10 +115,10 @@ export default function App() {
       setToken(auth.AccessToken)
       setUser(auth.User)
       setStatus('Fetching libraries…')
-      const viewsList = await fetchViews(base, username, auth.AccessToken, auth.User.Id)
-      setViewsList(viewsList)
+      const views = await fetchViews(base, username, auth.AccessToken, auth.User.Id)
+      epg.setViewsList(views)
       setStatus(`Logged in as ${auth.User.Name}`)
-      await loadEpg(base, auth.AccessToken, viewsList)
+      await epg.loadEpg(base, username, auth.AccessToken, views)
     } catch (err) {
       setError(err.message)
       setStatus('')
@@ -329,87 +133,15 @@ export default function App() {
     setError('')
     setStatus('')
     setPassword('')
-    setPools(null)
-    setAllEpisodes([])
-    setSeriesNames([])
-    setViewsList([])
+    epg.resetEpg()
     setWindowShiftMs(0)
     setShowSlots(false)
     setShowSettings(false)
-    setMovieGenres([])
-    setSeriesGenres([])
   }
 
   function handleRefetch() {
     if (!user || !token || !viewsList.length) return
-    loadEpg(cleanBase(serverUrl), token, viewsList)
-  }
-
-  // Persist editor changes as a localStorage override over config.json,
-  // re-apply runtime config, and rebuild pools from the library.
-  function applyConfigOverride(partial, { close = true } = {}) {
-    const next = { ...readConfigOverride(), ...partial }
-    try { localStorage.setItem(CONFIG_OVERRIDE_KEY, JSON.stringify(next)) } catch { /* private mode */ }
-    const effective = { ...(baseConfig || {}), ...next }
-    applyRuntimeConfig(effective)
-    setEffectiveConfig(effective)
-    setCfgSeed(effective.seed ?? '')
-    setCfgWatershed(effective.watershedHour ?? 21)
-    if ('serverUrl' in partial) setServerUrl(partial.serverUrl || '')
-    if (CHANNELS.length) {
-      setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
-      setLastChannel(s => Math.min(s, CHANNELS.length - 1))
-    }
-    if (close) setShowSettings(false)
-    setStatus('Saved in this browser — rebuilding EPG…')
-    if (user && token && viewsList.length) loadEpg(cleanBase(serverUrl), token, viewsList)
-  }
-
-  function handleResetConfig() {
-    try { localStorage.removeItem(CONFIG_OVERRIDE_KEY) } catch { /* private mode */ }
-    const effective = baseConfig || {}
-    applyRuntimeConfig(effective)
-    setEffectiveConfig(effective)
-    setCfgSeed(effective.seed ?? '')
-    setCfgWatershed(effective.watershedHour ?? 21)
-    if (CHANNELS.length) {
-      setSelectedChannel(s => Math.min(s, CHANNELS.length - 1))
-      setLastChannel(s => Math.min(s, CHANNELS.length - 1))
-    }
-    setShowSettings(false)
-    setStatus('Reset to config.json — rebuilding EPG…')
-    if (user && token && viewsList.length) loadEpg(cleanBase(serverUrl), token, viewsList)
-  }
-
-  function handleExportConfig() {
-    const effective = {
-      ...(effectiveConfig || baseConfig || {}),
-      ...readConfigOverride(),
-      channels: JSON.parse(JSON.stringify(CONFIGURED_CHANNELS.length ? CONFIGURED_CHANNELS : CHANNELS)),
-      seed: cfgSeed,
-      watershedHour: cfgWatershed,
-    }
-    const blob = new Blob([JSON.stringify(effective, null, 2) + '\n'], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'config.json'
-    a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  async function handleImportConfig(file) {
-    try {
-      const parsed = JSON.parse(await file.text())
-      const picked = {}
-      for (const key of ['channels', 'generalMovieGenres', 'seed', 'watershedHour', 'serverUrl', 'theme', 'tuningNoise', 'playback', 'fetchLimits', 'clientName', 'version', 'deviceIdPrefix', 'ratingLevels', 'watershedSafeMaxLevel', 'unratedLevel', 'fallbackMovieSec', 'fallbackEpisodeSec', 'minRealRuntimeSec', 'windowHours', 'slotMinutes', 'windowStartOffsetMinutes', 'guideStepHours', 'guideJumpHours']) {
-        if (parsed && key in parsed) picked[key] = parsed[key]
-      }
-      if (!Object.keys(picked).length) throw new Error('No recognisable config keys in file')
-      applyConfigOverride(picked)
-    } catch (err) {
-      setError(`Import failed: ${err.message}`)
-    }
+    epg.loadEpg(cleanBase(serverUrl), username, token, viewsList)
   }
 
   function handleProgramClick(program, channelIndex) {
@@ -439,7 +171,6 @@ export default function App() {
     ? (playingNext.item.type === 'Episode' ? (playingNext.item.seriesName || playingNext.item.name) : playingNext.item.name)
     : ''
   const nextInfo = playingNext ? `${fmtTime(playingNext.startMs)} ${nextTitle}` : ''
-
 
   const windowStart = Math.floor(nowMs / SLOT_MS) * SLOT_MS + WINDOW_START_OFFSET_MS + windowShiftMs
   const windowEnd = windowStart + WINDOW_MS
@@ -505,11 +236,7 @@ export default function App() {
             nextInfo={nextInfo}
             nowMs={nowMs}
             onStreamChange={handleStreamChange}
-            onPlaying={() => {
-              setTuning(false)
-              stopWhiteNoise()
-              if (nowPlaying) setStatus(`Playing: ${nowPlaying.item.Name}`)
-            }}
+            onPlaying={handlePlaying}
           />
         </div>
       )}
