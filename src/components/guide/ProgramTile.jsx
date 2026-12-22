@@ -18,12 +18,6 @@ function ShowIcon() {
   )
 }
 
-function episodeCode(item) {
-  return item.raw?.ParentIndexNumber != null && item.raw?.IndexNumber != null
-    ? `S${String(item.raw.ParentIndexNumber).padStart(2, '0')}E${String(item.raw.IndexNumber).padStart(2, '0')}`
-    : null
-}
-
 // One programme tile, positioned by the shared pct() time scale.
 // Past programmes dim, the live one inverts, pinned slots/films carry
 // a small badge. Hover/focus reports the tile to the focused panel.
@@ -35,10 +29,10 @@ export default function ProgramTile({ program, windowStart, windowEnd, nowMs, pc
   const isEpisode = item.type === 'Episode'
   const title = isEpisode ? (item.seriesName || item.name) : item.name
   const timeRange = `${fmtTime(program.startMs)}–${fmtTime(program.endMs)}`
-  const meta = isEpisode
-    ? [timeRange, episodeCode(item), item.name !== title ? item.name : null].filter(Boolean).join(' · ')
-    : [timeRange, item.year, item.rating].filter(Boolean).join(' · ')
-  const badge = program.slot ? 'SLOT' : program.film ? 'FILM' : null
+  // Cell contents, Roku-style: title only (plus type icon). Duration is
+  // conveyed by cell width, start by position; all other metadata
+  // (times, year/rating, episode code, slot/film) lives in the
+  // focused-programme panel, not in every tile.
 
   return (
     <button
@@ -55,9 +49,7 @@ export default function ProgramTile({ program, windowStart, windowEnd, nowMs, pc
       <span className="guide-tile-title">
         {isEpisode ? <ShowIcon /> : <MovieIcon />}
         <span className="guide-tile-title-text">{title}</span>
-        {badge && <span className="guide-tile-badge">{badge}</span>}
       </span>
-      <span className="guide-tile-meta">{meta}</span>
     </button>
   )
 }

@@ -613,7 +613,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  font-size: clamp(12px, 2vmin, 20px);
+  font-size: clamp(13px, 2.2vmin, 22px);
   line-height: 1.25;
   padding: 2px 6px;
   background: var(--cell);
@@ -667,25 +667,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.guide-tile-badge {
-  flex: none;
-  font-size: 0.62em;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  padding: 0.05em 0.4em;
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  opacity: 0.85;
-}
 .guide-tile-icon { flex: none; opacity: 0.75; }
-.guide-tile-meta {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 0.82em;
-  font-weight: 400;
-  opacity: 0.7;
-}
 .guide-gap {
   position: absolute;
   top: 3px;
