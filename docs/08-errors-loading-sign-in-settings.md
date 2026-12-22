@@ -5,6 +5,27 @@ and what do platforms mandate about it?*
 
 Synthesis of Roku, BBC, and platform certification guidance, checked 2026-12-22.
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Give feedback within ~1 s and determinate progress beyond ~3 s; show structure (skeletons/partial content) before complete data.
+- Surface failures in the foreground, in plain language, with cause + fix + retry — never raw internal error strings in a footnote.
+- Persist the session so restart lands in content; handle expiry with a gentle re-login prompt.
+- Minimise remote typing at sign-in (prefill everything knowable, remember the endpoint, offer a phone/second-screen path as an addition, never the only way).
+- Place settings behind one predictable entry point, flat and one-click to sub-screens; trap focus modally while open.
+
+**Don't**
+- Don't leave silent black/blank screens while loading — users read them as hangs.
+- Don't blame or confuse in errors; don't strand users in dead ends.
+- Don't ask for information at sign-in that can be collected later (or never).
+- Don't duplicate platform settings (captions, language) when the OS/browser already owns them — honour global state instead.
+
+**Assumptions & limits**
+- Session persistence on a communal TV trades convenience against privacy and account-sharing appropriateness; make the tradeoff explicit and revocable.
+- Second-screen/QR paths assume a phone nearby; they must remain optional additions.
+- Feedback thresholds assume network-backed media; fully local content may legitimately be instant.
+
 ## Loading: feedback thresholds are specified, not vibes
 
 - Show progress for anything visibly taking >3 s (Roku certification §3.4); give

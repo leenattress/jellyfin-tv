@@ -3,6 +3,26 @@
 *Question: when video is actually playing on a TV, what controls must exist, which
 buttons do what, and where do audio/subtitle options live?*
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Provide on-screen transport whenever video plays: play/pause, seek/skip, progress with time readout, and prev/next where a list exists.
+- Put audio-track and subtitle choices in the fullscreen options/HUD surface (auto-dismissing, ~5 s), defaulting from remembered language preferences.
+- Let any remote input recall the HUD, focused on the corresponding control; pressing a transport key while controls are hidden shows them.
+- Offer instant-replay/skip-back (~10–25 s) and honour global caption/audio preferences.
+
+**Don't**
+- Don't leave fullscreen without pause/seek — a remote with only a play/pause key still needs on-screen everything else.
+- Don't hide track selection only on a browse screen; playback is where it's needed.
+- Don't trap the user: any keypress on an idle HUD returns to clean playback.
+- Don't offer scrubbing for live content that cannot actually be seeked.
+
+**Assumptions & limits**
+- Skip/seek magnitudes (±10 s etc.) are conventions, not laws; live vs on-demand changes what's legal to offer.
+- OK-button meaning conflicts across platforms (HUD vs play/pause) — pick per target remotes and label it on the HUD (doc 10).
+- Autoplay previews must respect platform autoplay-off settings; muted-only is the safe browser subset.
+
 ## Platform-mandated basics (Samsung's checklist is the strictest public spec)
 
 - On-screen playback controls **must** be provided, and every on-screen button must be

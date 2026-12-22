@@ -3,6 +3,26 @@
 *Question: how much does the image representing a title matter, what formats/patterns
 do TV UIs use, and what can a text-first EPG borrow without becoming a poster wall?*
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Put imagery at the decision moment: rich artwork in the focused/details surface, title-led cells in dense grids.
+- Keep one stable image per title across sessions so recognition (spatial/visual memory) works.
+- Size images to their display box, crop waste, and budget decode/memory for the weakest target.
+- Use poster/card aspect ratios deliberately (2:3 posters, 16:9 cards, 1:1 tiles) and spotlights sparingly to break monotony.
+
+**Don't**
+- Don't change a title's artwork casually between sessions — recognisability is the point of the image.
+- Don't fill every cell with imagery: density and legibility collapse, and decode memory explodes.
+- Don't use imagery that misrepresents the content (clickbait wins starts, loses satisfaction).
+- Don't personalise artwork selection without engagement data to learn from.
+
+**Assumptions & limits**
+- Assumes rights-cleared, representative artwork exists in the catalogue metadata; text-only guides are a legitimate fallback where it doesn't.
+- Personalisation benefits (Netflix) were measured at catalogue scale with bandit infrastructure — small/self-hosted apps should take the principles (stable, representative, budgeted), not the machinery.
+- Artwork value varies by genre/title familiarity: unfamiliar titles benefit most.
+
 ## Artwork is evidence, not decoration
 
 - Netflix's finding: artwork is “visual evidence” for why a title might be worth

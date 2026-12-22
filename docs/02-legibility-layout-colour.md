@@ -3,6 +3,26 @@
 *Question: how big must text and targets be at 3 metres, where on screen is it safe to
 put them, and what colour/contrast survives dim rooms and cheap panels?*
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Size text by angular size at viewing distance: no secondary text below ~28px at a 1080p reference; start body type around 24px+ on TV.
+- Keep interactive/text content inside safe insets (~5% sides, ~3% top–bottom); let only backgrounds and video bleed to the edge.
+- Use near-black surfaces with luminance-step elevation, high-chroma accents only for interactive state, and ≥7:1 body-text contrast where feasible.
+- Pair colour changes with border/shape changes; never encode state by colour alone.
+
+**Don't**
+- Don't shrink type to fit more content — trim content instead.
+- Don't put critical text or focus rings in the outer overscan zone.
+- Don't use pure white large surfaces or pure black backgrounds (glare, banding, burn-in risk).
+- Don't use thin font weights at small sizes, or red/green as the only distinction.
+
+**Assumptions & limits**
+- Floors assume ~3 m viewing distance on a typical TV; closer/desktop use relaxes them, larger screens at the same distance relax pixel floors (angular size governs).
+- The 5% safe-area rule is a precaution for overscan-capable panels/set-top chains; many modern displays don't crop, but the inset costs little.
+- Contrast advice assumes dim living-room viewing; bright rooms demand even more headroom.
+
 ## Text size is angular, not nominal
 
 - The governing variable is visual angle at ~3 m: a 32px label on a 1920×1080 TV looks

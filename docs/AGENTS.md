@@ -8,9 +8,41 @@ each document). It is deliberately technology-agnostic: findings are
 stated in terms of interfaces and users, not any particular framework,
 product, or codebase, so the set can be reused outside this repo.
 
-Each document is self-contained, carries inline source URLs for every
-claim, and ends with “Applying this” implications for TV interfaces in general. Read the relevant document(s) *before* designing or changing
-that area — do not work from memory of these topics.
+## Goal
+
+Collect what major platforms and services have learned — at their
+research expense — about designing for people watching TV, and distill
+it into direction a designer or AI can act on without re-deriving it:
+each document opens with **Distilled guidance** (do / don't, plus the
+assumptions and limits the guidance rests on), followed by the
+evidence, and closes with “Applying this” for TV interfaces in general.
+If the distilled block and the evidence ever seem to disagree, trust
+the evidence sections and fix the distillation.
+
+## Shared assumptions (where they hold, and where they stop)
+
+These premises run through the whole set; each document notes where its
+own advice stops applying:
+
+- **Lean-back at ~3 m.** Viewing is relaxed, intermittent, and at a
+  distance — complexity and small text fail first (docs 02, 07).
+- **Directional input is primary, not exclusive.** D-pad/remote
+  navigation is the baseline; pointer, touchpad, voice, keyboard, and
+  touch may coexist and must not create a second competing cursor
+  (doc 01).
+- **The screen is communal.** Personal state is visible to the room;
+  privacy and multi-viewer use are design inputs, not afterthoughts
+  (docs 08–09).
+- **Hardware and panels vary enormously.** Design for the weakest
+  target (old browsers, small memory, overscan-capable panels), then
+  enhance (docs 02, 05).
+- **Content is the goal; UI is overhead.** Minimum clicks to watching,
+  invisible chrome, and forgiveness of errors outrank feature
+  discoverability (docs 07–08).
+- **Live-linear and on-demand are different products.** Seek, resume,
+  and schedule semantics change with the model (docs 03–04); several
+  conflicts in doc 10 exist precisely because sources assume different
+  models than your app.
 
 How to read these:
 
@@ -56,3 +88,6 @@ Curated starting point: [`../LINKS.md`](../LINKS.md).
   secondary/practitioner sources as such.
 - When implementations change make a claim here stale, update the
   document in the same commit.
+- Keep each document's **Distilled guidance** block in sync with its
+  evidence: if the evidence changes the advice, update the do/don't
+  lists and assumptions in the same change.

@@ -3,6 +3,27 @@
 *Question: on a TV there is no pointer — how do successful platforms decide what has
 focus, how arrow keys move it, and how apps avoid losing it entirely?*
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Keep exactly one focused element, owned centrally, and validate it (never zero, never two).
+- Make arrows move focus predictably: one axis within a group, the other between groups; preserve anchor (time/position) when changing rows.
+- Trap input inside modals/panels, restore the previous footprint on close, and always leave a working focusable element on screen.
+- Remember last focus per region; when the focused item disappears, fall back to a neighbour.
+- Make the focus indicator thick, high-contrast, and paired with a fill change — visible at a glance from the couch.
+
+**Don't**
+- Don't let hidden background UI receive arrows while a panel is open.
+- Don't create inaccessible elements that spatial navigation can never reach (middle-of-four layouts, controls buried after long lists).
+- Don't rely on hover to reveal essential actions or information.
+- Don't let pointer and D-pad focus diverge into two competing cursors.
+
+**Assumptions & limits**
+- Assumes directional (D-pad/keyboard) input is primary; pointer-first surfaces (touchpad/mouse remotes) need the modality rule: last focus wins when switching modes.
+- Neighbour-graph and scale-on-focus techniques assume a grid layout; in dense guides, outline/fill beats scaling (crowding).
+- Focus-memory benefits assume layouts are stable between visits.
+
 ## The focus engine is the product
 
 - On LRUD (left/right/up/down) devices there is no platform-default tab order: navigation

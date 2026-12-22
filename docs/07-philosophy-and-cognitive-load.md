@@ -5,6 +5,27 @@ should ask of the viewer — and how memory actually works at 10 feet?*
 
 Synthesis of Roku, Amazon, Microsoft, BBC, and NN/g guidance.
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Design for lean-back, distracted, glancing attention: fewest actions and decisions to reach something watchable.
+- Describe your UI in a few always-true rules; count and minimise exceptions.
+- Keep layouts stable and landmark-rich (rails, now lines, playing indicators) so spatial memory can work.
+- Prefer visible options (recognition) over remembered chords and hidden menus.
+- Make errors forgiving: plain language, easy back-out, always a way forward.
+
+**Don't**
+- Don't add features whose cost is explanation; if it needs a legend, redesign it.
+- Don't overload one screen with multiple purposes or disconnected panels that force gaze-jumping.
+- Don't differentiate on navigation novelty; differentiate on content and capability.
+- Don't rearrange chrome casually — stability is a feature users have already paid to learn.
+
+**Assumptions & limits**
+- "Invisible UI" assumes the primary goal is consumption (watching), not configuration; admin/settings surfaces legitimately need more visible controls (doc 08).
+- Spatial-memory benefits require repeated use of the same layout; first-run users still need obvious affordances.
+- Simplicity trumps speed: shortcuts are welcome only when they don't add rules for everyone else.
+
 ## Lean-back is the constraint everything else follows from
 
 - TV viewing is lean-back and communal, unlike lean-forward phone/computer use: viewers

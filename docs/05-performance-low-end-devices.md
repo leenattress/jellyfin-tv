@@ -3,6 +3,26 @@
 *Question: TV browsers run on the weakest mainstream hardware in computing — how do
 mature teams budget memory, images, animation, data, and startup time?*
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Budget by measured moments: launch, guide-ready, key→paint (≤250 ms class), tune→first frame, channel change.
+- Design degraded fallbacks up front (fewer images, no parallax/video preview, capped lists) as first-class variants per device class.
+- Request and decode images at displayed size (including focus zoom); animate only transform/opacity.
+- Show progress feedback for anything over ~1 s; skeletons/structure before data.
+
+**Don't**
+- Don't spend the frame budget on a perpetual full-tree tick or synchronous layout work during scroll/focus moves.
+- Don't preload speculative media (off-screen neighbours, full-screen overlays) without a memory budget.
+- Don't ship animation that throttles interaction, or rely on `prefers-reduced-motion` being honoured on TVs.
+- Don't certify performance on desktop/emulator numbers; test on the weakest target hardware/browser.
+
+**Assumptions & limits**
+- Budgets vary by platform certification vs guidance (5 s vs 8 s video start) — treat the strictest applicable as target, loosest as floor.
+- Surface-cache figures are Netflix-device-specific; the transferable lesson is accounting (pixels × bytes × count), not their exact numbers.
+- "Kill video while browsing" trades ambient preview appeal for low-end headroom — a product choice, not a law.
+
 ## The constraint is real and quantified
 
 - Netflix ships one UI to 1,900+ device types, some running chipsets comparable to an

@@ -3,6 +3,26 @@
 *Question: what do production electronic program guides do about the time axis, the
 channel axis, focus while scrolling, long programmes, missing data, and day boundaries?*
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Model the guide as channels × time, with current/past/future programme states visually distinct.
+- Keep tile identity readable when clipped by the window edge (long programmes), and design for missing, very short, very long, and off-air schedules as normal cases.
+- Give long-range travel a first-class path (day/time jump or search), not just stepping.
+- Choose one scrolling doctrine — window follows focus, or focus stays while content scrolls — and document it.
+
+**Don't**
+- Don't let selection semantics surprise: decide what selecting past/current/future programmes does, and keep it consistent.
+- Don't conflate missing data ("no data") with scheduled dead air ("off air").
+- Don't preserve density by shrinking targets or text below legibility floors; reduce visible rows/hours instead.
+- Don't auto-load unbounded future data while scrolling; bound the data window explicitly.
+
+**Assumptions & limits**
+- Assumes a linear, schedule-shaped catalogue (channels with start/duration); on-demand libraries without schedules need different organisation (doc 09).
+- Explicit day/page controls trade smoothness for predictable performance — right for weak hardware and generated schedules, less so for fully server-paged guides.
+- Selection semantics in sources vary (play vs details for future items); there is no universal rule — pick one and label it.
+
 ## The shared mental model
 
 - Every multi-platform EPG study lands on the same stable model: channels, a time-based

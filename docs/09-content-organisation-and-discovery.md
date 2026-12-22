@@ -5,6 +5,26 @@ by taxonomy, by goal, by time, or by person?*
 
 Synthesis of Roku/BBC/NN/g organisation guidance plus the curated sources in `../LINKS.md`, 2026-12-22.
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Organise by audience goal or occasion (editorial rows: new, classics, tonight's film) on or directly under Home, not only by metadata taxonomy.
+- Keep structure broad and shallow with stable order and landmarks; deep hierarchies tax D-pad travel and hide the space.
+- Invest in the tagging substrate (genres, dates, play state, positions) — discovery features are only as good as their metadata.
+- Make search incremental with one consistent entry point; make long-range travel (jump to channel/time/title) first-class.
+
+**Don't**
+- Don't force-fit web/mobile information architecture onto a lean-back surface.
+- Don't make users step through long lists to reach common destinations — provide jumps.
+- Don't change organisation/order casually; spatial memory is built on stability.
+- Don't expose personal watch data on a communal screen without profile/privacy consideration.
+
+**Assumptions & limits**
+- Editorial/continue-watching rows require per-user data (play state, dates); in anonymous/shared setups they degrade to curated-only.
+- Incremental search assumes cheap local filtering; on huge catalogues it needs server-side ranking.
+- Broad/shallow advice assumes repeat use; one-off kiosk-style use tolerates more depth.
+
 ## Organise the audience's way, flat and shallow
 
 - Roku best practices: provide audience-focused editorial categories — automated

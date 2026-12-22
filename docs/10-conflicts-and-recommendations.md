@@ -3,6 +3,26 @@
 *Question: where do the sources disagree (or not apply to a browser/web app), and in
 what order should anyone address the recommendations in docs 01–09?*
 
+
+## Distilled guidance — do / don't
+
+**Do**
+- Resolve conflicts below explicitly for your target remotes/devices and write the choice down where builders will find it.
+- Treat the strictest applicable budget as the target and the loosest as the floor.
+- Prefer no-gate exits (Back/Esc always works immediately) over confirmation dialogs, except beside destructive actions.
+- Transfer principles, not mechanisms: zones/bubbling/focus-memory, self-measured timings, app-owned HUDs, minimised typing, persist-and-restore, relative sizing.
+
+**Don't**
+- Don't copy platform-specific machinery verbatim (focus chains, signal beacons, reserved buttons, suspend-RAM resume, device floors, fixed design spaces) into a different runtime.
+- Don't let the same key mean different things on adjacent screens without an on-screen cue.
+- Don't gate progress on animation or dialogs; interaction must never wait for choreography.
+- Don't treat certification thresholds written for streaming-scale services as requirements for small/local apps — extract the principle, not the mandate.
+
+**Assumptions & limits**
+- "Adopted" resolutions in this document are recommendations for browser/web TV apps; native platform apps should follow their own platform's binding rule where sources conflict.
+- Fullscreen key conventions (OK=HUD vs play/pause, ←/→ scrub vs seek) have no universal answer — the correct choice depends on the remotes actually in users' hands.
+- Overscan and scale-on-focus guidance is precautionary for legacy/dense contexts; verify on the worst target display rather than assuming modern panels comply.
+
 ## Known conflicts and adopted resolutions
 
 1. **Video-start budget:** Roku philosophy ≤5 s vs certification ≤8 s
