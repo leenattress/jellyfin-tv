@@ -30,7 +30,7 @@ export function useEpgData({ setStatus, setError }) {
       setSeriesNames(data.seriesNames)
       setMovieGenres(data.movieGenres || [])
       setSeriesGenres(data.seriesGenres || [])
-      setStatus(`Logged in as ${username} — EPG ready`)
+      setStatus(`Logged in as ${username} - EPG ready`)
     } catch (err) {
       setError(err.message)
     } finally {

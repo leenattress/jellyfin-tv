@@ -17,7 +17,7 @@ highlighted channel, and the 21:00 watershed line.*
 ## Status: vibe-coded experiment
 
 Honest labelling: this is vibe-coded slop. It was built with AI assistance
-purely to see whether such a thing was even possible — fake linear channels
+purely to see whether such a thing was even possible - fake linear channels
 and a full EPG generated from a Jellyfin library, in a browser, with no
 backend. It is **full of bugs**: rough edges, half-finished ideas, behaviour
 that only holds together on the author's own server, and config shapes that
@@ -39,17 +39,17 @@ back to its in-code default (`public/config.json` now ships just
 
 Precedence, highest first:
 
-1. **In-app Settings page** (footer “Settings…” button, after login) —
+1. **In-app Settings page** (footer “Settings…” button, after login) -
    channels editor plus every other config key below; saved per-browser
    in `localStorage`, merged over `config.json`.
 2. **`config.json`** in the config folder (see below).
 3. **Env vars** `SEED` / `SERVER_URL` / `WATERSHED_HOUR` /
-   `TUNING_NOISE_ENABLED` / `TUNING_NOISE_VOLUME` — used by the
+   `TUNING_NOISE_ENABLED` / `TUNING_NOISE_VOLUME` - used by the
    container entrypoint to generate that `config.json` when none exists.
 4. **Built-in defaults** in code.
 
 In Docker, mount a config *folder* (a single-file mount breaks if the
-file doesn't exist on the host yet — Docker creates a directory):
+file doesn't exist on the host yet - Docker creates a directory):
 
 ```bash
 docker run -d -p 7777:7777 -v "$PWD/config:/config" jellyfin-channels
@@ -69,22 +69,22 @@ Unraid metadata lives at the repo root, following the
 [unraid-community-apps-starter](https://github.com/unraid/unraid-community-apps-starter)
 layout:
 
-- `ca_profile.xml` — repository profile shown in Community Apps.
-- `templates/jellyfin-channels.xml` — Docker template (port `7777`, a
+- `ca_profile.xml` - repository profile shown in Community Apps.
+- `templates/jellyfin-channels.xml` - Docker template (port `7777`, a
   `/config` folder mount defaulting to
   `/mnt/user/appdata/jellyfin-channels/config`, plus `SEED` / `SERVER_URL`
   / `WATERSHED_HOUR` / `TUNING_NOISE_*` variables used only when no `config.json` exists in
   that folder). Channel lineups are edited in-app (footer “Settings…”
   button), not via files. The image is a static nginx build, so no
   `PUID`/`PGID` variables are offered.
-- `icon.svg` — app/repository icon referenced by both files above.
+- `icon.svg` - app/repository icon referenced by both files above.
 
 URLs point at `github.com/leenattress/jellyfin-tv`. Support is GitHub
 Issues (no Unraid forum topic yet; add `<Forum>` to `ca_profile.xml` and
 point `<Support>` at it if one is created later). The image referenced by
 `Repository` (`ghcr.io/leenattress/jellyfin-tv`) is published by
 `.github/workflows/docker-publish.yml` on every push to `main`. Licensed
-MIT — see `LICENSE`.
+MIT - see `LICENSE`.
 
 All keys are optional overrides over in-code defaults (`DEFAULT_CHANNELS`
 in `src/lib/epg/channels.js` for the lineup):
@@ -92,7 +92,7 @@ in `src/lib/epg/channels.js` for the lineup):
 | Key | Meaning |
 |---|---|
 | `theme` | `{background, accent}` CSS colours. `background` = screen background; `accent` (main colour) = focus rings, playing-row outline, selected channel number, Ends time, fullscreen NOW badge |
-| `seed` | Schedule seed (any string, default `""`). Salts all scheduling randomness — movie shuffles, filler picks, nightly film rotation, slot episode rotation, series queue start. Change it to reshuffle every channel; same seed = identical guide for everyone |
+| `seed` | Schedule seed (any string, default `""`). Salts all scheduling randomness - movie shuffles, filler picks, nightly film rotation, slot episode rotation, series queue start. Change it to reshuffle every channel; same seed = identical guide for everyone |
 | `serverUrl` | Pre-filled Jellyfin URL on the login screen (empty = user types it) |
 | `clientName` / `version` / `deviceIdPrefix` | Identity sent to Jellyfin. Change `deviceIdPrefix` if the same user logs in from another Jellyfin client (one token per DeviceId) |
 | `fetchLimits` | `{movies, series, episodes}` per library; `0` = unlimited |
@@ -105,16 +105,16 @@ in `src/lib/epg/channels.js` for the lineup):
 | `windowHours` / `slotMinutes` / `windowStartOffsetMinutes` | Guide window size, time-slot size, and where the window anchors relative to the current slot (default −30m) |
 | `guideStepHours` / `guideJumpHours` | ←/→ and footer ± step / jump sizes |
 | `playback` | `{mode, maxStreamingBitrate, allowVideoStreamCopy, allowAudioStreamCopy, directPlayProfiles, transcodingProfiles}`. `mode`: `auto` = direct-play when server says browser supports it, else transcode; `transcode` = always HLS transcode; `direct` = never transcode (errors if unsupported). Profiles `null` = built-in defaults, or supply Jellyfin DeviceProfile arrays |
-| `tuningNoise` | `{enabled, volume}` — channel hiss sound while tuning. **`enabled` defaults to `false`** (visual static still shows); `volume` is gain 0–0.5, default `0.035` |
+| `tuningNoise` | `{enabled, volume}` - channel hiss sound while tuning. **`enabled` defaults to `false`** (visual static still shows); `volume` is gain 0–0.5, default `0.035` |
 
-**Audio & subtitle selection:** under the preview, **Audio** and **Subtitles** selectors appear whenever the current item has multiple audio tracks or embedded subtitle tracks (★ = server default). Changing either re-tunes the same programme at the same position with the chosen stream indexes (honoured server-side when transcoding; best-effort via the browser's track APIs on direct play). Chosen languages are remembered per browser (`localStorage`, also editable under Settings → Audio & subtitle defaults) and applied to future items. **Embedded subtitles only** — external subtitle files are ignored for now, and selectors live in the preview controls (not inside fullscreen).
+**Audio & subtitle selection:** under the preview, **Audio** and **Subtitles** selectors appear whenever the current item has multiple audio tracks or embedded subtitle tracks (★ = server default). Changing either re-tunes the same programme at the same position with the chosen stream indexes (honoured server-side when transcoding; best-effort via the browser's track APIs on direct play). Chosen languages are remembered per browser (`localStorage`, also editable under Settings → Audio & subtitle defaults) and applied to future items. **Embedded subtitles only** - external subtitle files are ignored for now, and selectors live in the preview controls (not inside fullscreen).
 
 All Movies/TVShows libraries on the account are merged.
 
 ## Building your own channels
 
 **Use the in-app editor:** after login, the footer **Settings…** button
-opens the settings page — its Channels section edits the lineup
+opens the settings page - its Channels section edits the lineup
 (add/remove channels, pick contents by genre; movie and series genre
 lists are populated from your actual Jellyfin
 libraries, so names always match), before-year, all/general pools,
@@ -156,12 +156,12 @@ Each entry:
 
 Pool rules are checked in that order: `beforeYear`/`fromYear` → `all` → `general` → genre match; `excludeGenres` then filters every pool. All of the above are exposed in the in-app Channels editor.
 
-**Genre names must match your Jellyfin metadata exactly — and movies and
+**Genre names must match your Jellyfin metadata exactly - and movies and
 TV use different names** (e.g. movies: `"Science Fiction"`, series:
 `"Sci-Fi & Fantasy"`; movies: `"Action"`, series: `"Action & Adventure"`).
 Find yours in the Jellyfin web UI on any item's page (genre tags), or via
 the API: `GET /Items/{id}` returns a `Genres` array. A channel with wrong
-genre names simply gets an **empty pool** — the Channels editor's genre
+genre names simply gets an **empty pool** - the Channels editor's genre
 pickers (populated from your library) and its per-channel pool-size
 warnings exist precisely to avoid this; the browser console `[EPG] pools:`
 sizes after login also help when hand-editing JSON.
@@ -197,7 +197,7 @@ Kids by day, evening rebrand after the watershed:
 
 ## Development
 
-pnpm is the package manager (never npm/yarn — see `AGENTS.md`):
+pnpm is the package manager (never npm/yarn - see `AGENTS.md`):
 
 ```bash
 pnpm install

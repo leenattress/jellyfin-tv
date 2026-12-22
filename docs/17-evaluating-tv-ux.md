@@ -1,15 +1,15 @@
-# 17 — Evaluating TV UX: measuring your own app
+# 17 - Evaluating TV UX: measuring your own app
 
-*Question: how do you know a TV interface is fast, findable, and learnable —
+*Question: how do you know a TV interface is fast, findable, and learnable -
 what moments get measured, and what tests actually predict real living-room use?*
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 
 - Instrument named moments, not general "performance": launch-to-rendered, login/dialog
   time (measured separately), guide-ready, key→first-frame on tune, channel change.
-- Test remote-only, from couch distance, on the weakest target hardware/browser —
+- Test remote-only, from couch distance, on the weakest target hardware/browser -
   and time the journey: home→playing a specific item in under ~10 s is healthy;
   30 s+ means the information architecture or focus routing is broken.
 - Watch behaviour, not opinion: instrument/electronically observe what users do
@@ -17,25 +17,25 @@ what moments get measured, and what tests actually predict real living-room use?
 - Run hypotheses in rounds (change → measure → keep/revert), as YouTube TV's guide
   redesign did, instead of one-shot redesigns.
 - Do design QA on physical TVs with a remote (capture-card/Figma overlay workflows
-  work) — desktop mockups miss focus visibility and scale problems.
+  work) - desktop mockups miss focus visibility and scale problems.
 
 **Don't**
 
 - Don't certify from emulator/desktop numbers; emulators don't reproduce input
   latency, colour, or memory behaviour.
-- Don't measure launch including forced login time as if it were render time —
+- Don't measure launch including forced login time as if it were render time -
   separate dialog time from render time.
 - Don't add telemetry that itself janks the render path (doc 05 frame budget).
 - Don't ask users what they want instead of observing what they do.
 
 **Assumptions & limits**
 
-- Budgets vary by platform certification vs guidance (5 s vs 8 s video start) —
+- Budgets vary by platform certification vs guidance (5 s vs 8 s video start) -
   pick the strictest applicable as target (doc 10).
 - Stopwatch thresholds are heuristics for consumer TV apps; admin/configuration
   surfaces legitimately take longer (doc 08) and should be measured separately.
 - Small/self-hosted apps can self-instrument with the same beacon points; they
-  usually cannot replicate lab panels — lean on task timing + field behaviour.
+  usually cannot replicate lab panels - lean on task timing + field behaviour.
 
 ## The measurement points that matter
 
@@ -93,15 +93,15 @@ Minimal viable measurement for any TV app:
 
 ## Sources
 
-- Roku — *Measuring app performance* (beacon taxonomy):
+- Roku - *Measuring app performance* (beacon taxonomy):
   https://developer.roku.com/dev/docs/measuring-channel-performance
-- UI/UX Atlas — *TV & 10-Foot UI Design* (stopwatch test, real-hardware testing):
+- UI/UX Atlas - *TV & 10-Foot UI Design* (stopwatch test, real-hardware testing):
   https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
-- YouTube Blog — *How we redesigned YouTube TV's Live Guide and Library* (hypothesis rounds):
+- YouTube Blog - *How we redesigned YouTube TV's Live Guide and Library* (hypothesis rounds):
   https://blog.youtube/news-and-events/youtube-tv-live-guide-and-library/
-- Android Developers — *TalkBack evaluation examples for TV apps*:
+- Android Developers - *TalkBack evaluation examples for TV apps*:
   https://developer.android.com/training/tv/accessibility/talkback
-- Alex Cozma — *3SS EPG case study* (physical-TV design QA via capture card):
+- Alex Cozma - *3SS EPG case study* (physical-TV design QA via capture card):
   https://alex-cozma.com/case-studies/3ss
 - Related docs: [05](05-performance-low-end-devices.md) ·
   [10](10-conflicts-and-recommendations.md) · [15](15-accessibility-beyond-focus.md)

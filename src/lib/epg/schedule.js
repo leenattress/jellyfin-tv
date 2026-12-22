@@ -3,7 +3,7 @@ import { ratingLevel, suitableAt, WATERSHED_HOUR } from './programming.js'
 import { makeRng, seededShuffle, seedSalt, seedOffset, getScheduleSeed } from './rng.js'
 import { pad } from '../format.js'
 
-// Fixed daily slots: same channel, same time, every day —
+// Fixed daily slots: same channel, same time, every day -
 // real-TV predictable habits. Episode rotates deterministically by date
 // (day-number mod episode count, seasons/episodes in order).
 // No hardcoded shows: slots are user-configured in the UI and
@@ -42,7 +42,7 @@ function pickSlotEpisode(pool, seriesName, midnight) {
 // Programs for one channel on one local date, laid end-to-end from midnight.
 // Fixed slots are pinned at their time; filler programs that fit
 // entirely before each boundary are laid around them (short gaps possible
-// when nothing fits — dead air, like real TV between blocks).
+// when nothing fits - dead air, like real TV between blocks).
 export function scheduleForDay(channelId, pool, date, slots = DEFAULT_SLOTS) {
   const dayKey = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
   const channelDef = CHANNELS.find(c => c.id === channelId)
@@ -98,7 +98,7 @@ export function scheduleForDay(channelId, pool, date, slots = DEFAULT_SLOTS) {
   // runtime: every remaining movie is a candidate (weight = its runtime),
   // plus the HEAD episode of each series queue (weight = that series'
   // total remaining runtime). Taking a head advances that series to its
-  // next episode — order preserved by construction — and airtime share
+  // next episode - order preserved by construction - and airtime share
   // tracks the pool's runtime mix instead of starving episodes.
   const channelSalt = channelDef?.salt ? `${channelDef.salt}|` : ''
   const rng = makeRng(`${seedSalt()}${channelSalt}${channelId}|${dayKey}|fill`)

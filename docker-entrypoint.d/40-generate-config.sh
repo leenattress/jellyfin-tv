@@ -2,7 +2,7 @@
 # Runs via the nginx image entrypoint (/docker-entrypoint.d/) before nginx.
 #
 # Config precedence:
-#   1. $CONFIG_DIR/config.json (default /config/config.json) if present —
+#   1. $CONFIG_DIR/config.json (default /config/config.json) if present -
 #      copied over the baked-in config so a mounted file always wins.
 #   2. Otherwise a minimal config generated from SEED / SERVER_URL /
 #      WATERSHED_HOUR / TUNING_NOISE_ENABLED / TUNING_NOISE_VOLUME env

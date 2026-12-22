@@ -1,4 +1,4 @@
-# docs/ — table of contents for agents
+# docs/ - table of contents for agents
 
 Start here when a task needs TV/10-foot UX knowledge. This folder is a
 portable research library on **human interaction with television
@@ -10,8 +10,8 @@ product, or codebase, so the set can be reused outside this repo.
 
 ## Goal
 
-Collect what major platforms and services have learned — at their
-research expense — about designing for people watching TV, and distill
+Collect what major platforms and services have learned - at their
+research expense - about designing for people watching TV, and distill
 it into direction a designer or AI can act on without re-deriving it:
 each document opens with **Distilled guidance** (do / don't, plus the
 assumptions and limits the guidance rests on), followed by the
@@ -25,7 +25,7 @@ These premises run through the whole set; each document notes where its
 own advice stops applying:
 
 - **Lean-back at ~3 m.** Viewing is relaxed, intermittent, and at a
-  distance — complexity and small text fail first (docs 02, 07).
+  distance - complexity and small text fail first (docs 02, 07).
 - **Directional input is primary, not exclusive.** D-pad/remote
   navigation is the baseline; pointer, touchpad, voice, keyboard, and
   touch may coexist and must not create a second competing cursor
@@ -48,7 +48,7 @@ How to read these:
 
 - Every factual claim carries an inline source URL. Paraphrased unless
   quoted; short quotations are attributed.
-- “Applying this” sections map findings onto TV interfaces in general —
+- “Applying this” sections map findings onto TV interfaces in general -
   including where platform guidance **does not transfer** (no native
   remote-control event system, no store certification, mouse/keyboard
   also present).
@@ -69,7 +69,7 @@ How to read these:
 | [08-errors-loading-sign-in-settings.md](08-errors-loading-sign-in-settings.md) | Feedback thresholds, forgiving plain-language foreground errors, empty states, sign-in friction + session persistence, second-screen/QR escape hatches, settings placement | Touching login, error/status surfaces, loading states, Settings structure |
 | [09-content-organisation-and-discovery.md](09-content-organisation-and-discovery.md) | Editorial vs taxonomy organisation, broad/shallow structure, tagging substrate, incremental search, continue-watching/new-arrivals, communal-device privacy | Designing channels/pools, search/jump features, watch-state features |
 | [10-conflicts-and-recommendations.md](10-conflicts-and-recommendations.md) | Source conflicts with adopted resolutions, Roku-only mechanisms that don't transfer to a browser SPA, consolidated P0–P2 backlog | Planning TV UX work; checking what is already decided vs still open |
-| [11-layout-anatomy-across-platforms.md](11-layout-anatomy-across-platforms.md) | Visual anatomy of major TV platforms and top apps (Apple/Android/Samsung/LG/Fire/Roku, Netflix/Prime/YouTube) from inspected screenshots: rail, hero, shelves, cards, focus rings, badges, player chrome — shared grammar and divergences | Designing any TV screen layout; deciding chrome, hero, row and card patterns |
+| [11-layout-anatomy-across-platforms.md](11-layout-anatomy-across-platforms.md) | Visual anatomy of major TV platforms and top apps (Apple/Android/Samsung/LG/Fire/Roku, Netflix/Prime/YouTube) from inspected screenshots: rail, hero, shelves, cards, focus rings, badges, player chrome - shared grammar and divergences | Designing any TV screen layout; deciding chrome, hero, row and card patterns |
 | [12-epg-design.md](12-epg-design.md) | Focused EPG manual: guide anatomy, time/channel axes, anchor-time focus model, selection semantics, now/past overlays, gaps/no-data/long programmes, data-window paging, density-vs-legibility | Building or changing an electronic program guide of any kind |
 | [13-localisation-and-rtl.md](13-localisation-and-rtl.md) | Localisation and right-to-left layout: resource defaults/fallback, mirrored alignment and lists, numeral systems, locale formatters, distribution-level localisation | Shipping in other languages/locales; RTL or long-string layout work |
 | [14-time-dst-and-data-quality.md](14-time-dst-and-data-quality.md) | Time semantics: UTC instants vs local wall-clock, DST fold/gap disambiguation policies, day boundaries, tzdata limits, and schedule-data quality (staleness, disambiguation) | Anything computing, bucketing, or displaying dates/times; metadata quality work |
@@ -85,7 +85,7 @@ How to read these:
 
 ## Related repo documents
 
-- [`../LINKS.md`](../LINKS.md) — curated source directory (platform docs,
+- [`../LINKS.md`](../LINKS.md) - curated source directory (platform docs,
   Netflix/BBC engineering, EPG case studies) these documents were mined from.
 
 ## Sources

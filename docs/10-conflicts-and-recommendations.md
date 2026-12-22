@@ -1,10 +1,10 @@
-# 10 — Conflicts, transfers, and the prioritised backlog
+# 10 - Conflicts, transfers, and the prioritised backlog
 
 *Question: where do the sources disagree (or not apply to a browser/web app), and in
 what order should anyone address the recommendations in docs 01–09?*
 
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 - Resolve conflicts below explicitly for your target remotes/devices and write the choice down where builders will find it.
@@ -16,11 +16,11 @@ what order should anyone address the recommendations in docs 01–09?*
 - Don't copy platform-specific machinery verbatim (focus chains, signal beacons, reserved buttons, suspend-RAM resume, device floors, fixed design spaces) into a different runtime.
 - Don't let the same key mean different things on adjacent screens without an on-screen cue.
 - Don't gate progress on animation or dialogs; interaction must never wait for choreography.
-- Don't treat certification thresholds written for streaming-scale services as requirements for small/local apps — extract the principle, not the mandate.
+- Don't treat certification thresholds written for streaming-scale services as requirements for small/local apps - extract the principle, not the mandate.
 
 **Assumptions & limits**
 - "Adopted" resolutions in this document are recommendations for browser/web TV apps; native platform apps should follow their own platform's binding rule where sources conflict.
-- Fullscreen key conventions (OK=HUD vs play/pause, ←/→ scrub vs seek) have no universal answer — the correct choice depends on the remotes actually in users' hands.
+- Fullscreen key conventions (OK=HUD vs play/pause, ←/→ scrub vs seek) have no universal answer - the correct choice depends on the remotes actually in users' hands.
 - Overscan and scale-on-focus guidance is precautionary for legacy/dense contexts; verify on the worst target display rather than assuming modern panels comply.
 
 ## Known conflicts and adopted resolutions
@@ -34,12 +34,12 @@ what order should anyone address the recommendations in docs 01–09?*
 3. **OK in playback:** Roku prefers HUD reveal (play/pause acceptable alternative);
    Android TV uses Center = play/pause with ↑/↓ peek
    (https://developer.roku.com/dev/docs/remote-control-buttons,
-   https://developer.android.com/training/tv/playback/controls). *Unresolved here —
+   https://developer.android.com/training/tv/playback/controls). *Unresolved here -
    pick per target remotes and label the HUD accordingly* (doc 04).
 4. **←/→ in playback:** Roku = thumbnail scrub; Android = ∓N s seek / hold-to-scrub.
-   *Unresolved generically* — fullscreen ←/→ doing nothing conflicts with both.
+   *Unresolved generically* - fullscreen ←/→ doing nothing conflicts with both.
 5. **Exit confirmation:** Roku permits one confirmation before exiting home;
-   Android TV forbids exit gating. *Adopted for browser apps:* Android model — no
+   Android TV forbids exit gating. *Adopted for browser apps:* Android model - no
    confirmation gates anywhere; Back/Esc always has an immediate, predictable effect.
 6. **Overscan absolutism:** strict 5% everywhere vs modern panels largely complying
    (Android/Microsoft notes, see doc 02). *Adopted:* full-bleed
@@ -63,7 +63,7 @@ underlying principles (persist position, restore context, don't re-ask credentia
 
 ## Consolidated backlog
 
-### P0 — must fix for TV operation
+### P0 - must fix for TV operation
 
 | # | Item |
 |---|---|
@@ -74,7 +74,7 @@ underlying principles (persist position, restore context, don't re-ask credentia
 | 5 | Text floors toward ~24–28px @1080p (trim content first), re-test at 720p |
 | 6 | Safe-area chrome (~5% sides / ~3% top-bottom for interactive/text) |
 
-### P1 — important TV-quality gaps
+### P1 - important TV-quality gaps
 
 | # | Item |
 |---|---|
@@ -85,7 +85,7 @@ underlying principles (persist position, restore context, don't re-ask credentia
 | 11 | Restore context on relaunch (focus anchor, window shift, resume positions) |
 | 12 | One focus story for mouse+remote (hover = footprint preview only) |
 
-### P2 — polish and escape hatches
+### P2 - polish and escape hatches
 
 | # | Item |
 |---|---|
@@ -96,13 +96,13 @@ underlying principles (persist position, restore context, don't re-ask credentia
 
 ## Sources
 
-- Roku — *UI philosophy*: https://developer.roku.com/dev/docs/general-tv-ui-philosophy
-- Roku — *Remote control buttons*: https://developer.roku.com/dev/docs/remote-control-buttons
-- Roku — *Certification* (thresholds):
+- Roku - *UI philosophy*: https://developer.roku.com/dev/docs/general-tv-ui-philosophy
+- Roku - *Remote control buttons*: https://developer.roku.com/dev/docs/remote-control-buttons
+- Roku - *Certification* (thresholds):
   https://developer.roku.com/dev/docs/certification
-- Roku — *Optimisation techniques* (60fps budget):
+- Roku - *Optimisation techniques* (60fps budget):
   https://developer.roku.com/dev/docs/optimization-techniques
-- Android TV — *Playback controls* (Center=play/pause convention):
+- Android TV - *Playback controls* (Center=play/pause convention):
   https://developer.android.com/training/tv/playback/controls
-- Android TV — *Navigation on TV* (no exit gating):
+- Android TV - *Navigation on TV* (no exit gating):
   https://developer.android.com/design/ui/tv/guides/foundations/navigation-on-tv

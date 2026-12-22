@@ -11,14 +11,14 @@ export interface FocusableProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Focusable — registers one element with the focus engine.
+ * Focusable - registers one element with the focus engine.
  *
- * Renders a plain <div> (tabIndex -1 — focus is virtual-first, synced to
+ * Renders a plain <div> (tabIndex -1 - focus is virtual-first, synced to
  * the DOM element for AT consistency). Pointer hover previews focus;
  * arrows move it; Enter/Space activates. Consumers style `[data-focused]`
  * (see tenfoot.css `.tf-focusable`) or read their own state via props.
  */
-export function Focusable({ focusKey, onActivate, neighbours, onFocus, onMouseEnter, ...rest }: FocusableProps) {
+export function Focusable({ focusKey, onActivate, neighbours, onFocus, onMouseEnter, onClick, ...rest }: FocusableProps) {
   const { focusedKey, register, unregister, focusKey: moveFocus } = useFocusContext();
   const zoneId = useZoneId();
   const ref = useRef<HTMLDivElement>(null);
@@ -36,7 +36,9 @@ export function Focusable({ focusKey, onActivate, neighbours, onFocus, onMouseEn
       el,
       zoneId,
       neighbours,
-      onActivate: () => activateRef.current?.(),
+      // Only register an activate callback when the consumer provided one;
+      // otherwise the provider falls back to DOM click() (consumer onClick).
+      onActivate: onActivate ? () => activateRef.current?.() : undefined,
     });
     return () => unregister(focusKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -52,7 +54,7 @@ export function Focusable({ focusKey, onActivate, neighbours, onFocus, onMouseEn
       el,
       zoneId,
       neighbours: neighboursJson ? (JSON.parse(neighboursJson) as FocusNeighbourOverrides) : undefined,
-      onActivate: () => activateRef.current?.(),
+      onActivate: onActivate ? () => activateRef.current?.() : undefined,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [neighboursJson]);
@@ -66,6 +68,13 @@ export function Focusable({ focusKey, onActivate, neighbours, onFocus, onMouseEn
       data-focused={focused || undefined}
       onFocus={e => { moveFocus(focusKey); onFocus?.(e); }}
       onMouseEnter={e => { moveFocus(focusKey); onMouseEnter?.(e); }}
+      onClick={e => {
+        // Mouse/pointer activation converges with keyboard activation:
+        // focus + onActivate (if any) + consumer's own onClick.
+        moveFocus(focusKey);
+        onActivate?.();
+        onClick?.(e);
+      }}
     />
   );
 }

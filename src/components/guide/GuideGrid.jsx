@@ -80,7 +80,7 @@ export default function GuideGrid({ slots, nowMs, windowStart, windowEnd, select
     }
   }, [focusChannel])
 
-  // Page the window to keep the focused programme visible — but only
+  // Page the window to keep the focused programme visible - but only
   // when focus itself moved, never fighting a manual window shift
   // from the footer buttons. Auto-page forward as the now line nears
   // the right edge.

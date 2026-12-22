@@ -44,7 +44,7 @@ export default function PlaybackSection({ config, onSave }) {
     <Section title="Playback">
       <label>Mode:{' '}
         <select value={draft.mode} onChange={e => set('mode', e.target.value)}>
-          <option value="auto">Auto — direct-play when supported, else transcode</option>
+          <option value="auto">Auto - direct-play when supported, else transcode</option>
           <option value="transcode">Always transcode (HLS)</option>
           <option value="direct">Direct only (errors if unsupported)</option>
         </select>

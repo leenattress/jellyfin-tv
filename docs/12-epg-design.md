@@ -1,4 +1,4 @@
-# 12 — EPG design: building a programme guide people can steer
+# 12 - EPG design: building a programme guide people can steer
 
 *Question: what should an electronic program guide actually contain, how should focus
 and time behave inside it, and what breaks when schedule data is imperfect?*
@@ -8,7 +8,7 @@ pattern evidence across platforms/apps see [03](03-epg-patterns.md) and
 [11](11-layout-anatomy-across-platforms.md); for focus mechanics in general
 see [01](01-focus-and-navigation.md).
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 
@@ -19,11 +19,11 @@ see [01](01-focus-and-navigation.md).
   programme at that time in the new row gains focus; moving within a row steps
   programme by programme. Focus should always be findable and always exist.
 - Show the now line, demote the past (screen/tint behind aired programmes), and
-  auto-page when now approaches the edge — time keeps moving under the user.
+  auto-page when now approaches the edge - time keeps moving under the user.
 - Keep cells title-led; put times, year/rating, episode codes, genres, and artwork
   in the focused-programme surface.
 - Treat missing data, gaps, very short and very long programmes as designed states
-  with their own placeholders — never blank accidents.
+  with their own placeholders - never blank accidents.
 - Bound the data window explicitly (page by day/window on demand) instead of
   loading entire schedules up front.
 
@@ -42,7 +42,7 @@ see [01](01-focus-and-navigation.md).
 - Assumes a linear schedule (start + duration per programme). On-demand catalogues
   without schedules need shelf/row patterns instead (docs 06, 09).
 - "Play future programme from its start" vs "open details" is a product choice, not
-  settled by sources — production guides differ (see Selection semantics).
+  settled by sources - production guides differ (see Selection semantics).
 - Window/paging numbers (2.5–4 h visible, 7-day extent) are platform defaults, not
   laws; the transferable part is bounding data and paging deliberately.
 
@@ -59,7 +59,7 @@ https://alex-cozma.com/case-studies/3ss):
 | Programme tracks | One row per channel; tiles positioned by start time, sized by duration | Contiguity is the default expectation: `start + duration ≤ next start` |
 | Now line | Single vertical marker at current time across all rows | Optional caret; hides when outside the window |
 | Past screen | Demoted background behind already-aired programmes | Past stays inspectable, just visually secondary |
-| Focused-programme surface | Details for the focused tile (the `programInfoComponentName` idea) | Description, times, year/rating/episode, genres — everything cells don't carry |
+| Focused-programme surface | Details for the focused tile (the `programInfoComponentName` idea) | Description, times, year/rating/episode, genres - everything cells don't carry |
 | Gap / no-data tiles | Intentional placeholders inside tracks | Distinct styles for dead air vs missing data |
 
 ## The time axis
@@ -73,7 +73,7 @@ https://alex-cozma.com/case-studies/3ss):
 - **Paging beats infinite scroll on weak hardware.** Bound the loaded window,
   page by a defined step (e.g. half-window), and show loading feedback when the
   user pages into unloaded time instead of rendering blanks
-  (https://developer.roku.com/dev/docs/timegrid — `automaticLoadingDataFeedback`).
+  (https://developer.roku.com/dev/docs/timegrid - `automaticLoadingDataFeedback`).
 - **The now line moves; the window must follow.** Roku auto-scrolls +30 min when
   the now bar passes a minimum offset from the left edge
   (https://developer.roku.com/dev/docs/timegrid). Without this, a guide left open
@@ -85,14 +85,14 @@ https://alex-cozma.com/case-studies/3ss):
   an evening is dozens of presses. Day jumps, jump-to-time, and search (docs 01,
   09) are the documented answers; pure stepping is not
   (https://alex-cozma.com/case-studies/3ss;
-  https://developer.roku.com/dev/docs/timegrid — `jumpToTime`).
+  https://developer.roku.com/dev/docs/timegrid - `jumpToTime`).
 
 ## The channel axis
 
 - **Rail is a zone, not just a label.** Roku makes the channel-info column focusable
   only when explicitly enabled, with separate focused/selected/unfocused states for
   rail vs cells (https://developer.roku.com/dev/docs/timegrid). If a rail exists,
-  decide: focusable zone with its own key behaviour, or passive label — and make
+  decide: focusable zone with its own key behaviour, or passive label - and make
   the choice visible.
 - **Logos where the data model has them, text where it doesn't.** Roku channel
   nodes carry an optional small icon with title fallback
@@ -100,13 +100,13 @@ https://alex-cozma.com/case-studies/3ss):
   decoration pretending to be data (doc 06).
 - **Density is the channel-axis budget.** Showing more channels means shorter rows
   or more scrolling; reducing visible channels beat shrinking targets in the 3SS
-  mobile adaptation (https://alex-cozma.com/case-studies/3ss) — the same trade
+  mobile adaptation (https://alex-cozma.com/case-studies/3ss) - the same trade
   applies at TV legibility floors (doc 02).
 
 ## Focus model
 
 - **Anchor time, not just indices.** The strongest documented behaviour: vertical
-  moves preserve focus *time* — the programme at that time in the new row gains
+  moves preserve focus *time* - the programme at that time in the new row gains
   focus (`jumpToChannel` semantics,
   https://developer.roku.com/dev/docs/timegrid). Index-only focus lands on
   arbitrary programmes after vertical moves and feels random.
@@ -117,13 +117,13 @@ https://alex-cozma.com/case-studies/3ss):
   fights manual window shifts.
 - **Focus must always exist and be findable.** One highlight (doc 01); when the
   focused item is removed (refetch, window change), fall back deterministically
-  to a neighbour. Roku's EPG launch is measured keypress-to-navigable — focus
+  to a neighbour. Roku's EPG launch is measured keypress-to-navigable - focus
   arriving late or nowhere is a launch defect
   (https://developer.roku.com/dev/docs/measuring-channel-performance).
 - **Mouse/pointer and D-pad focus must converge** on one footprint (doc 01);
   hover is a preview of focus, not a second cursor.
 
-## Selection semantics — decide, don't drift
+## Selection semantics - decide, don't drift
 
 Sources disagree by design intent, so this must be an explicit product choice:
 
@@ -143,7 +143,7 @@ preview, and fullscreen disagree about what's on (doc 08).
 - **Fill gaps deliberately.** Roku can insert “No Data Available” placeholder cells
   between programmes (`fillProgramGaps`) and per-row no-data text
   (`channelNoDataText`) (https://developer.roku.com/dev/docs/timegrid).
-  Distinguish *missing EPG data* from *scheduled dead air* — different facts,
+  Distinguish *missing EPG data* from *scheduled dead air* - different facts,
   different tiles (doc 03).
 - **Long programmes:** a tile wider than the window must keep its title visible
   when clipped; identify it by its clipped portion, not by losing the label off
@@ -170,7 +170,7 @@ preview, and fullscreen disagree about what's on (doc 08).
 
 ## Density vs legibility
 
-- An EPG's whole appeal is density — more channels × more hours visible. Every
+- An EPG's whole appeal is density - more channels × more hours visible. Every
   production source treats legibility floors as the hard constraint and density
   as the variable: fewer visible channels, shorter visible window, or scrolling
   (docs 02–03). Title-only cells (doc 06) are what make density affordable at all.
@@ -179,23 +179,23 @@ preview, and fullscreen disagree about what's on (doc 08).
 
 - **Focus that can't be found** from 10 feet, or two competing highlights
   (focused cell + playing row + selected row all outlined at once).
-- **Silent blank rows/tracks** for missing data — reads as a crash.
+- **Silent blank rows/tracks** for missing data - reads as a crash.
 - **Window shifts that yank focus** or, conversely, focus that scrolls off-screen
-  with no paging — both break the anchor-time contract.
+  with no paging - both break the anchor-time contract.
 - **Metadata-stuffed cells** (times+year+rating+episode in every tile) that make
   the grid unreadable and the focused surface redundant.
-- **Guide/preview/fullscreen disagreement** about the current programme — the
+- **Guide/preview/fullscreen disagreement** about the current programme - the
   single fastest way to destroy trust in a guide (doc 08).
 
 ## Sources
 
-- Roku — *TimeGrid* (classic): https://developer.roku.com/dev/docs/timegrid
-- Roku — *TimeGrid (RSG SDK)*: https://developer.roku.com/dev/docs/rsg-sdk-timegrid
-- Roku — *Measuring channel performance* (EPG launch beacons):
+- Roku - *TimeGrid* (classic): https://developer.roku.com/dev/docs/timegrid
+- Roku - *TimeGrid (RSG SDK)*: https://developer.roku.com/dev/docs/rsg-sdk-timegrid
+- Roku - *Measuring channel performance* (EPG launch beacons):
   https://developer.roku.com/dev/docs/measuring-channel-performance
-- Alex Cozma — *3SS: Designing an EPG across seven platform types*:
+- Alex Cozma - *3SS: Designing an EPG across seven platform types*:
   https://alex-cozma.com/case-studies/3ss
-- Abhinav Agrawal — *Reimagining EPG for modern televisions* (practitioner case
+- Abhinav Agrawal - *Reimagining EPG for modern televisions* (practitioner case
   study, secondary): https://abhinavagr.medium.com/reimagining-epg-for-modern-televisions-19b0dd6830ee
 - Related docs in this set: [01](01-focus-and-navigation.md) ·
   [02](02-legibility-layout-colour.md) · [03](03-epg-patterns.md) ·

@@ -1,33 +1,33 @@
-# 19 — Competitor EPG teardowns
+# 19 - Competitor EPG teardowns
 
-*Question: stripped of branding, how do the guides people actually use — YouTube TV,
-Plex, Jellyfin's Live TV, IPTV players — structure channels, time, focus, and details?*
+*Question: stripped of branding, how do the guides people actually use - YouTube TV,
+Plex, Jellyfin's Live TV, IPTV players - structure channels, time, focus, and details?*
 
 Method note: text specifications and vendor documentation were read directly;
 where screenshots were published they were inspected as images (see doc 11 for
 home/player layouts). TiviMate-class IPTV players have no public design
-documentation and no screenshot was obtained in this pass — claims about them
+documentation and no screenshot was obtained in this pass - claims about them
 are deliberately absent rather than inferred.
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 
 - Show *what's on now* without making users open the guide (recommended/now rows,
-  previews) — most viewing decisions are made before the grid opens.
+  previews) - most viewing decisions are made before the grid opens.
 - Keep a focused-item header (title, time left, actions) visible while navigating
   the grid, so selection never requires a click to *learn* what is focused.
 - Let playback continue (mini-player) while the guide is open; selecting a channel
   restores fullscreen.
 - Offer both paths: a traditional grid for orientation *and* editorial rows
   (starting soon / on now / new tonight) for lean-back discovery.
-- Make favourites/reordering a first-class guide feature — channel order is personal.
+- Make favourites/reordering a first-class guide feature - channel order is personal.
 
 **Don't**
 
 - Don't bury programme details behind a click when focus alone can show them.
 - Don't force a single view: grid-only fails scanners, rows-only fails schedulers.
-- Don't hide the guide behind playback teardown — opening the guide should not
+- Don't hide the guide behind playback teardown - opening the guide should not
   stop the show.
 - Don't let guide data and playback disagree about what's on (doc 08 sync rule).
 
@@ -37,7 +37,7 @@ are deliberately absent rather than inferred.
   tuneable latency; a generated-schedule guide (ours) can skip recording/reminder
   machinery but inherits the navigation expectations.
 - Several teardowns below are from vendor support documentation (behavioural
-  spec), not screenshots — layout *behaviour* is asserted, pixel layout is not.
+  spec), not screenshots - layout *behaviour* is asserted, pixel layout is not.
 
 ## YouTube TV Live Guide
 
@@ -49,16 +49,16 @@ From YouTube's own redesign announcement and its coverage
   to take in the schedule.
 - **Highlighted state at the top**: as you scroll, a highlighted detail area at the
   top of the live guide confirms the selected programme plus more info and
-  duration — details on *focus*, not on click (the same separation as Roku's
+  duration - details on *focus*, not on click (the same separation as Roku's
   `programInfoComponentName`, doc 12).
 - **Curated recommendations row at the top of Live** (suggested shows above the grid).
 - **Side-panel shortcuts** (Add to Library, later Set Reminder) that act without
-  navigating away from the guide — context actions beside focus, not a separate page.
+  navigating away from the guide - context actions beside focus, not a separate page.
 - Later mobile redesigns (documented in coverage, secondary) keep channel icons on
   the left, programme time markers showing runtime/remaining, a prominent
   “Jump to live” button while browsing future times, and long-press preview with
   description + rating + slot
-  (https://9to5google.com/2026/01/11/youtube-tv-live-guide-redesign-2/ — secondary;
+  (https://9to5google.com/2026/01/11/youtube-tv-live-guide-redesign-2/ - secondary;
   mobile variant, treat TV specifics cautiously).
 - Design process note: changes were run as explicit hypotheses with iteration
   rounds and measured before rollout
@@ -82,13 +82,13 @@ https://support.plex.tv/articles/navigating-the-big-screen-apps/):
 - **Data plumbing is part of the UX:** tuner scan + lineup matching per postal code,
   manual channel mapping/unchecking, daily EPG refresh, XMLTV as a bring-your-own
   data source, and the explicit caveat that guide data may still be downloading
-  while you browse — Plex normalises the loading state instead of hiding it.
+  while you browse - Plex normalises the loading state instead of hiding it.
 - Search integrates guide items both in-guide (quick search scoped to guide
   content) and globally.
 
 ## Jellyfin Live TV (data model, not layout)
 
-Jellyfin's own guide is a thin client over server-configured data — useful as the
+Jellyfin's own guide is a thin client over server-configured data - useful as the
 data-quality reference implementation
 (https://jellyfin.org/docs/general/server/live-tv/):
 
@@ -96,14 +96,14 @@ data-quality reference implementation
 - Guide sources: Schedules Direct (paid, US/Canada) or XMLTV files/URLs; guide
   data must be **mapped** channel-by-channel to tuner channels.
 - Operational status surface: per-tuner status, manual refresh buttons, periodic
-  automatic refresh — the guide's correctness is an admin-visible, user-repairable
+  automatic refresh - the guide's correctness is an admin-visible, user-repairable
   property, not a silent assumption.
 
 ## IPTV players (TiviMate class)
 
 No public design documentation or screenshot was verified in this pass, so no
 layout claims are made here. Known only from the category's general shape in
-secondary coverage: dense grids, group rails, multi-view — treat any specific
+secondary coverage: dense grids, group rails, multi-view - treat any specific
 claim about these apps as **unresearched** until a screenshot pass is done.
 
 ## Cross-teardown synthesis
@@ -122,18 +122,18 @@ all four.
 
 ## Sources
 
-- YouTube Blog — *How we redesigned YouTube TV's Live Guide and Library* (2023):
+- YouTube Blog - *How we redesigned YouTube TV's Live Guide and Library* (2023):
   https://blog.youtube/news-and-events/youtube-tv-live-guide-and-library/
-- 9to5Google — *YouTube TV rolls out Live Guide redesign* (2026, secondary):
+- 9to5Google - *YouTube TV rolls out Live Guide redesign* (2026, secondary):
   https://9to5google.com/2026/01/11/youtube-tv-live-guide-redesign-2/
-- Plex Support — *Program Guide*: https://support.plex.tv/articles/225877387-program-guide/
-- Plex Support — *Navigating the Big Screen Apps* (mini-player behaviour):
+- Plex Support - *Program Guide*: https://support.plex.tv/articles/225877387-program-guide/
+- Plex Support - *Navigating the Big Screen Apps* (mini-player behaviour):
   https://support.plex.tv/articles/navigating-the-big-screen-apps/
-- Plex Support — *Live TV & DVR setup* (mapping, refresh):
+- Plex Support - *Live TV & DVR setup* (mapping, refresh):
   https://support.plex.tv/articles/225877347-live-tv-dvr/
-- Plex Support — *Using XMLTV for guide data*:
+- Plex Support - *Using XMLTV for guide data*:
   https://support.plex.tv/articles/using-an-xmltv-guide/
-- Jellyfin — *Live Broadcast* (tuners, guide sources, mapping, refresh):
+- Jellyfin - *Live Broadcast* (tuners, guide sources, mapping, refresh):
   https://jellyfin.org/docs/general/server/live-tv/
 - Related docs: [03](03-epg-patterns.md) · [11](11-layout-anatomy-across-platforms.md) ·
   [12](12-epg-design.md)

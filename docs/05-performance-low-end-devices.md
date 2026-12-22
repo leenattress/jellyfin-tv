@@ -1,10 +1,10 @@
-# 05 — Performance on low-end TV hardware
+# 05 - Performance on low-end TV hardware
 
-*Question: TV browsers run on the weakest mainstream hardware in computing — how do
+*Question: TV browsers run on the weakest mainstream hardware in computing - how do
 mature teams budget memory, images, animation, data, and startup time?*
 
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 - Budget by measured moments: launch, guide-ready, key→paint (≤250 ms class), tune→first frame, channel change.
@@ -19,22 +19,22 @@ mature teams budget memory, images, animation, data, and startup time?*
 - Don't certify performance on desktop/emulator numbers; test on the weakest target hardware/browser.
 
 **Assumptions & limits**
-- Budgets vary by platform certification vs guidance (5 s vs 8 s video start) — treat the strictest applicable as target, loosest as floor.
+- Budgets vary by platform certification vs guidance (5 s vs 8 s video start) - treat the strictest applicable as target, loosest as floor.
 - Surface-cache figures are Netflix-device-specific; the transferable lesson is accounting (pixels × bytes × count), not their exact numbers.
-- "Kill video while browsing" trades ambient preview appeal for low-end headroom — a product choice, not a law.
+- "Kill video while browsing" trades ambient preview appeal for low-end headroom - a product choice, not a law.
 
 ## The constraint is real and quantified
 
 - Netflix ships one UI to 1,900+ device types, some running chipsets comparable to an
   iPhone 3GS. Their graphics "surface cache" is a fixed pool (20–96 MB by device; 28 MB
-  on legacy devices) where a texture costs `width × height × 4 bytes` — one 720p
+  on legacy devices) where a texture costs `width × height × 4 bytes` - one 720p
   full-screen image ≈3.5 MB, so the *entire* pool fits ~8 of them
   (https://netflixtechblog.com/bringing-rich-experiences-to-memory-constrained-tv-devices-6de771eabb16).
 - Exceeding the pool doesn't degrade gracefully: missing images, garbage frames, or
   crashes. Their Rich Collection Row initially blew the 28 MB budget at ~15 MB for one
   row's assets (same source).
 - Roku's budgets set the bar for perceived speed: tile-to-tile navigation ≤250 ms,
-  remote response ≤250 ms, video playing ≤5 s (philosophy guide) — certification
+  remote response ≤250 ms, video playing ≤5 s (philosophy guide) - certification
   documents elsewhere say 8 s; the conflict is logged in doc 10 below
   (https://developer.roku.com/dev/docs/general-tv-ui-philosophy).
 - Design for the lowest-end target first, then enhance: render fewer items, lower
@@ -46,10 +46,10 @@ mature teams budget memory, images, animation, data, and startup time?*
 - **Design fallback experiences upfront**, not as damage control: single background
   instead of parallax pair (−19%), no full-screen tint overlay (−23%), cropped
   transparent padding on character images (half the memory, zero visual difference),
-  preloading one fewer off-screen image (−7%) — 67% total saving, shipped as a
+  preloading one fewer off-screen image (−7%) - 67% total saving, shipped as a
   per-device-class variant (https://netflixtechblog.com/bringing-rich-experiences-to-memory-constrained-tv-devices-6de771eabb16).
 - **Measure per build/SDK with automation**, including a simulated-user session, and
-  surface errors in dev environments immediately — manual testing on new hardware
+  surface errors in dev environments immediately - manual testing on new hardware
   missed a bug that only reproduced on 2015 SDK devices (same source).
 - Their tracked metrics: animation FPS, key-input-to-render responsiveness, video
   start speed, app startup time (same source).
@@ -64,7 +64,7 @@ mature teams budget memory, images, animation, data, and startup time?*
   (https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/).
 - `will-change: transform` promotes layers but exhausts GPU memory if overused on
   entry-level hardware (same source). `prefers-reduced-motion` is unreliable on TV
-  platforms — treat reduced motion as the base state and layer motion in
+  platforms - treat reduced motion as the base state and layer motion in
   (same source).
 - Web TV engines lag: some certified targets run Chromium 85-class browsers; test on
   real hardware at the lowest engine version, because emulators don't reproduce input
@@ -72,7 +72,7 @@ mature teams budget memory, images, animation, data, and startup time?*
 - Samsung's checklist makes feedback a requirement, not polish: progress indicators
   for anything ongoing, clear status feedback, error causes *and* remedies
   (items 4.1, 4.5, 4.6, https://developer.samsung.com/smarttv/design/ux-checklist.html).
-  LG similarly recommends a visible loading cue — a silent black screen reads as a hang
+  LG similarly recommends a visible loading cue - a silent black screen reads as a hang
   (https://webostv.developer.lge.com/distribute/app-self-checklist).
 
 ## Data discipline
@@ -83,7 +83,7 @@ mature teams budget memory, images, animation, data, and startup time?*
   rule.)
 - Request fields you render: prune API responses to the fields the current view needs
   and page with limits; Netflix's surface-cache saga is the same lesson one
-  layer down — decode/store only what the viewport needs, purge off-screen.
+  layer down - decode/store only what the viewport needs, purge off-screen.
 
 ## Measurement points and the frame budget
 
@@ -105,10 +105,10 @@ mature teams budget memory, images, animation, data, and startup time?*
   keep list/grid item components' scripting minimal because they re-bind on every
   scroll/focus (https://developer.roku.com/dev/docs/optimization-techniques).
 - BBC's browser version: a pricey TV can have a poor browser that “can stream in 4K but
-  struggle to animate a GIF”; transparency over video adds overhead — design
+  struggle to animate a GIF”; transparency over video adds overhead - design
   low-fidelity and let capability add motion
   (https://www.bbc.co.uk/gel/features/how-to-design-for-interactive-tv-experiences).
-- Always test on the low-end platform — “it will then run great on a high end platform”
+- Always test on the low-end platform - “it will then run great on a high end platform”
   (https://developer.roku.com/dev/docs/general-tv-ui-philosophy). Roku's floor device
   is the Express (Littlefield) class; the analogue is the oldest target TV browser
   (doc 10).
@@ -132,18 +132,18 @@ mature teams budget memory, images, animation, data, and startup time?*
 
 ## Sources
 
-- Netflix TechBlog — *Bringing Rich Experiences to Memory-Constrained TV Devices* (2019):
+- Netflix TechBlog - *Bringing Rich Experiences to Memory-Constrained TV Devices* (2019):
   https://netflixtechblog.com/bringing-rich-experiences-to-memory-constrained-tv-devices-6de771eabb16
-- Roku — *UI philosophy* (performance budgets): https://developer.roku.com/dev/docs/general-tv-ui-philosophy
-- Roku — *Designing for devices* (graceful degradation):
+- Roku - *UI philosophy* (performance budgets): https://developer.roku.com/dev/docs/general-tv-ui-philosophy
+- Roku - *Designing for devices* (graceful degradation):
   https://developer.roku.com/dev/docs/designing-for-device-capabilities
-- Amazon Developer — *Display and Layout (Fire TV)* (image sizing by density/focus zoom):
+- Amazon Developer - *Display and Layout (Fire TV)* (image sizing by density/focus zoom):
   https://developer.amazon.com/docs/fire-tv/display-and-layout.html
-- Samsung Developer — *UX Checklist* (feedback/progress/error items):
+- Samsung Developer - *UX Checklist* (feedback/progress/error items):
   https://developer.samsung.com/smarttv/design/ux-checklist.html
-- LG webOS TV — *App Self Checklist* (loading cue recommendation):
+- LG webOS TV - *App Self Checklist* (loading cue recommendation):
   https://webostv.developer.lge.com/distribute/app-self-checklist
-- UI/UX Atlas — *TV & 10-Foot UI Design* (compositor-only animation, will-change,
+- UI/UX Atlas - *TV & 10-Foot UI Design* (compositor-only animation, will-change,
   engine lag, real-hardware testing):
   https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
 - Consolidated budgets/conflicts: the sources below.

@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { ZoneContext, useZoneApi } from './context.js';
 
 export interface FocusZoneProps {
-  /** Zone identity — registry entries inside belong to this zone. */
+  /** Zone identity - registry entries inside belong to this zone. */
   id: string;
   /** While true, navigation is trapped to this zone's elements. */
   active?: boolean;
@@ -10,7 +10,7 @@ export interface FocusZoneProps {
 }
 
 /**
- * FocusZone — a modal/trapping boundary (docs/01). While active, only
+ * FocusZone - a modal/trapping boundary (docs/01). While active, only
  * descendants of this zone can receive arrow-key focus; activation moves
  * focus to the first registered element inside, and deactivation restores
  * the previous footprint (or the new top zone's first element).

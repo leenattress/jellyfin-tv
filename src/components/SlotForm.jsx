@@ -32,7 +32,7 @@ export default function SlotForm({ seriesNames, slots, onAdd, onRemove }) {
         <ul>
           {slots.map((a, i) => (
             <li key={i}>
-              {a.at} — {a.seriesName} on {CHANNELS.find(c => c.id === a.channelId)?.name || a.channelId}{' '}
+              {a.at} - {a.seriesName} on {CHANNELS.find(c => c.id === a.channelId)?.name || a.channelId}{' '}
               <button type="button" onClick={() => onRemove(i)}>Remove</button>
             </li>
           ))}

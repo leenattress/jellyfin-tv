@@ -1,4 +1,4 @@
-/* Focusable primitive: the focused element gets the thick token ring —
+/* Focusable primitive: the focused element gets the thick token ring -
    never colour alone (see docs/01-focus-and-navigation.md). */
 .tf-focusable {
   outline: none;

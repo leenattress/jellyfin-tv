@@ -45,11 +45,11 @@ function slugify(name, taken) {
 }
 
 const RATING_LABELS = [
-  'Level 0 — all ages (U/G)',
-  'Level 1 — PG',
-  'Level 2 — 12 / PG-13',
-  'Level 3 — 15 / R',
-  'Level 4 — 18 / adult',
+  'Level 0 - all ages (U/G)',
+  'Level 1 - PG',
+  'Level 2 - 12 / PG-13',
+  'Level 3 - 15 / R',
+  'Level 4 - 18 / adult',
 ]
 
 export default function ChannelEditor({ channels, movieGenres, seriesGenres, seed, watershedHour, poolSizes, onSave, onReset, onExport, onImportFile, onClose }) {
@@ -198,7 +198,7 @@ export default function ChannelEditor({ channels, movieGenres, seriesGenres, see
                 : poolSize === undefined
                   ? 'Pool size unknown until EPG loads.'
                   : poolSize === 0
-                    ? '⚠ Empty pool — check genres (must match your library exactly).'
+                    ? '⚠ Empty pool - check genres (must match your library exactly).'
                     : `${poolSize} programmes in pool`}
             </p>
 
@@ -246,14 +246,14 @@ export default function ChannelEditor({ channels, movieGenres, seriesGenres, see
                     {genreSelect(i, 'seriesGenres', seriesGenres, ch.seriesGenres)}
                   </label>
                 )}
-                <label>Exclude genres — never from this channel (Ctrl/Cmd-click):
+                <label>Exclude genres - never from this channel (Ctrl/Cmd-click):
                   {genreSelect(i, 'excludeGenres', allGenres, ch.excludeGenres)}
                 </label>
               </div>
             )}
             {(type === 'all' || type === 'beforeYear') && (
               <div className="channel-editor-genres">
-                <label>Exclude genres — never from this channel (Ctrl/Cmd-click):
+                <label>Exclude genres - never from this channel (Ctrl/Cmd-click):
                   {genreSelect(i, 'excludeGenres', allGenres, ch.excludeGenres)}
                 </label>
               </div>

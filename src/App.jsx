@@ -25,7 +25,7 @@ const SettingsPage = lazy(() => import('./components/SettingsPage.jsx'))
 const MoreInfo = lazy(() => import('./components/MoreInfo.jsx'))
 
 // TenFoot design-system theme vars on the shell (tokens only for now;
-// components migrate incrementally — see MANIFESTO.md).
+// components migrate incrementally - see MANIFESTO.md).
 const tfThemeStyle = themeStyleVars()
 
 // Composition root: session state (login identity) and UI toggles live
@@ -199,7 +199,7 @@ export default function App() {
   if (!CHANNELS.length) {
     return (
       <main className="app-shell" style={tfThemeStyle}>
-        <div className="loading-screen">No channels configured — check config.json</div>
+        <div className="loading-screen">No channels configured - check config.json</div>
       </main>
     )
   }

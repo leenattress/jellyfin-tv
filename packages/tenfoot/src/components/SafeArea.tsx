@@ -9,7 +9,7 @@ export interface SafeAreaProps {
 }
 
 /**
- * SafeArea — the overscan-safe content inset every TenFoot surface sits
+ * SafeArea - the overscan-safe content inset every TenFoot surface sits
  * inside. Interactive/text regions belong inside (~5% sides, ~3% top/bottom);
  * backgrounds and video may bleed outside it (wrap those around SafeArea
  * instead of inside it).

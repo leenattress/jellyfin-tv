@@ -1,9 +1,9 @@
-# 18 — Multi-user, profiles, and kids on a communal screen
+# 18 - Multi-user, profiles, and kids on a communal screen
 
-*Question: a living-room TV is shared — how should profiles, age bands, and
+*Question: a living-room TV is shared - how should profiles, age bands, and
 restricted modes work without turning switching into a login ritual?*
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 
@@ -26,7 +26,7 @@ restricted modes work without turning switching into a login ritual?*
   viewers by default.
 - Don't let one viewer's watch state pollute another's (scrobbling, resume, history).
 - Don't weaken a kids/restricted mode because the underlying app has no profile
-  concept — the OS mode alone must still constrain what's reachable.
+  concept - the OS mode alone must still constrain what's reachable.
 
 **Assumptions & limits**
 
@@ -44,14 +44,14 @@ restricted modes work without turning switching into a login ritual?*
 - **Roku Kid & Teen Mode:** account owner selects allowed apps, input switching, and
   a PIN-protected exit; the child can only launch selected apps and reach a limited
   settings subset. Apps receive a `profileType` launch parameter (`kids`/`teen`/
-  `adult`/`none`) plus age-band and verification-status APIs — and must **not cache**
+  `adult`/`none`) plus age-band and verification-status APIs - and must **not cache**
   them, querying on every launch instead. Launch behaviour by profile state is
   specified: single kids profile → straight in; multiple → last-used or kids-only
   picker; no kids profile → picker; no kids option in a profiled app → last used;
   no profiles at all → standard flow. The publisher owns child-appropriateness of the
   in-app experience and data handling once `kids` is signalled
   (https://developer.roku.com/dev/docs/kid-teen-mode).
-- **Apple tvOS multiuser:** platform best practice is to embrace multiuser support —
+- **Apple tvOS multiuser:** platform best practice is to embrace multiuser support -
   make sign-in easy and infrequent, handle shared sign-in, auto-switch profiles when
   the viewer changes (https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos,
   rendered/screenshotted; see also `../RESEARCH.md` §10).
@@ -77,12 +77,12 @@ Jellyfin's user system is the most fully documented self-hosted model
   switching is (a) accounts shown on the login screen with no passwords for
   frictionless switching, (b) disable remote connections for those accounts so the
   passwordless convenience doesn't apply off-LAN
-  (https://forum.jellyfin.org/t-user-profiles — practitioner report, secondary).
+  (https://forum.jellyfin.org/t-user-profiles - practitioner report, secondary).
 - Official clients differ: Android TV supports switching between previously
-  authenticated users without re-login, while other clients historically have not —
+  authenticated users without re-login, while other clients historically have not -
   profile switching is a *client* feature built on server accounts, and its absence
   is the top user complaint in Jellyfin's own forums/feature tracker
-  (https://features.jellyfin.org/posts/2348/multiple-account-switch — user reports,
+  (https://features.jellyfin.org/posts/2348/multiple-account-switch - user reports,
   secondary).
 
 ## Communal-screen privacy
@@ -106,24 +106,24 @@ For any multi-user TV app:
 3. Restricted modes constrain the *exit* (PIN), not the entry; routine profile
    switching stays frictionless.
 4. Keep parental controls decomposed (rating cap / unrated policy / tags / schedule)
-   and enforced server-side where the backend supports it — client-only hiding is
+   and enforced server-side where the backend supports it - client-only hiding is
    trivially bypassed.
 5. Scope every personal surface (continue watching, prefs, stream preferences,
    slots/bookmarks) to the resolved profile, and say so in the UI.
 
 ## Sources
 
-- Roku — *Kid & Teen Mode* (profileType, age bands, launch behaviour):
+- Roku - *Kid & Teen Mode* (profileType, age bands, launch behaviour):
   https://developer.roku.com/dev/docs/kid-teen-mode
-- Apple — *Designing for tvOS* (multiuser support expectation):
+- Apple - *Designing for tvOS* (multiuser support expectation):
   https://developer.apple.com/design/human-interface-guidelines/designing-for-tvos
-- Jellyfin — *Users* (account model, lockout, hiding):
+- Jellyfin - *Users* (account model, lockout, hiding):
   https://jellyfin.org/docs/general/server/users/
-- Jellyfin — *Managing Users* (library access, parental control knobs, schedules):
+- Jellyfin - *Managing Users* (library access, parental control knobs, schedules):
   https://jellyfin.org/docs/general/server/users/adding-managing-users/
-- Jellyfin Forum — *User Profiles* (passwordless local switching pattern; secondary):
+- Jellyfin Forum - *User Profiles* (passwordless local switching pattern; secondary):
   https://forum.jellyfin.org/t-user-profiles
-- Jellyfin Feature Requests — *Multiple account switch* (client switching gap; secondary):
+- Jellyfin Feature Requests - *Multiple account switch* (client switching gap; secondary):
   https://features.jellyfin.org/posts/2348/multiple-account-switch
 - Related docs: [08](08-errors-loading-sign-in-settings.md) ·
   [09](09-content-organisation-and-discovery.md) · [15](15-accessibility-beyond-focus.md)

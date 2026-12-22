@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "TenFoot — a reusable, themable design system for television interfaces (focus-first React components, tokens, and layouts).",
+  "description": "TenFoot - a reusable, themable design system for television interfaces (focus-first React components, tokens, and layouts).",
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/tenfoot.css"
@@ -11,7 +11,8 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "gen-docs": "node scripts/gen-docs.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

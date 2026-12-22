@@ -1,16 +1,16 @@
-# 03 — EPG patterns: guides that survive real schedules
+# 03 - EPG patterns: guides that survive real schedules
 
 *Question: what do production electronic program guides do about the time axis, the
 channel axis, focus while scrolling, long programmes, missing data, and day boundaries?*
 
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 - Model the guide as channels × time, with current/past/future programme states visually distinct.
 - Keep tile identity readable when clipped by the window edge (long programmes), and design for missing, very short, very long, and off-air schedules as normal cases.
 - Give long-range travel a first-class path (day/time jump or search), not just stepping.
-- Choose one scrolling doctrine — window follows focus, or focus stays while content scrolls — and document it.
+- Choose one scrolling doctrine - window follows focus, or focus stays while content scrolls - and document it.
 
 **Don't**
 - Don't let selection semantics surprise: decide what selecting past/current/future programmes does, and keep it consistent.
@@ -20,29 +20,29 @@ channel axis, focus while scrolling, long programmes, missing data, and day boun
 
 **Assumptions & limits**
 - Assumes a linear, schedule-shaped catalogue (channels with start/duration); on-demand libraries without schedules need different organisation (doc 09).
-- Explicit day/page controls trade smoothness for predictable performance — right for weak hardware and generated schedules, less so for fully server-paged guides.
-- Selection semantics in sources vary (play vs details for future items); there is no universal rule — pick one and label it.
+- Explicit day/page controls trade smoothness for predictable performance - right for weak hardware and generated schedules, less so for fully server-paged guides.
+- Selection semantics in sources vary (play vs details for future items); there is no universal rule - pick one and label it.
 
 ## The shared mental model
 
 - Every multi-platform EPG study lands on the same stable model: channels, a time-based
-  schedule, programme cards, and explicit current/past/future states — shared logic,
+  schedule, programme cards, and explicit current/past/future states - shared logic,
   platform-specifics only in interaction/presentation
-  (https://alex-cozma.com/case-studies/3ss — 3SS EPG shipped for Elisa/Allente/TCC across
+  (https://alex-cozma.com/case-studies/3ss - 3SS EPG shipped for Elisa/Allente/TCC across
   iOS, Android, web, Smart TV, Android TV, Apple TV, set-top box).
 - Directional roles are fixed: ←/→ traverse *time within a channel*, ↑/↓ traverse
-  *channels*, focus follows the active element (visual priority moves with focus —
+  *channels*, focus follows the active element (visual priority moves with focus -
   there is no permanently “primary” styled button on TV)
   (https://alex-cozma.com/case-studies/3ss).
 - Selection semantics by temporal state: selecting a *currently available* programme
   starts playback; selecting a **past or future** programme opens its details instead
-  of playing (same source). (Some guides instead tune future programmes from their start — a chosen semantic, see below.)
+  of playing (same source). (Some guides instead tune future programmes from their start - a chosen semantic, see below.)
 - Airtel Xstream's EPG redesign (practitioner case study) converged on the same
   choreography from the other direction: keep the focus area stationary while the
   schedule content changes around it; hide information areas the user doesn't need for
-  the current decision; details live behind the remote's Menu button, Back returns —
+  the current decision; details live behind the remote's Menu button, Back returns -
   no on-screen CTA needed because remote actions *are* the affordance
-  (https://abhinavagr.medium.com/reimagining-epg-for-modern-televisions-19b0dd6830ee —
+  (https://abhinavagr.medium.com/reimagining-epg-for-modern-televisions-19b0dd6830ee -
   secondary case-study account, treat interaction claims as practitioner report, not platform spec).
 - That case also iterated minimal → information-heavy → hybrid: the shipped compromise
   surfaces only essential info upfront and reveals detail on demand
@@ -58,7 +58,7 @@ channel axis, focus while scrolling, long programmes, missing data, and day boun
   (https://alex-cozma.com/case-studies/3ss).
   - Our title-only tiles recompute on every render, but a tile wider than the window
     shows its start-clipped title fine; a tile *narrower* than its `min-width` can
-    overflow its true duration — the inverse failure, worth a look.
+    overflow its true duration - the inverse failure, worth a look.
 - Day boundaries are a deliberate performance decision, not an accident: 3SS rejected
   continuous auto-loading across days (smoother, but data-expensive on low-end) in
   favour of explicit Previous/Next Day controls, accepting the extra press
@@ -99,11 +99,11 @@ titles-in-cells + details-on-focus, and gap/no-data placeholders.
 
 ## Sources
 
-- Alex Cozma — *3SS: Designing an EPG across seven platform types* (case study):
+- Alex Cozma - *3SS: Designing an EPG across seven platform types* (case study):
   https://alex-cozma.com/case-studies/3ss
-- Abhinav Agrawal — *Reimagining EPG for modern televisions* (Medium, practitioner case study, secondary):
+- Abhinav Agrawal - *Reimagining EPG for modern televisions* (Medium, practitioner case study, secondary):
   https://abhinavagr.medium.com/reimagining-epg-for-modern-televisions-19b0dd6830ee
 - Roku TimeGrid documentation (multiple variants) and synthesis: the sources below,
   https://developer.roku.com/dev/docs/rsg-sdk-timegrid
-- Smashing Magazine — *Designing For TV (Part 2)* (shelves/grid layouts):
+- Smashing Magazine - *Designing For TV (Part 2)* (shelves/grid layouts):
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/

@@ -5,9 +5,9 @@
 // interaction (Enter/click) unlocks it; until then it stays silent.
 //
 // Config (config.json "tuningNoise", Settings page overrides):
-//   enabled — default FALSE (hiss is opt-in; the visual static
+//   enabled - default FALSE (hiss is opt-in; the visual static
 //             shown while tuning is unaffected)
-//   volume  — gain 0..0.5, default 0.035
+//   volume  - gain 0..0.5, default 0.035
 let ctx = null
 let gain = null
 let started = false

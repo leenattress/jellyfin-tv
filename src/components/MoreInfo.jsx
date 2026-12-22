@@ -54,7 +54,7 @@ export default function MoreInfo({ item, base, username, token, userId, onClose 
     ? [
         d.ParentIndexNumber != null && d.IndexNumber != null ? `S${d.ParentIndexNumber} E${d.IndexNumber}` : null,
         d.Name !== title ? d.Name : null,
-      ].filter(Boolean).join(' — ')
+      ].filter(Boolean).join(' - ')
     : null
   const runtime = fmtRuntime(d.RunTimeTicks)
   const meta = [

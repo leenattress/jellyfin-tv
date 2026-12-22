@@ -11,7 +11,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * Button — the system's one button. Focus is a thick token ring
+ * Button - the system's one button. Focus is a thick token ring
  * (`:focus-visible` or `focused`), never colour alone; sizing comes from
  * type/space tokens via tenfoot.css custom properties.
  */

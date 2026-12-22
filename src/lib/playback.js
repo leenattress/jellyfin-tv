@@ -48,7 +48,7 @@ function buildDeviceProfile(mode) {
 }
 
 // Stream lists from a PlaybackInfo MediaSource. Subtitles are
-// EMBEDDED only (IsExternal falsy) — external subtitle files are
+// EMBEDDED only (IsExternal falsy) - external subtitle files are
 // ignored for now. Entries keep the server stream Index (what
 // PlaybackInfo expects back) plus display metadata.
 export function streamLists(mediaSource) {

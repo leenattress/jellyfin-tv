@@ -1,5 +1,5 @@
 /**
- * TenFoot design tokens — the themable foundation of the system.
+ * TenFoot design tokens - the themable foundation of the system.
  *
  * Tokens are plain typed values (no CSS-in-JS runtime). Components consume
  * them directly or via CSS custom properties (see tenfoot.css and
@@ -11,7 +11,7 @@
 
 export interface TenfootTheme {
   color: {
-    /** Page background (near-black, never pure #000 — OLED banding/burn-in). */
+    /** Page background (near-black, never pure #000 - OLED banding/burn-in). */
     bg: string;
     /** Raised surface (panels, bars). */
     panel: string;
@@ -33,7 +33,7 @@ export interface TenfootTheme {
   type: {
     /** Body text floor at a 1080p reference (px at reference, scaled by host). */
     body: string;
-    /** Secondary/meta text — still at the platform floor, never below. */
+    /** Secondary/meta text - still at the platform floor, never below. */
     meta: string;
     /** Section/rail headings. */
     heading: string;
@@ -55,7 +55,7 @@ export interface TenfootTheme {
     panel: string;
   };
   focus: {
-    /** Focus ring width — thick enough to find at 3 m (4px+ class). */
+    /** Focus ring width - thick enough to find at 3 m (4px+ class). */
     ringWidth: string;
     /** Focus ring colour token (usually the accent). */
     ringColor: string;

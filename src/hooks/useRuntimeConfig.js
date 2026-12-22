@@ -22,9 +22,9 @@ function applyRuntimeConfig(cfg) {
 // generated/baked), merge the browser-local Settings override over it,
 // and expose apply/reset/export/import. Changes re-apply every
 // configure* module and notify the host via callbacks:
-//   onApplied — clamp channel indexes to the (new) lineup length
-//   onRefetch — rebuild EPG pools in the host
-//   onClose   — close the settings page after a channels save/reset
+//   onApplied - clamp channel indexes to the (new) lineup length
+//   onRefetch - rebuild EPG pools in the host
+//   onClose   - close the settings page after a channels save/reset
 export function useRuntimeConfig({ setServerUrl, setStatus, setError, onApplied, onRefetch, onClose }) {
   const [configReady, setConfigReady] = useState(false)
   const [baseConfig, setBaseConfig] = useState(null)
@@ -76,7 +76,7 @@ export function useRuntimeConfig({ setServerUrl, setStatus, setError, onApplied,
     applyEffective(effective)
     if ('serverUrl' in partial) setServerUrl(partial.serverUrl || '')
     if (close) callbacksRef.current.onClose?.()
-    setStatus('Saved in this browser — rebuilding EPG…')
+    setStatus('Saved in this browser - rebuilding EPG…')
     callbacksRef.current.onRefetch?.()
   }
 
@@ -84,7 +84,7 @@ export function useRuntimeConfig({ setServerUrl, setStatus, setError, onApplied,
     clearConfigOverride()
     applyEffective(baseConfig || {})
     callbacksRef.current.onClose?.()
-    setStatus('Reset to config.json — rebuilding EPG…')
+    setStatus('Reset to config.json - rebuilding EPG…')
     callbacksRef.current.onRefetch?.()
   }
 

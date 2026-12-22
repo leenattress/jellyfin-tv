@@ -9,7 +9,7 @@ import IdentitySection from './settings/IdentitySection.jsx'
 // Full settings page (footer "Settings…" button). Every section edits a
 // draft seeded from the effective config (config.json merged with this
 // browser's saved overrides) and saves its top-level keys through
-// App.applyConfigOverride — same localStorage level as the Channels
+// App.applyConfigOverride - same localStorage level as the Channels
 // editor, so Export captures everything and Reset discards everything.
 // Omitted keys fall back to in-code defaults (noted per field).
 // Sections live in ./settings/; this file only composes the page.

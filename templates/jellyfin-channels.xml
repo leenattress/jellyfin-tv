@@ -14,7 +14,7 @@
   <!-- Plain text description -->
   <Overview>Fake linear TV channels and a full programme guide (EPG) built from your Jellyfin library. Log in with your Jellyfin server URL and account, then browse a cable-style guide of genre channels scheduled around the clock from your movies and series.
 
-Works out of the box with a built-in channel lineup, and the lineup is entirely yours to change afterwards in the app's Channels editor (footer button) — channels by genre, era, or a general pool, nightly films, and a watershed for adult-rated filler. Settings are kept in your browser, and the editor can export/import a config.json. Aim for over 24 hours of runtime per channel pool or programmes will repeat within a day.</Overview>
+Works out of the box with a built-in channel lineup, and the lineup is entirely yours to change afterwards in the app's Channels editor (footer button) - channels by genre, era, or a general pool, nightly films, and a watershed for adult-rated filler. Settings are kept in your browser, and the editor can export/import a config.json. Aim for over 24 hours of runtime per channel pool or programmes will repeat within a day.</Overview>
 
   <!-- NOTE: Either Support or Project is REQUIRED -->
   <Support>https://github.com/leenattress/jellyfin-tv/issues</Support>

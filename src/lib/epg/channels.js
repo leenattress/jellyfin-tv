@@ -5,7 +5,7 @@ import { WATERSHED_HOUR } from './programming.js'
 // install works with zero config. Genre names differ between movies
 // and TV in Jellyfin metadata, so channels list both.
 // Names reflect each pool's contents. Ids are stable slugs (saved
-// slots and last-channel memory key on them) — rename freely,
+// slots and last-channel memory key on them) - rename freely,
 // never change an id. Ch.11 films are Fantasy-only so it doesn't
 // duplicate Ch.1's sci-fi films; series overlap is unavoidable since
 // Jellyfin tags series with the combined "Sci-Fi & Fantasy" genre.
@@ -53,7 +53,7 @@ export function configureChannels(channels, generalGenres) {
 }
 
 // Channels with a nightName rebrand after the watershed (e.g. kids by day,
-// adult block at night) — same channel, same schedule, new identity.
+// adult block at night) - same channel, same schedule, new identity.
 export function channelDisplayName(ch, nowMs) {
   if (!ch.nightName) return ch.name
   const ws = new Date(nowMs)

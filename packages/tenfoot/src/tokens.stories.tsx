@@ -34,10 +34,10 @@ function Swatches({ theme, label }: { theme: TenfootTheme; label: string }) {
         ))}
       </div>
       <div style={{ marginTop: 16, display: 'grid', gap: 6, fontFamily: 'system-ui' }}>
-        <div style={{ fontSize: theme.type.title, color: theme.color.text }}>Title — focus must be unmissable</div>
+        <div style={{ fontSize: theme.type.title, color: theme.color.text }}>Title - focus must be unmissable</div>
         <div style={{ fontSize: theme.type.heading, color: theme.color.text }}>Heading</div>
         <div style={{ fontSize: theme.type.body, color: theme.color.text }}>Body text at the platform floor.</div>
-        <div style={{ fontSize: theme.type.meta, color: theme.color.muted }}>Meta text — still at floor size, never below.</div>
+        <div style={{ fontSize: theme.type.meta, color: theme.color.muted }}>Meta text - still at floor size, never below.</div>
       </div>
     </div>
   );

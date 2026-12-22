@@ -1,15 +1,15 @@
-# 15 — Accessibility beyond focus
+# 15 - Accessibility beyond focus
 
 *Question: beyond "focus must be visible", what do platform guidelines require for
-people who navigate by screen reader, captions, enlarged text, or switch input —
+people who navigate by screen reader, captions, enlarged text, or switch input -
 and how do you test for it from the couch?*
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 
 - Make every focused element meaningfully labelled and announced (screen readers
-  announce *all* on-screen text for focused items — unlabeled nodes and raw IDs are defects).
+  announce *all* on-screen text for focused items - unlabeled nodes and raw IDs are defects).
 - Honour system text scaling: layouts must rearrange and still fit at larger scales;
   never truncate with fixed-size containers that clip enlarged text.
 - Honour system caption preferences (enabled, language, style, simplified "easy reader"
@@ -20,14 +20,14 @@ and how do you test for it from the couch?*
 
 **Don't**
 
-- Don't let virtual (custom) focus and DOM/screen-reader focus diverge — the announced
+- Don't let virtual (custom) focus and DOM/screen-reader focus diverge - the announced
   focus must be the visible focus (doc 01).
 - Don't autoplay media that a screen-reader user cannot pause/stop.
 - Don't use positive `tabindex`, visual reordering that contradicts source order, or
   mouse-only affordances (hover reveals, drag) for anything essential.
 - Don't trap keyboard users in dialogs without an exit; make background content
   inert instead of confining tab order (BBC GEL).
-- Don't treat accessibility as a settings-page checkbox — it changes navigation,
+- Don't treat accessibility as a settings-page checkbox - it changes navigation,
   announcements, scaling, and playback simultaneously.
 
 **Assumptions & limits**
@@ -55,11 +55,11 @@ Android's TalkBack evaluation guide is the most concrete public protocol
 - Playback checks: media controls labelled and operable under TalkBack; announcements
   must not collide with programme audio; pause/resume and seek produce timestamp/
   speed announcements; toggles announce current state + action ("currently on",
-  "off — press to turn on").
+  "off - press to turn on").
 - Autoplay warning: automatic playback (trailers/previews) is disruptive for vision-
-  impaired users; it must be pausable/stoppable — echoing WCAG guidance (same source).
+  impaired users; it must be pausable/stoppable - echoing WCAG guidance (same source).
 - Voice input interacts with screen readers (announcements being picked up as voice
-  queries) — test spell/search-by-voice with TalkBack on (same source).
+  queries) - test spell/search-by-voice with TalkBack on (same source).
 
 ## Text scaling and reflow
 
@@ -69,14 +69,14 @@ Android's TalkBack evaluation guide is the most concrete public protocol
   (https://developer.android.com/training/tv/accessibility).
 - The general principle (Apple's Dynamic Type guidance, summarised in
   `../RESEARCH.md`): layouts must accommodate larger text by reflowing (stacking,
-  growing rows), never by clipping — apps that don't respond are “difficult or
-  impossible” for people who rely on the setting (https://developer.apple.com/design/human-interface-guidelines/typography —
+  growing rows), never by clipping - apps that don't respond are “difficult or
+  impossible” for people who rely on the setting (https://developer.apple.com/design/human-interface-guidelines/typography -
   indexed HIG text, see Sources in doc 02).
 
 ## Captions as system state
 
 - Android TV centralises caption preferences (enabled, language, style, Easy Reader
-  simplified captions at ~third-grade reading level) and exposes change listeners —
+  simplified captions at ~third-grade reading level) and exposes change listeners -
   apps should adopt system caption settings and react to changes live rather than
   duplicating a settings UI
   (https://developer.android.com/training/tv/accessibility/system-caption-settings).
@@ -101,7 +101,7 @@ Android's TalkBack evaluation guide is the most concrete public protocol
 
 For any TV interface, the testable checklist:
 
-1. Every interactive element: reachable by arrows, labelled, announced, activatable —
+1. Every interactive element: reachable by arrows, labelled, announced, activatable -
    verified eyes-free with the platform screen reader where available.
 2. Virtual focus (custom grid focus) and DOM/AT focus are the *same* element at all
    times; announcements describe the focused programme, not just its index.
@@ -114,18 +114,18 @@ For any TV interface, the testable checklist:
 
 ## Sources
 
-- Android Developers — *Accessibility best practices for Android TV* (text scaling,
+- Android Developers - *Accessibility best practices for Android TV* (text scaling,
   audio-description preference API):
   https://developer.android.com/training/tv/accessibility
-- Android Developers — *TalkBack evaluation examples for TV apps* (eyes-free protocol):
+- Android Developers - *TalkBack evaluation examples for TV apps* (eyes-free protocol):
   https://developer.android.com/training/tv/accessibility/talkback
-- Android Developers — *Adopt system caption settings* (incl. Easy Reader):
+- Android Developers - *Adopt system caption settings* (incl. Easy Reader):
   https://developer.android.com/training/tv/accessibility/system-caption-settings
-- BBC GEL — *Focus* (focus order, visible focus, inert dialogs):
+- BBC GEL - *Focus* (focus order, visible focus, inert dialogs):
   https://bbc.github.io/gel/foundations/focus/
-- Apple — *Typography* (Dynamic Type expectations; indexed HIG text):
+- Apple - *Typography* (Dynamic Type expectations; indexed HIG text):
   https://developer.apple.com/design/human-interface-guidelines/typography
-- Roku — *Closed caption* (modes, track descriptions):
+- Roku - *Closed caption* (modes, track descriptions):
   https://developer.roku.com/dev/docs/closed-caption
 - Related docs: [01](01-focus-and-navigation.md) · [02](02-legibility-layout-colour.md) ·
   [04](04-playback-controls.md) · [16](16-audio-description-and-feedback.md)

@@ -1,25 +1,25 @@
-# 08 — Errors, loading, sign-in, and settings friction
+# 08 - Errors, loading, sign-in, and settings friction
 
-*Question: what happens on a TV when things go wrong, take long, or need typing —
+*Question: what happens on a TV when things go wrong, take long, or need typing -
 and what do platforms mandate about it?*
 
 Synthesis of Roku, BBC, and platform certification guidance, checked 2026-12-22.
 
 
-## Distilled guidance — do / don't
+## Distilled guidance - do / don't
 
 **Do**
 - Give feedback within ~1 s and determinate progress beyond ~3 s; show structure (skeletons/partial content) before complete data.
-- Surface failures in the foreground, in plain language, with cause + fix + retry — never raw internal error strings in a footnote.
+- Surface failures in the foreground, in plain language, with cause + fix + retry - never raw internal error strings in a footnote.
 - Persist the session so restart lands in content; handle expiry with a gentle re-login prompt.
 - Minimise remote typing at sign-in (prefill everything knowable, remember the endpoint, offer a phone/second-screen path as an addition, never the only way).
 - Place settings behind one predictable entry point, flat and one-click to sub-screens; trap focus modally while open.
 
 **Don't**
-- Don't leave silent black/blank screens while loading — users read them as hangs.
+- Don't leave silent black/blank screens while loading - users read them as hangs.
 - Don't blame or confuse in errors; don't strand users in dead ends.
 - Don't ask for information at sign-in that can be collected later (or never).
-- Don't duplicate platform settings (captions, language) when the OS/browser already owns them — honour global state instead.
+- Don't duplicate platform settings (captions, language) when the OS/browser already owns them - honour global state instead.
 
 **Assumptions & limits**
 - Session persistence on a communal TV trades convenience against privacy and account-sharing appropriateness; make the tradeoff explicit and revocable.
@@ -35,7 +35,7 @@ Synthesis of Roku, BBC, and platform certification guidance, checked 2026-12-22.
 - Samsung makes it a checklist requirement: progress indicators for ongoing/long tasks,
   clear feedback for interactions and TV status
   (https://developer.samsung.com/smarttv/design/ux-checklist.html).
-- LG: apps should show a visual cue while content loads — a silent black screen reads
+- LG: apps should show a visual cue while content loads - a silent black screen reads
   as a hang and makes users anxious
   (https://webostv.developer.lge.com/distribute/app-self-checklist).
 - Skeleton/progressive rendering beats spinners for content-heavy layouts: show
@@ -53,7 +53,7 @@ Synthesis of Roku, BBC, and platform certification guidance, checked 2026-12-22.
 - Samsung checklist item 4.6: on error, provide *why* it occurred and *how to solve it*
   (https://developer.samsung.com/smarttv/design/ux-checklist.html).
 - Data must stay in sync across screens (watch/history pushed promptly) or users lose
-  trust (https://developer.roku.com/dev/docs/best-practices) — in EPG terms: guide,
+  trust (https://developer.roku.com/dev/docs/best-practices) - in EPG terms: guide,
   preview, and fullscreen now/next must never disagree about what is on.
 
 ## Sign-in is the highest-friction TV flow
@@ -64,7 +64,7 @@ Synthesis of Roku, BBC, and platform certification guidance, checked 2026-12-22.
   (https://developer.roku.com/dev/docs/general-tv-ui-philosophy).
 - Apple tvOS treats “making sign-in easy and infrequent, handling shared sign-in, and
   automatically switching profiles” as a headline platform expectation (indexed HIG
-  text, https://developer.apple.com/design/human-interface-guidelines/tvos — see
+  text, https://developer.apple.com/design/human-interface-guidelines/tvos - see
   the access caveat in Sources).
 - The escape hatch for unavoidable typing is a second screen: BBC recommends
   phone/voice input as *additions* for text-heavy tasks, never the only path
@@ -72,7 +72,7 @@ Synthesis of Roku, BBC, and platform certification guidance, checked 2026-12-22.
   Smashing quantifies why: “hey there” is ~9 keystrokes on mobile but ~38 moves+selects
   on a TV grid keyboard
   (https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/).
-- Roku certification's mechanisms (voice keyboards, on-device auth — no external
+- Roku certification's mechanisms (voice keyboards, on-device auth - no external
   webpages) don't transfer literally to a browser SPA; the *principle* (minimise remote
   typing, persist the session) does (see doc 10).
 
@@ -107,20 +107,20 @@ Synthesis of Roku, BBC, and platform certification guidance, checked 2026-12-22.
 
 ## Sources
 
-- Roku — *UI philosophy* (sign-up friction): https://developer.roku.com/dev/docs/general-tv-ui-philosophy
-- Roku — *Best practices* (settings placement, sync, feedback):
+- Roku - *UI philosophy* (sign-up friction): https://developer.roku.com/dev/docs/general-tv-ui-philosophy
+- Roku - *Best practices* (settings placement, sync, feedback):
   https://developer.roku.com/dev/docs/best-practices
-- Roku — *Key Design Principles* (forgiving errors):
+- Roku - *Key Design Principles* (forgiving errors):
   https://developer.roku.com/dev/docs/key-design-principles
-- Samsung Developer — *UX Checklist* (progress/error items 4.1–4.6):
+- Samsung Developer - *UX Checklist* (progress/error items 4.1–4.6):
   https://developer.samsung.com/smarttv/design/ux-checklist.html
-- LG webOS TV — *App Self Checklist* (loading cue):
+- LG webOS TV - *App Self Checklist* (loading cue):
   https://webostv.developer.lge.com/distribute/app-self-checklist
-- BBC GEL — *How to design for interactive TV experiences* (second-screen input):
+- BBC GEL - *How to design for interactive TV experiences* (second-screen input):
   https://www.bbc.co.uk/gel/features/how-to-design-for-interactive-tv-experiences
-- Smashing Magazine — *Designing For TV (Part 2)* (TV typing cost):
+- Smashing Magazine - *Designing For TV (Part 2)* (TV typing cost):
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
-- UI/UX Atlas — *TV & 10-Foot UI Design* (skeletons/progressive loading):
+- UI/UX Atlas - *TV & 10-Foot UI Design* (skeletons/progressive loading):
   https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
 - Apple tvOS HIG (indexed text, see Sources access note):
   https://developer.apple.com/design/human-interface-guidelines/tvos

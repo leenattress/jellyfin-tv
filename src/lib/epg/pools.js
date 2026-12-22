@@ -25,7 +25,7 @@ function toProgram(item, fallbackRuntime, label) {
 }
 
 // Build per-channel pools from raw Movies / Series / Episodes lists.
-// Returns { pools, allEpisodes } — allEpisodes lets slots pull
+// Returns { pools, allEpisodes } - allEpisodes lets slots pull
 // episodes from any series regardless of channel genre matching.
 export function buildPools(movies, series, episodes) {
   const seriesById = new Map(series.map(s => [s.Id, s]))
@@ -38,7 +38,7 @@ export function buildPools(movies, series, episodes) {
       : `${seriesName} · ${ep.Name}`
     const p = toProgram(ep, fallbackEpisodeSec, label)
     p.genres = s?.Genres || ep.Genres || []
-    // Episodes carry no OfficialRating in Jellyfin — inherit the series'.
+    // Episodes carry no OfficialRating in Jellyfin - inherit the series'.
     p.rating = s?.OfficialRating || ep.OfficialRating || null
     p.seriesName = seriesName
     return p

@@ -15,7 +15,7 @@ import {
 } from './context.js';
 
 /**
- * TenFoot focus engine — one central owner of "what has focus".
+ * TenFoot focus engine - one central owner of "what has focus".
  *
  * Model (distilled in docs/01-focus-and-navigation.md):
  * - A single `focusedKey` in provider state is the only focus. DOM focus is
@@ -29,7 +29,7 @@ import {
  * - Zones (FocusZone) trap navigation: while active, only that zone's
  *   elements are candidates; closing restores the previous footprint.
  * - If the focused element unregisters, focus falls back deterministically
- *   to the first remaining element in its zone — never to nothing while
+ *   to the first remaining element in its zone - never to nothing while
  *   candidates exist.
  */
 

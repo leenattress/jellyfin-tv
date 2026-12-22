@@ -92,7 +92,7 @@ function ModalDemo() {
                 maxWidth: 360,
               }}
             >
-              <div>Modal panel — arrows are trapped here</div>
+              <div>Modal panel - arrows are trapped here</div>
               <Focusable
                 focusKey="modal-first"
                 className="tf-focusable"
@@ -113,7 +113,7 @@ function ModalDemo() {
           </FocusZone>
         )}
         <div style={{ color: 'var(--tf-muted)', fontSize: 'var(--tf-font-meta)' }}>
-          {log.length ? log.join(' · ') : 'Open the panel, try arrows — focus stays inside; closing restores Open panel.'}
+          {log.length ? log.join(' · ') : 'Open the panel, try arrows - focus stays inside; closing restores Open panel.'}
         </div>
       </div>
     </FocusProvider>

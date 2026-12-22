@@ -27,7 +27,7 @@ export function useHlsPlayback({ nowPlaying, videoRef, hlsRef, onError }) {
     if (!video) return
     video.muted = !document.fullscreenElement
     if (!video.muted) video.volume = 1
-    // Direct-play URLs are plain files — only feed Hls.js actual playlists.
+    // Direct-play URLs are plain files - only feed Hls.js actual playlists.
     const isHlsStream = /\.m3u8(\?|$)/.test(nowPlaying.url)
     if (isHlsStream) {
       let cancelled = false
