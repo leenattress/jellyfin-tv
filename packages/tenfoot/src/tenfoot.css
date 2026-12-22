@@ -1,3 +1,5 @@
+@import './focus/focus.css';
+
 /* TenFoot component styles. Tokens arrive as CSS custom properties
    (--tf-*, see tokens.ts themeStyleVars); fallbacks below mirror the
    default theme so components render correctly unthemed. */

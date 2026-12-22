@@ -1,0 +1,219 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import {
+  FocusContext,
+  ZoneApiContext,
+  type FocusDirection,
+  type RegistryEntry,
+  type ZoneRecord,
+} from './context.js';
+
+/**
+ * TenFoot focus engine — one central owner of "what has focus".
+ *
+ * Model (distilled in docs/01-focus-and-navigation.md):
+ * - A single `focusedKey` in provider state is the only focus. DOM focus is
+ *   synced to it, never the other way around.
+ * - `Focusable` elements register themselves (key, element, zone, explicit
+ *   neighbours, activate callback). Rects are measured fresh at keypress
+ *   time, so scroll/layout changes never stale the registry.
+ * - Arrow keys move by spatial nearest-neighbour within the active zone
+ *   (frustum filter in the pressed direction, then shortest Minkowski-gap
+ *   vector), unless an explicit neighbour override is declared.
+ * - Zones (FocusZone) trap navigation: while active, only that zone's
+ *   elements are candidates; closing restores the previous footprint.
+ * - If the focused element unregisters, focus falls back deterministically
+ *   to the first remaining element in its zone — never to nothing while
+ *   candidates exist.
+ */
+
+export interface FocusProviderProps {
+  children: ReactNode;
+  /** Focus this key on mount (after first registrations). */
+  initialFocusKey?: string;
+  /** Wrap around at edges instead of stopping. Default false. */
+  wrap?: boolean;
+  /** Set false to suspend global key handling (e.g. while typing elsewhere). */
+  enabled?: boolean;
+}
+
+export function FocusProvider({ children, initialFocusKey, wrap = false, enabled = true }: FocusProviderProps) {
+  const [focusedKey, setFocusedKey] = useState<string | null>(null);
+  const focusedRef = useRef<string | null>(null);
+  const registryRef = useRef(new Map<string, RegistryEntry>());
+  const orderRef = useRef(0);
+  const zonesRef = useRef<ZoneRecord[]>([]);
+  const [zones, setZones] = useState<ZoneRecord[]>([]);
+
+  const activeZoneId = () => zonesRef.current[zonesRef.current.length - 1]?.id ?? 'root';
+  const setZonesBoth = (next: ZoneRecord[]) => {
+    zonesRef.current = next;
+    setZones(next);
+  };
+
+  const applyFocus = useCallback((key: string | null) => {
+    focusedRef.current = key;
+    setFocusedKey(key);
+    if (key) {
+      const el = registryRef.current.get(key)?.el;
+      try { el?.focus({ preventScroll: true }); } catch { /* element may be detached */ }
+    }
+  }, []);
+
+  const focusKey = useCallback((key: string) => {
+    if (registryRef.current.has(key)) applyFocus(key);
+  }, [applyFocus]);
+
+  const register = useCallback((entry: Omit<RegistryEntry, 'order'>) => {
+    const existing = registryRef.current.get(entry.key);
+    registryRef.current.set(entry.key, { ...entry, order: existing?.order ?? orderRef.current++ });
+  }, []);
+
+  const unregister = useCallback((key: string) => {
+    const entry = registryRef.current.get(key);
+    if (!entry) return;
+    registryRef.current.delete(key);
+    if (focusedRef.current === key) {
+      const fallback = [...registryRef.current.values()]
+        .filter(e => e.zoneId === entry.zoneId)
+        .sort((a, b) => a.order - b.order)[0];
+      applyFocus(fallback?.key ?? null);
+    }
+  }, [applyFocus]);
+
+  const pushZone = useCallback((id: string) => {
+    const previousKey = focusedRef.current;
+    setZonesBoth([...zonesRef.current, { id, previousKey }]);
+    const first = [...registryRef.current.values()]
+      .filter(e => e.zoneId === id)
+      .sort((a, b) => a.order - b.order)[0];
+    if (first) applyFocus(first.key);
+    return previousKey;
+  }, [applyFocus]);
+
+  const popZone = useCallback((id: string) => {
+    const idx = zonesRef.current.map(z => z.id).lastIndexOf(id);
+    if (idx < 0) return;
+    const next = [...zonesRef.current];
+    const [record] = next.splice(idx, 1);
+    setZonesBoth(next);
+    if (record && registryRef.current.has(record.previousKey ?? '')) {
+      applyFocus(record.previousKey);
+    } else {
+      const zone = activeZoneId();
+      const first = [...registryRef.current.values()]
+        .filter(e => e.zoneId === zone)
+        .sort((a, b) => a.order - b.order)[0];
+      applyFocus(first?.key ?? null);
+    }
+  }, [applyFocus]);
+
+  // Zone push/pop exposed to FocusZone through a separate internal context
+  // channel. pushZone/popZone are stable callbacks, so the initial ref
+  // value stays valid for the provider's lifetime.
+  const zoneApiRef = useRef({ pushZone, popZone });
+
+  // Initial focus once registrations have landed (child effects run first).
+  useEffect(() => {
+    if (initialFocusKey && registryRef.current.has(initialFocusKey)) {
+      applyFocus(initialFocusKey);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const onKey = (e: KeyboardEvent) => {
+      const currentKey = focusedRef.current;
+      if (!currentKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)) return;
+      if (target?.isContentEditable) return;
+
+      if (e.key === 'Enter' || e.key === ' ') {
+        const entry = registryRef.current.get(currentKey);
+        if (!entry) return;
+        e.preventDefault();
+        if (entry.onActivate) entry.onActivate();
+        else entry.el.click();
+        return;
+      }
+
+      const dir: FocusDirection | null =
+        e.key === 'ArrowUp' ? 'up'
+        : e.key === 'ArrowDown' ? 'down'
+        : e.key === 'ArrowLeft' ? 'left'
+        : e.key === 'ArrowRight' ? 'right'
+        : null;
+      if (!dir) return;
+      e.preventDefault();
+
+      const from = registryRef.current.get(currentKey);
+      if (!from) return;
+
+      const explicit = from.neighbours?.[dir];
+      if (explicit && registryRef.current.has(explicit)) {
+        applyFocus(explicit);
+        return;
+      }
+
+      const zone = activeZoneId();
+      const fromRect = from.el.getBoundingClientRect();
+      const cx = fromRect.left + fromRect.width / 2;
+      const cy = fromRect.top + fromRect.height / 2;
+
+      let best: RegistryEntry | null = null;
+      let bestScore = Infinity;
+      for (const cand of registryRef.current.values()) {
+        if (cand.key === currentKey || cand.zoneId !== zone) continue;
+        const r = cand.el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) continue;
+        const ccx = r.left + r.width / 2;
+        const ccy = r.top + r.height / 2;
+        // Frustum: candidate centre must lie in the pressed direction.
+        if (dir === 'right' && !(ccx > cx)) continue;
+        if (dir === 'left' && !(ccx < cx)) continue;
+        if (dir === 'down' && !(ccy > cy)) continue;
+        if (dir === 'up' && !(ccy < cy)) continue;
+        // Minkowski gap vector between the rects.
+        const gapX = Math.max(r.left - fromRect.right, fromRect.left - r.right, 0);
+        const gapY = Math.max(r.top - fromRect.bottom, fromRect.top - r.bottom, 0);
+        const score = Math.hypot(gapX, gapY) + (gapX + gapY) * 0.001;
+        if (score < bestScore) { bestScore = score; best = cand; }
+      }
+      if (best) {
+        applyFocus(best.key);
+      } else if (wrap) {
+        const first = [...registryRef.current.values()]
+          .filter(en => en.zoneId === zone)
+          .sort((a, b) => a.order - b.order)[0];
+        if (first && first.key !== currentKey) applyFocus(first.key);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enabled, applyFocus, wrap]);
+
+  const value = useMemo(() => ({
+    focusedKey,
+    zoneId: zones[zones.length - 1]?.id ?? 'root',
+    register,
+    unregister,
+    focusKey,
+  }), [focusedKey, register, unregister, focusKey, zones]);
+
+  return (
+    <FocusContext.Provider value={value}>
+      <ZoneApiContext.Provider value={zoneApiRef}>
+        {children}
+      </ZoneApiContext.Provider>
+    </FocusContext.Provider>
+  );
+}
+

@@ -1,0 +1,9 @@
+/* Focusable primitive: the focused element gets the thick token ring —
+   never colour alone (see docs/01-focus-and-navigation.md). */
+.tf-focusable {
+  outline: none;
+}
+.tf-focusable[data-focused='true'] {
+  outline: var(--tf-focus-ring-width, 4px) solid var(--tf-focus-ring-color, #5ea8ff);
+  outline-offset: 2px;
+}
