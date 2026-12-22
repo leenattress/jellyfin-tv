@@ -22,6 +22,8 @@ the client/bundle/rerender/js rules.
 ## TV UX research docs (consult before TV/UX decisions)
 
 This repo has a research library under `docs/` — start at
+`MANIFESTO.md` (the design-system distillation: goal, ten principles,
+five-layer architecture, theming rules, quality gates), then
 `docs/AGENTS.md` (table of contents: what each document covers and when
 to consult it). When a task involves
 TV interaction design — focus/D-pad navigation, the EPG grid, playback
