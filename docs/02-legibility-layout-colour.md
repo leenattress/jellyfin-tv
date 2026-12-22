@@ -22,7 +22,7 @@ put them, and what colour/contrast survives dim rooms and cheap panels?*
 - “When in doubt, go larger” — and let the large minimum force concision: bigger text
   physically caps information density, which is the point
   (https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/;
-  Roku's legibility principle, `the combined report (git history d39dbc5)` §4).
+  Roku's legibility principle, https://developer.roku.com/dev/docs/key-design-principles).
 - Avoid thin weights (100–300) at body sizes; strokes vanish at distance, especially on
   VA panels with backlight bleed (https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/).
   Line lengths under ~60–65 characters for multi-line text (same source).
@@ -73,27 +73,19 @@ put them, and what colour/contrast survives dim rooms and cheap panels?*
   oversaturated reds/oranges bleed on consumer panels — treat the most saturated
   accents as focus/state signals only, not large fills.
 
-## So what for jellyfin-tv
+## Applying this
 
-**Already aligned:** dark theme, near-black greys, tabular numerals, viewport-relative
-`clamp()` sizing, elevation-by-luminance (panel/cell/border steps) instead of shadows.
-
-**Gaps:**
-
-1. **Smallest text is well below every platform floor.** Ruler labels, gap/no-data
-   captions, footer hints/status, focused-panel meta, and cast lists render ≈11–20px
-   at 1080p. Per Atlas/LG/Smashing floors, secondary text should be ≥28px at 1080p —
-   meaning either the chrome gets bigger or the text gets cut (the Roku move: let the
-   minimum force concision). *Trim text before shrinking type.*
-2. **Shell padding ≈1.2vmin** puts footer/status text inside the overscan danger zone;
-   interactive chrome (focus rings included) belongs inside ~5% / 60–80px-class insets.
-   Backgrounds/video can bleed; text and rings cannot.
-3. **Focus indication:** our 2px inset tile outline is below the 4–8px guidance and
-   competes with live-inversion + playing-row fill (see doc 01). A thicker ring +
-   fill change, colour-independent, is the documented pattern.
-4. **vmin scaling downside:** at 720p every `clamp(...,vmin,...)` floor shrinks
-   proportionally — floors must be checked at 720p, not just 1080p (Atlas: design at
-   1080p first, verify 4K; the same logic applies downward).
+1. **Enforce text floors, then trim content to fit them.** Secondary text (rulers,
+   captions, hints, metadata) below ~28px at a 1080p reference will be unreadable at
+   3 m; the fix is fewer words, not smaller type. Check the smallest size at the
+   lowest target resolution (e.g. 720p), where proportional scaling bites hardest.
+2. **Keep chrome inside safe insets.** Interactive elements and their focus rings
+   belong inside ~5% side / ~3% top-bottom margins; backgrounds and video may bleed.
+3. **Focus must survive distance and glance-away.** Use a thick (4–8px-class),
+   high-contrast ring paired with a fill change — never colour alone — and make sure
+   focused, live/playing, and selected states remain distinguishable when they coincide.
+4. **Design dark, elevate by luminance.** Near-black surfaces with stepwise lightness
+   tiers; reserve saturated colour for interactive signals.
 
 ## Sources
 
@@ -111,4 +103,4 @@ put them, and what colour/contrast survives dim rooms and cheap panels?*
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
 - BBC GEL — *Focus* (outline thickness/contrast, colour-alone):
   https://bbc.github.io/gel/foundations/focus/
-- Roku safe-area/legibility pointers: see `the combined report (git history d39dbc5)` §§4–5.
+- Roku safe-area/legibility pointers: see the sources below.

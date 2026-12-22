@@ -3,8 +3,7 @@
 *Question: what does decades of TV UX research say about how little a TV interface
 should ask of the viewer — and how memory actually works at 10 feet?*
 
-Source synthesis from `the combined report (git history d39dbc5)` §1 (Roku, Amazon, Microsoft, BBC, NN/g),
-re-verified against this codebase on 2026-12-22.
+Synthesis of Roku, Amazon, Microsoft, BBC, and NN/g guidance.
 
 ## Lean-back is the constraint everything else follows from
 
@@ -49,7 +48,7 @@ From Roku's Key Design Principles
   placement) plus blank space reduces anxiety and gaze-jumping. Android TV layout
   guidance agrees: don't bounce attention between panels; align the focus path with
   reading order (https://developer.android.com/design/ui/tv/guides/styles/layouts,
-  via `the combined report (git history d39dbc5)` §1).
+  via the sources below).
 
 ## Consistency and screen types
 
@@ -76,28 +75,23 @@ From Roku's Key Design Principles
   (https://www.nngroup.com/articles/ten-usability-heuristics).
 - Broad-and-shallow structure beats narrow-and-deep for repeat retrieval; deep
   hierarchies hide the information space and slow mechanical navigation (NN/g synthesis,
-  via `the combined report (git history d39dbc5)` §11).
+  via the sources below).
 
-## So what for jellyfin-tv
+## Applying this
 
-**Already aligned:** stable channel order (landmarks users can learn: rail, now line,
-watershed, playing row), one-purpose guide screen, conventions borrowed from Roku
-(cell focus, anchor-time rows — doc 03).
-
-**Exceptions we currently ask users to learn** (each is a small violation of “fewest
-always-true rules”):
-
-1. ← past the first programme silently enters rail-zone focus (no visible label change
-   beyond an accent bar).
-2. ↑/↓ in fullscreen surf channels live; ↑/↓ in the guide only highlights. Same keys,
-   context-dependent meaning — defensible, but it *is* an exception to teach.
-3. Hover drives the focused panel for mouse users; keyboard focus drives it otherwise —
-   two footprint sources that can disagree (doc 01).
-4. Footer/settings controls are mouse/Tab-only while arrows are captured by the guide
-   (the P0 gap in doc 10).
-
-The design test to apply to new features: *can this be described in one always-true
-sentence?* If it needs a footnote in the footer hints, redesign it.
+1. **Keep an exceptions list.** Every behaviour that needs a footnote (“except in
+   fullscreen…”, “← past the first item goes to the rail…”) is a learnability debt.
+   Count your exceptions; when the list grows, simplify a rule instead of adding
+   another.
+2. **Exploit spatial memory deliberately.** Stable layout, stable order, and strong
+   landmarks (rails, now lines, playing indicators) are features — rearranging chrome
+   casually destroys users' muscle memory. Pair position with visible labels.
+3. **Recognition over recall.** Visible buttons, labelled actions, and consistent
+   placement beat remembered key chords and hidden menus.
+4. **One purpose per screen.** If a screen needs a legend to explain itself, split it
+   or cut it.
+5. **Forgiving beats clever.** Every state — especially errors and empty results —
+   needs a visible way forward in plain language (doc 08).
 
 ## Sources
 
@@ -113,4 +107,4 @@ sentence?* If it needs a footnote in the footer hints, redesign it.
 - Samsung Developer — *UX Checklist*: https://developer.samsung.com/smarttv/design/ux-checklist.html
 - Nielsen Norman Group — *Spatial Memory*: https://www.nngroup.com/articles/spatial-memory;
   *10 Usability Heuristics*: https://www.nngroup.com/articles/ten-usability-heuristics
-- Synthesis base: `the combined report (git history d39dbc5)` §1.
+- Synthesis base: the sources above.

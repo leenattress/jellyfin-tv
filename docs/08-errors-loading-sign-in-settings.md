@@ -3,15 +3,14 @@
 *Question: what happens on a TV when things go wrong, take long, or need typing —
 and what do platforms mandate about it?*
 
-Source synthesis from `the combined report (git history d39dbc5)` §§9–10, re-verified against this codebase
-2026-12-22.
+Synthesis of Roku, BBC, and platform certification guidance, checked 2026-12-22.
 
 ## Loading: feedback thresholds are specified, not vibes
 
 - Show progress for anything visibly taking >3 s (Roku certification §3.4); give
   feedback during >1 s operations (Roku best practices)
   (https://developer.roku.com/dev/docs/best-practices; certification summarised in
-  `the combined report (git history d39dbc5)` §9).
+  the sources below).
 - Samsung makes it a checklist requirement: progress indicators for ongoing/long tasks,
   clear feedback for interactions and TV status
   (https://developer.samsung.com/smarttv/design/ux-checklist.html).
@@ -45,7 +44,7 @@ Source synthesis from `the combined report (git history d39dbc5)` §§9–10, re
 - Apple tvOS treats “making sign-in easy and infrequent, handling shared sign-in, and
   automatically switching profiles” as a headline platform expectation (indexed HIG
   text, https://developer.apple.com/design/human-interface-guidelines/tvos — see
-  `the combined report (git history d39dbc5)` §15 access caveat).
+  the access caveat in Sources).
 - The escape hatch for unavoidable typing is a second screen: BBC recommends
   phone/voice input as *additions* for text-heavy tasks, never the only path
   (https://www.bbc.co.uk/gel/features/how-to-design-for-interactive-tv-experiences).
@@ -54,7 +53,7 @@ Source synthesis from `the combined report (git history d39dbc5)` §§9–10, re
   (https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/).
 - Roku certification's mechanisms (voice keyboards, on-device auth — no external
   webpages) don't transfer literally to a browser SPA; the *principle* (minimise remote
-  typing, persist the session) does (`the combined report (git history d39dbc5)` §§10, 12).
+  typing, persist the session) does (see doc 10).
 
 ## Settings placement
 
@@ -63,35 +62,27 @@ Source synthesis from `the combined report (git history d39dbc5)` §§9–10, re
   are rarely used and “do not belong in primary UI”
   (https://developer.roku.com/dev/docs/best-practices).
 - Query and honour platform settings (captions, language) instead of duplicating them
-  (Roku Master UI guidance, via `the combined report (git history d39dbc5)` §10,
+  (Roku Master UI guidance, via the sources below,
   https://developer.roku.com/dev/docs/masterui). Our per-browser stream prefs are the
   browser-SPA analogue.
 
-## So what for jellyfin-tv
+## Applying this
 
-**Current state (verified):**
-
-- **Re-login on every reload.** Only `serverUrl` persists (localStorage
-  `jellyfin_channels_server_url`, `src/App.jsx`); token/user/password are memory-only.
-  A TV-browser restart therefore means typing the full Jellyfin password by remote —
-  the single worst remote-typing task in the app, against every source above.
-  *Fix shape:* persist token+user+serverUrl (with expiry handling → plain-language
-  re-login prompt), document the shared-TV tradeoff in Settings → Identity
-  (Android TV privacy guidance for communal screens, doc 02).
-- **Errors whisper.** Login shows raw `err.message`; EPG/playback failures land in a
-  one-line truncating footer span — invisible at 10 feet and unexplained.
-  *Fix shape:* centred foreground dialog for login/network/playback failures mapping
-  raw errors to causes (“Can't reach that server”, “Wrong password”, “Session expired
-  — sign in again”), each with a retry/fix action; footer stays for info only.
-- **Loading is all-or-nothing.** The guide waits for every library (progress % exists
-  and is good), but nothing is interactive until the last page arrives. Progressive
-  rendering (guide usable per-library as data lands) is the Atlas/Roku pattern.
-- **Settings is primary chrome.** Justified here because channel editing *is* core
-  setup for this app — but it should still trap keyboard focus modally and close with
-  Back/Esc (doc 01), and typing-heavy editors need a phone-companion path (QR/deep-link
-  to the same forms) rather than more on-screen keyboards.
-- **SlotForm silently no-ops** when series is empty — a small specimen of the
-  feedback rule: invalid submit should say why, in place.
+1. **Persist the session.** Store the credential/token + user + server/endpoint so a
+   restart lands directly in the content, tuned to the last channel. Handle expiry
+   with a plain-language re-login prompt. Document the shared-device privacy tradeoff
+   where the setting lives.
+2. **Foreground errors, plain language.** Map raw failures to human causes
+   (unreachable server, wrong password, expired session) in a centred dialog with a
+   retry/fix action. Reserve quiet status text for non-fatal information only.
+3. **Progressive loading.** Show structure (skeleton, partial guide) immediately and
+   fill in progressively; determinate progress for long fetches, feedback within 1 s
+   for anything slower.
+4. **Settings: one entry point, flat structure, modal trapping.** Rarely-used settings
+   shouldn't compete with primary UI; panels must capture arrow keys while open and
+   close with Back/Esc, restoring prior focus.
+5. **Typing is the enemy.** Minimise remote-typed fields at sign-in; provide a phone
+   companion path (QR/deep link to the same forms) as an addition, never the only way.
 
 ## Sources
 
@@ -110,6 +101,6 @@ Source synthesis from `the combined report (git history d39dbc5)` §§9–10, re
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
 - UI/UX Atlas — *TV & 10-Foot UI Design* (skeletons/progressive loading):
   https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
-- Apple tvOS HIG (indexed text, see `the combined report (git history d39dbc5)` §15):
+- Apple tvOS HIG (indexed text, see Sources access note):
   https://developer.apple.com/design/human-interface-guidelines/tvos
-- Synthesis base: `the combined report (git history d39dbc5)` §§9–10.
+- Synthesis base: the sources below.

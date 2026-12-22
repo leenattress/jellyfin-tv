@@ -53,7 +53,7 @@ focus, how arrow keys move it, and how apps avoid losing it entirely?*
 - Xbox **focus engagement** solves trapping inside complex controls (scrubbers, lists):
   engage with A/Select to interact inside, B/Back to disengage and regain travel
   (https://learn.microsoft.com/en-us/windows/uwp/ui-input/gamepad-and-remote-interactions).
-  The web analogue: when a region captures arrows (our guide grid), an explicit
+  The web analogue: when a region captures arrows (a guide grid), an explicit
   engage/disengage key contract is needed — see “So what” below.
 - Roblox's console guidelines state the baseline plainly: baseline navigation (four
   directions + select + back) must reach *every* interactive element; because console
@@ -75,7 +75,7 @@ focus, how arrow keys move it, and how apps avoid losing it entirely?*
   reset to the first; otherwise re-finding item 15 costs 15 presses every time
   (https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/).
 - Focus *engagement* visuals: Apple/Microsoft both require a momentary pressed/selected
-  state distinct from focused (see `the combined report (git history d39dbc5)` §2 for the five-state model);
+  state distinct from focused (see the sources below for the five-state model);
   Xbox “Reveal focus” animates a glow so users can *predict* where focus is going
   (https://learn.microsoft.com/en-us/windows/uwp/ui-input/gamepad-and-remote-interactions).
 
@@ -92,7 +92,7 @@ focus, how arrow keys move it, and how apps avoid losing it entirely?*
   playback is their example) (same source).
 - On-screen keyboards are the worst case of sequential movement: typing “hey there” is
   ~9 keystrokes on mobile but ~38 moves+selects on a TV grid keyboard (same source) —
-  which is why search/login flows must minimise typing (see `the combined report (git history d39dbc5)` §10).
+  which is why search/login flows must minimise typing (see the sources below).
 
 ## Focus states, memory, and footprints
 
@@ -119,7 +119,7 @@ focus, how arrow keys move it, and how apps avoid losing it entirely?*
 - Neighbour selection order in Roku's `FocusableGroup` is preferred → remembered →
   first, declared via `nextFocusUp/Down/Left/Right`; recreating components with a
   reactive `gainFocus` makes focus jump back to the initial item — a warning that
-  applies directly to React re-mounts of grid rows
+  applies directly to framework re-mounts of grid rows
   (https://developer.roku.com/dev/docs/rsg-sdk-standing-docs-guides-focus-management-focusable-group).
 - Hold/release correctness: a press and its release can land on different handlers if
   focus moves during a hold; handlers spanning both edges need key-capture pinning
@@ -127,31 +127,25 @@ focus, how arrow keys move it, and how apps avoid losing it entirely?*
 - Fitts/Hick translation for D-pads: movement time grows with distance and shrinks with
   target size; choice time grows with information load — big, close, few targets win,
   crowded small targets invite overshoot
-  (https://www.nngroup.com/articles/fitts-law, via `the combined report (git history d39dbc5)` §2).
+  (https://www.nngroup.com/articles/fitts-law, see Sources).
 
-## So what for jellyfin-tv
+## Applying this
 
-**Already aligned:** grid-aligned focusables; anchor-time row movement; rail zone;
-single logical focus in the guide; `:focus-visible` ring on DOM controls.
+Portable checklist for any TV interface:
 
-**Gaps this material exposes:**
-
-1. **Two focus systems, one screen.** Virtual guide focus (our state) and DOM focus
-   (buttons/tabs) diverge: arrows are captured by the guide even when DOM focus sits on
-   footer/preview controls, and footer/preview/settings are unreachable by arrows at all.
-   Netflix's lesson: one central `focusPath`/source of truth, validated (exactly one).
-   *P0: focus zones (guide / chrome / modal) with one owner at a time.*
-2. **Modal leak.** Settings/Slots/MoreInfo render above a still-listening guide handler;
-   arrows move the hidden grid. Xbox engagement + BBC `inert` both say: opening a modal
-   must transfer exclusive input ownership and restore the previous footprint on close.
-3. **Focus memory is partial.** Last *channel* persists; focus anchor/programme and
-   window shift do not. Atlas: restore last focused item per region.
-4. **Hidden rail zone.** ← past the first tile silently enters rail focus — undiscoverable
-   without instruction text (Roku: instructions signal weak design). Make rail focus
-   visually unmistakable (it has an accent bar, but no label change).
-5. **Pointer/LRUD modality.** Mouse hover drives the focused panel while keyboard focus
-   lives elsewhere; switching between them should converge (hover = footprint preview,
-   keys = committed focus), never leave two “focused” programmes.
+1. **One focus owner.** Exactly one element is focused at a time, owned centrally
+   (a focus path/state at the root), never several components competing. Validate:
+   never zero focused, never two focused.
+2. **Modal trapping.** Opening a panel/dialog transfers exclusive key ownership into
+   it, dims/inerts the content behind, and restores the previous footprint on close
+   (`rememberLastFocus`). Arrows must never move hidden UI.
+3. **Focus memory per region.** Returning to a section restores its last focused item;
+   when the focused item is removed, fall back to a neighbour — never to nothing.
+4. **Hover is a footprint preview, not focus.** Pointer position may preview details,
+   but committed focus (and the details it drives) must be one thing, convergent
+   between pointer and D-pad.
+5. **Make zone changes visible.** Entering a rail/sidebar zone, engaging a control, or
+   switching input modality should be obvious without instructions.
 
 ## Sources
 
@@ -169,4 +163,4 @@ single logical focus in the guide; `:focus-visible` ring on DOM controls.
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
 - UI/UX Atlas — *TV & 10-Foot UI Design*:
   https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
-- Plus Roku focus-boundary/modal material and Apple focus states in `the combined report (git history d39dbc5)` §§2–3.
+- Plus Roku focus-boundary/modal material and Apple focus states in the sources below.

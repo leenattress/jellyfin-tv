@@ -25,7 +25,7 @@ buttons do what, and where do audio/subtitle options live?*
 
 ## Survey of conventions (Roku remote guidance)
 
-From Roku's remote-control documentation (synthesised in `the combined report (git history d39dbc5)` §8; primary:
+From Roku's remote-control documentation (synthesised in the sources below; primary:
 https://developer.roku.com/dev/docs/remote-control-buttons):
 
 - **OK during playback** should reveal a HUD with video-relevant info/actions that
@@ -38,7 +38,7 @@ https://developer.roku.com/dev/docs/remote-control-buttons):
   through keyframes, OK/Play resumes from the scrub position).
 - **Instant replay** rewinds 10–25s, with captions forced on for the replay segment —
   the design acknowledges users reach for the remote *after* missing the line.
-- **↑/↓ during playback** in playlist apps = previous/next item (our fullscreen
+- **↑/↓ during playback** in playlist apps = previous/next item (fullscreen
   channel-surfing is this pattern, applied to channels).
 - **Back during playback** exits to the referring screen; from home, Back must always
   offer an exit path.
@@ -75,7 +75,7 @@ https://developer.roku.com/dev/docs/remote-control-buttons):
   playback until they navigate to and explicitly start it (cert-effective Oct 2024)
   (https://developer.roku.com/dev/docs/autoplay). Browser analogue: muted-only autoplay
   is the safe subset; unmuted autoplay before a user gesture is unreliable
-  (`the combined report (git history d39dbc5)` §12).
+  (doc 10 below).
 - **Bookmarks/resume are mandated at scale, principled at ours.** Roku cert §4.10: VOD
   >15 min must save playback position ≥30 days, server-side every ~30 s (so resume works
   cross-device) or locally if single-device
@@ -98,30 +98,27 @@ https://developer.roku.com/dev/docs/remote-control-buttons):
 - Microsoft's transport note: prefer **double-row** transport controls (slider row
   separate from buttons row) over a compact single row for gamepad navigation
   (https://learn.microsoft.com/en-us/windows/apps/design/devices/designing-for-tv,
-  summarised in `the combined report (git history d39dbc5)` §8).
+  summarised in the sources below).
 
-## So what for jellyfin-tv
+## Applying this
 
-**Already aligned:** fullscreen EPG bar auto-hides and Enter recalls it (HUD-like);
-↑/↓ channel surfing in fullscreen; stream preferences remember language choices.
+Recommended fullscreen key contract (adapt symbols to the remote):
 
-**Gaps (all P0/P1 in `the combined report (git history d39dbc5)` §14):**
+- **OK/Enter:** toggle the HUD (progress, time remaining, audio/subtitle selection,
+  programme info); HUD auto-dismisses after ~5 s of no input to clean video, any key
+  press recalls it.
+- **Play/Pause (and media keys):** toggle pause; showing the HUD is optional, pausing
+  is the primary meaning.
+- **←/→:** seek ∓10 s (hold to accelerate scrubbing, with a visible position/time
+  readout); on live.linear content without recording, seek must be clamped or absent.
+- **↑/↓:** previous/next channel or item where a playlist/channel list exists.
+- **Back/Esc:** exit fullscreen to the guide; close HUD/panels first if open.
+- **Audio/subtitle selection lives in the fullscreen HUD** (the Star/options-menu
+  convention), defaulting from remembered language preferences — a browse-screen-only
+  selector is unreachable exactly when it matters.
 
-1. **No transport at all in fullscreen:** no play/pause, no seek ∓10s, no instant
-   replay. Samsung/Roku/LG all mandate an on-screen, d-pad-operable control surface.
-2. **Audio/subtitles unreachable in fullscreen** — selectors live in the preview
-   controls, which fullscreen replaces. Star-menu convention puts them exactly there.
-3. **←/→ dead in fullscreen** while meaning “page window” in the guide — same keys,
-   unrelated meanings per surface, and no scrub position feedback when they do work.
-4. **No HUD timeout contract for controls** (bar hides, but there are no controls to
-   hide/show in the first place).
-
-**Recommended shape (own design, following the conventions):** fullscreen key map —
-Enter/OK toggles HUD (progress, time remaining, audio/subtitle selectors, slot/film
-info), ←/→ seek ±10s (hold to accelerate scrub-trick), Space/play-pause toggles pause,
-Back/Esc exits fullscreen to guide, ↑/↓ keeps channel-surfing. HUD auto-dismisses
-(~5s, Samsung's number) to clean video; any keypress re-shows it focused on the
-corresponding control.
+Keep the on-screen surface sparse: one progress row + transport cluster + track
+selectors, everything else behind focus.
 
 ## Sources
 
@@ -138,4 +135,4 @@ corresponding control.
   long-press, context remapping):
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
 - BBC GEL — component index (Video controls): https://bbc.github.io/gel/
-- Fullscreen-gap synthesis: `the combined report (git history d39dbc5)` §§8, 12, 14.
+- Fullscreen-gap synthesis: the sources below.

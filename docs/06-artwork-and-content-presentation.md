@@ -16,9 +16,9 @@ do TV UIs use, and what can a text-first EPG borrow without becoming a poster wa
   on screen (synopsis, trailer), so diversity across a page matters, not just per-title
   optimality (same source).
 - Their personalization machinery (contextual bandits over artwork pools) is far beyond
-  our scope, but two transferable lessons survive: (1) different *users/audiences*
+  this research, but two transferable lessons survive: (1) different *users/audiences*
   respond to different facets of the same title (genre taste, cast recognition) —
-  signals we already have are genres and cast; (2) optimise for *quality engagement*,
+  signals typically available are genres and cast; (2) optimise for *quality engagement*,
   not starts — their anti-clickbait labelling exists because misleading-but-attractive
   images win clicks and lose satisfaction (same source).
 - Roku's best-practices table says the same thing in checklist form: provide graphics
@@ -38,7 +38,7 @@ do TV UIs use, and what can a text-first EPG borrow without becoming a poster wa
 - PNG transparency is a deliberate tool: overlays that adapt to focused-state colour
   changes keep contrast readable without hard-edged backgrounds (same source, Part 2
   closing section).
-- BBC GEL's component library formalises the smaller pieces we use in prose already:
+- BBC GEL's component library formalises the smaller pieces used in prose documentation:
   metadata strips (compact key metadata for an item), cards/promos (preview without
   leaving the page), info panels (supplementary popup) — index at
   https://bbc.github.io/gel/ (component list; see also Focus doc in
@@ -49,7 +49,7 @@ do TV UIs use, and what can a text-first EPG borrow without becoming a poster wa
 - Roku's TimeGrid cells themselves are title-text (+ optional small icon) — artwork
   belongs to the *focused* programme surface, not every cell
   (https://developer.roku.com/dev/docs/timegrid and SDK variant summarised in
-  `the combined report (git history d39dbc5)` §7). The density of a guide forbids per-cell art; the moment of
+  the sources below). The density of a guide forbids per-cell art; the moment of
   decision (focus) is where imagery earns its cost.
 - The 3SS EPG case makes the same separation in production: shared component model with
   programme cards in the grid, details on selection, branding/artwork layers per
@@ -57,23 +57,20 @@ do TV UIs use, and what can a text-first EPG borrow without becoming a poster wa
   note: that case reports shipment/reuse, *not* measured engagement improvement, so
   treat EPG-artwork claims there as design rationale, not outcomes data).
 
-## So what for jellyfin-tv
+## Applying this
 
-**Already aligned:** title-only tiles (density preserved), metadata concentrated in the
-focused-programme panel, MoreInfo already fetches backdrop/poster tags.
-
-**Highest-value borrow:** artwork **in the focused panel only** — one backdrop/poster
-thumbnail for the focused programme, requested at displayed size (doc 05's image
-budget), cropped, never preloaded for neighbours. This is the Netflix/Roku lesson in
-its cheapest form: imagery at the decision moment, silence everywhere else.
-Risks to design around, per Netflix: keep the same image per title across sessions
-(recognisability), and don't let a loud backdrop fight the focused-tile contrast.
-
-**Not recommended:** poster tiles inside the grid (breaks time-proportional cell
-geometry and legibility), per-channel fake logos (our channels are user-invented
-genre pools; a generated wordmark would be decoration pretending to be data), or
-personalised artwork selection (no engagement data pipeline — our “signal” would be
-nothing).
+1. **Artwork at the decision moment only.** In dense guides, keep cells title-led and
+   put imagery in the focused-details surface (one backdrop/poster for the focused
+   programme), sized to its display box and stable per title across sessions.
+2. **Respect the image budget** (doc 05): displayed-size requests, cropped assets, no
+   speculative preloads. If the budget can't carry art, degrade to text gracefully —
+   by design, not by accident.
+3. **Don't fake data with decoration.** Channel logos or per-cell art that doesn't
+   correspond to real metadata (e.g. invented channel branding) misleads faster than
+   honest text. Use imagery only where the source data actually provides it.
+4. **Personalisation needs evidence.** Artwork selection by taste signals (genres,
+   cast, history) is only defensible with engagement data to learn from; without it,
+   a fixed, recognisable image per title beats algorithmic churn.
 
 ## Sources
 

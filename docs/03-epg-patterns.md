@@ -16,8 +16,7 @@ channel axis, focus while scrolling, long programmes, missing data, and day boun
   (https://alex-cozma.com/case-studies/3ss).
 - Selection semantics by temporal state: selecting a *currently available* programme
   starts playback; selecting a **past or future** programme opens its details instead
-  of playing (same source). (Our current behaviour tunes future programmes from their
-  start — a deliberate divergence to revisit, see below.)
+  of playing (same source). (Some guides instead tune future programmes from their start — a chosen semantic, see below.)
 - Airtel Xstream's EPG redesign (practitioner case study) converged on the same
   choreography from the other direction: keep the focus area stationary while the
   schedule content changes around it; hide information areas the user doesn't need for
@@ -55,40 +54,28 @@ channel axis, focus while scrolling, long programmes, missing data, and day boun
 
 ## Roku TimeGrid patterns (from the combined research)
 
-See `the combined report (git history d39dbc5)` §7 for the full treatment: programme cells sized by
+See the sources below for the full treatment: programme cells sized by
 start+duration with title-only contents, a now bar with auto-scroll
 (`minimumNowBarOffset`), past-time screen, gap/no-data placeholders, loading feedback,
-jump/animate-to-channel/time. The two ideas this app already adopted from it:
+jump/animate-to-channel/time. Two transferable ideas from it:
 titles-in-cells + details-on-focus, and gap/no-data placeholders.
 
-## So what for jellyfin-tv
+## Applying this
 
-**Already aligned:** channel × time matrix, anchor-time vertical movement, title-only
-tiles, off-air/no-data placeholders, explicit window paging instead of infinite scroll.
-
-**Gaps exposed by these sources:**
-
-1. **Future-programme selection:** 3SS opens details for past/future, plays only current.
-   Ours tunes future programmes from their start (catch-up behaviour). Either is
-   defensible for our generated schedule, but it should be a *chosen*, documented
-   semantic — and the FocusedPanel already provides the details view, so Enter-on-future
-   = play-from-start vs details-first is a real product decision to pin down.
-2. **Long-programme identity:** with title-only tiles clipped at window edges, a
-   programme spanning the whole window shows only its title start — fine — but a
-   programme whose tile is partially scrolled keeps its title anchored at its clipped
-   left edge in ours; verify no tile loses its label when window-shifted mid-programme.
-3. **Off-air semantics conflation:** our “off air” gap tiles mean *schedule dead air in
-   our generated lineup*, while platforms use no-data placeholders for *missing EPG
-   data*. Empty-pool rows show “No data”. Keeping the two concepts visually distinct is
-   correct; keeping both texts at legible sizes (doc 02) is the remaining work.
-4. **Day-scale travel:** paging is ±30min auto / ±1h·±3h footer buttons. Long-range
-   travel (“tomorrow evening”) is many presses — 3SS's explicit day controls and Roku's
-   jump-to-time both suggest a deliberate long-range mechanism (day jump, time jump, or
-   search) rather than more stepping.
-5. **Focus stays, content moves:** Airtel's “keep focus area the same while information
-   changes” is the opposite of our window-paging-to-follow-focus. Both are legitimate;
-   mixing them unintentionally is not. Ours currently pages the window under a stationary
-   focus anchor — document that as the chosen model.
+1. **Pin down selection semantics by temporal state.** Decide explicitly what
+   selecting a past, current, and future programme does (play from start, play live,
+   open details) and keep it consistent; platform guides typically play only current
+   programmes and open details for the rest.
+2. **Protect programme identity at the edges.** Long programmes clipped by the window
+   must keep a visible title; short programmes must not overflow their true duration.
+   Test both extremes.
+3. **Keep missing-data and dead-air visually distinct.** “No data” (source has no
+   schedule) and “off air” (schedule gap) are different facts; conflating them misleads.
+4. **Provide long-range travel.** Window paging handles minutes; day-level jumps,
+   jump-to-time, or search handle evenings. Pure stepping does not scale.
+5. **Choose one scrolling doctrine.** Either the window follows focus, or focus stays
+   stationary while content scrolls beneath it. Both are legitimate; mixing them
+   accidentally is not. Document the choice where maintainers will find it.
 
 ## Sources
 
@@ -96,7 +83,7 @@ tiles, off-air/no-data placeholders, explicit window paging instead of infinite 
   https://alex-cozma.com/case-studies/3ss
 - Abhinav Agrawal — *Reimagining EPG for modern televisions* (Medium, practitioner case study, secondary):
   https://abhinavagr.medium.com/reimagining-epg-for-modern-televisions-19b0dd6830ee
-- Roku TimeGrid documentation (multiple variants) and synthesis: `the combined report (git history d39dbc5)` §7,
+- Roku TimeGrid documentation (multiple variants) and synthesis: the sources below,
   https://developer.roku.com/dev/docs/rsg-sdk-timegrid
 - Smashing Magazine — *Designing For TV (Part 2)* (shelves/grid layouts):
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/

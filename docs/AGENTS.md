@@ -1,33 +1,27 @@
 # docs/ — table of contents for agents
 
-Start here when a task needs TV/10-foot UX knowledge. This folder is the
-research library for **human interaction with television interfaces**,
-built from the curated sources in [`../LINKS.md`](../LINKS.md) plus the
-platform documentation gathered for the original combined report. That
-report (`RESEARCH.md`, Roku-first with Apple/Android/Amazon/Microsoft/
-BBC/NNg) was fully absorbed into this docs set and then deleted; it
-remains recoverable from git history at commit `d39dbc5` — inline
-“combined report” references in these documents mean that file at
-`d39dbc5`. These documents expand individual threads with sources that
-report did not cover in depth (Netflix engineering, BBC GEL technical
-guides, LG/Samsung platform rules, Xbox focus engagement, EPG case
-studies, and pattern literature).
+Start here when a task needs TV/10-foot UX knowledge. This folder is a
+portable research library on **human interaction with television
+interfaces**, built from curated platform documentation, first-party
+engineering writing, and UX case studies (see Sources at the foot of
+each document). It is deliberately technology-agnostic: findings are
+stated in terms of interfaces and users, not any particular framework,
+product, or codebase, so the set can be reused outside this repo.
 
 Each document is self-contained, carries inline source URLs for every
-claim, and ends with “so what for jellyfin-tv” implications for this
-codebase. Read the relevant document(s) *before* designing or changing
+claim, and ends with “Applying this” implications for TV interfaces in general. Read the relevant document(s) *before* designing or changing
 that area — do not work from memory of these topics.
 
 How to read these:
 
 - Every factual claim carries an inline source URL. Paraphrased unless
   quoted; short quotations are attributed.
-- “So what for jellyfin-tv” sections map findings onto this codebase
-  (static Vite/React SPA, nginx, TV browsers) — including where platform
-  guidance **does not transfer** (no remote-control events of its own,
-  no store certification, mouse/keyboard also present).
+- “Applying this” sections map findings onto TV interfaces in general —
+  including where platform guidance **does not transfer** (no native
+  remote-control event system, no store certification, mouse/keyboard
+  also present).
 - Access notes: Apple HIG page bodies returned blank via fetch in this
-  environment (see the combined report at `d39dbc5` §15); where a claim
+  environment (see Sources below); where a claim
   rests on a source summary rather than the fetched page itself, the
   document says so.
 
@@ -42,17 +36,12 @@ How to read these:
 | [07-philosophy-and-cognitive-load.md](07-philosophy-and-cognitive-load.md) | Invisible-UI doctrine, fewest-always-true-rules learnability, flow, one-purpose screens, spatial memory and landmarks, recognition over recall | Judging any new UI pattern/feature; deciding what to simplify or remove |
 | [08-errors-loading-sign-in-settings.md](08-errors-loading-sign-in-settings.md) | Feedback thresholds, forgiving plain-language foreground errors, empty states, sign-in friction + session persistence, second-screen/QR escape hatches, settings placement | Touching login, error/status surfaces, loading states, Settings structure |
 | [09-content-organisation-and-discovery.md](09-content-organisation-and-discovery.md) | Editorial vs taxonomy organisation, broad/shallow structure, tagging substrate, incremental search, continue-watching/new-arrivals, communal-device privacy | Designing channels/pools, search/jump features, watch-state features |
-| [10-conflicts-and-recommendations.md](10-conflicts-and-recommendations.md) | Source conflicts with adopted resolutions, Roku-only mechanisms that don't transfer to a browser SPA, consolidated P0–P2 backlog with current status per item | Planning TV UX work; checking what is already decided vs still open |
+| [10-conflicts-and-recommendations.md](10-conflicts-and-recommendations.md) | Source conflicts with adopted resolutions, Roku-only mechanisms that don't transfer to a browser SPA, consolidated P0–P2 backlog | Planning TV UX work; checking what is already decided vs still open |
 
 ## Related repo documents
 
 - [`../LINKS.md`](../LINKS.md) — curated source directory (platform docs,
   Netflix/BBC engineering, EPG case studies) these documents were mined from.
-- Combined synthesis report: deleted from HEAD, preserved in git history at
-  commit `d39dbc5` (`RESEARCH.md`). Its section references in these docs
-  point there.
-- [`../README.md`](../README.md) — user-facing status (vibe-coded experiment),
-  configuration, channels, development flow.
 
 ## Sources
 
@@ -65,5 +54,5 @@ Curated starting point: [`../LINKS.md`](../LINKS.md).
 - Attribute every factual claim with a source URL, inline (house style).
 - Prefer primary platform documentation over secondary write-ups; label
   secondary/practitioner sources as such.
-- When code changes make a claim here stale, update the document in the
-  same commit.
+- When implementations change make a claim here stale, update the
+  document in the same commit.
