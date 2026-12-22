@@ -55,7 +55,7 @@ channel axis, focus while scrolling, long programmes, missing data, and day boun
 
 ## Roku TimeGrid patterns (from the combined research)
 
-See `../RESEARCH.md` §7 for the full treatment: programme cells sized by
+See `the combined report (git history d39dbc5)` §7 for the full treatment: programme cells sized by
 start+duration with title-only contents, a now bar with auto-scroll
 (`minimumNowBarOffset`), past-time screen, gap/no-data placeholders, loading feedback,
 jump/animate-to-channel/time. The two ideas this app already adopted from it:
@@ -96,7 +96,7 @@ tiles, off-air/no-data placeholders, explicit window paging instead of infinite 
   https://alex-cozma.com/case-studies/3ss
 - Abhinav Agrawal — *Reimagining EPG for modern televisions* (Medium, practitioner case study, secondary):
   https://abhinavagr.medium.com/reimagining-epg-for-modern-televisions-19b0dd6830ee
-- Roku TimeGrid documentation (multiple variants) and synthesis: `../RESEARCH.md` §7,
+- Roku TimeGrid documentation (multiple variants) and synthesis: `the combined report (git history d39dbc5)` §7,
   https://developer.roku.com/dev/docs/rsg-sdk-timegrid
 - Smashing Magazine — *Designing For TV (Part 2)* (shelves/grid layouts):
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/

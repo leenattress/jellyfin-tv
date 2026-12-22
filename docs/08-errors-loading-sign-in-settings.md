@@ -3,7 +3,7 @@
 *Question: what happens on a TV when things go wrong, take long, or need typing —
 and what do platforms mandate about it?*
 
-Source synthesis from `../RESEARCH.md` §§9–10, re-verified against this codebase
+Source synthesis from `the combined report (git history d39dbc5)` §§9–10, re-verified against this codebase
 2026-12-22.
 
 ## Loading: feedback thresholds are specified, not vibes
@@ -11,7 +11,7 @@ Source synthesis from `../RESEARCH.md` §§9–10, re-verified against this code
 - Show progress for anything visibly taking >3 s (Roku certification §3.4); give
   feedback during >1 s operations (Roku best practices)
   (https://developer.roku.com/dev/docs/best-practices; certification summarised in
-  `../RESEARCH.md` §9).
+  `the combined report (git history d39dbc5)` §9).
 - Samsung makes it a checklist requirement: progress indicators for ongoing/long tasks,
   clear feedback for interactions and TV status
   (https://developer.samsung.com/smarttv/design/ux-checklist.html).
@@ -45,7 +45,7 @@ Source synthesis from `../RESEARCH.md` §§9–10, re-verified against this code
 - Apple tvOS treats “making sign-in easy and infrequent, handling shared sign-in, and
   automatically switching profiles” as a headline platform expectation (indexed HIG
   text, https://developer.apple.com/design/human-interface-guidelines/tvos — see
-  `../RESEARCH.md` §15 access caveat).
+  `the combined report (git history d39dbc5)` §15 access caveat).
 - The escape hatch for unavoidable typing is a second screen: BBC recommends
   phone/voice input as *additions* for text-heavy tasks, never the only path
   (https://www.bbc.co.uk/gel/features/how-to-design-for-interactive-tv-experiences).
@@ -54,7 +54,7 @@ Source synthesis from `../RESEARCH.md` §§9–10, re-verified against this code
   (https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/).
 - Roku certification's mechanisms (voice keyboards, on-device auth — no external
   webpages) don't transfer literally to a browser SPA; the *principle* (minimise remote
-  typing, persist the session) does (`../RESEARCH.md` §§10, 12).
+  typing, persist the session) does (`the combined report (git history d39dbc5)` §§10, 12).
 
 ## Settings placement
 
@@ -63,7 +63,7 @@ Source synthesis from `../RESEARCH.md` §§9–10, re-verified against this code
   are rarely used and “do not belong in primary UI”
   (https://developer.roku.com/dev/docs/best-practices).
 - Query and honour platform settings (captions, language) instead of duplicating them
-  (Roku Master UI guidance, via `../RESEARCH.md` §10,
+  (Roku Master UI guidance, via `the combined report (git history d39dbc5)` §10,
   https://developer.roku.com/dev/docs/masterui). Our per-browser stream prefs are the
   browser-SPA analogue.
 
@@ -110,6 +110,6 @@ Source synthesis from `../RESEARCH.md` §§9–10, re-verified against this code
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
 - UI/UX Atlas — *TV & 10-Foot UI Design* (skeletons/progressive loading):
   https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
-- Apple tvOS HIG (indexed text, see `../RESEARCH.md` §15):
+- Apple tvOS HIG (indexed text, see `the combined report (git history d39dbc5)` §15):
   https://developer.apple.com/design/human-interface-guidelines/tvos
-- Synthesis base: `../RESEARCH.md` §§9–10.
+- Synthesis base: `the combined report (git history d39dbc5)` §§9–10.

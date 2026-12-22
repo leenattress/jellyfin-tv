@@ -25,7 +25,7 @@ buttons do what, and where do audio/subtitle options live?*
 
 ## Survey of conventions (Roku remote guidance)
 
-From Roku's remote-control documentation (synthesised in `../RESEARCH.md` §8; primary:
+From Roku's remote-control documentation (synthesised in `the combined report (git history d39dbc5)` §8; primary:
 https://developer.roku.com/dev/docs/remote-control-buttons):
 
 - **OK during playback** should reveal a HUD with video-relevant info/actions that
@@ -67,12 +67,45 @@ https://developer.roku.com/dev/docs/remote-control-buttons):
   controls keyboard-operable, states announced; their focus guidance (doc 01) applies
   to the control bar as to any UI.
 
+## Autoplay, bookmarks, captions: the fine print
+
+- **Autoplay previews are legitimate but conditional.** Roku permits autoplay in app
+  launch, browsing/EPG previews, and details screens — but apps must honour the OS
+  autoplay-off accessibility switch: if the user disabled autoplay video, never start
+  playback until they navigate to and explicitly start it (cert-effective Oct 2024)
+  (https://developer.roku.com/dev/docs/autoplay). Browser analogue: muted-only autoplay
+  is the safe subset; unmuted autoplay before a user gesture is unreliable
+  (`the combined report (git history d39dbc5)` §12).
+- **Bookmarks/resume are mandated at scale, principled at ours.** Roku cert §4.10: VOD
+  >15 min must save playback position ≥30 days, server-side every ~30 s (so resume works
+  cross-device) or locally if single-device
+  (https://developer.roku.com/dev/docs/bookmarking). Instant Resume guidance: live
+  resumes at the current live point (~1 s); for VOD prefer landing on a details screen
+  offering resume-at-bookmark *or* play-from-start — blindly resuming mid-video “may
+  lack context” (https://developer.roku.com/dev/docs/instant-resume). State persistence
+  is also cert §4.1: updates must not force re-login/re-link (doc 08).
+- **Trick play needs a visual.** Scene thumbnails during trick play are required for
+  VOD >15 min (cert §4.7); without thumbnails, fall back to progress bar + numeric
+  timestamp (https://developer.roku.com/dev/docs/trick-mode).
+- **Captions modes (Roku TVs):** On / Off / On-instant-replay / On-mute; captions must
+  sync with audio for VOD and follow global user preferences — apps need not build
+  their own caption-settings UI if they honour global state; track descriptions must
+  at minimum name the language, since menus show language when description is omitted
+  (https://developer.roku.com/dev/docs/closed-caption).
+- **Keys beyond the D-pad:** dedicated MediaPlayPause/Play/Pause keys are distinct from
+  Enter/OK on many remotes and browsers (`MediaPlayPause` media-key events); treat them
+  as first-class transport input, not as Select (see doc 10 backlog item 8).
+- Microsoft's transport note: prefer **double-row** transport controls (slider row
+  separate from buttons row) over a compact single row for gamepad navigation
+  (https://learn.microsoft.com/en-us/windows/apps/design/devices/designing-for-tv,
+  summarised in `the combined report (git history d39dbc5)` §8).
+
 ## So what for jellyfin-tv
 
 **Already aligned:** fullscreen EPG bar auto-hides and Enter recalls it (HUD-like);
 ↑/↓ channel surfing in fullscreen; stream preferences remember language choices.
 
-**Gaps (all P0/P1 in `../RESEARCH.md` §14):**
+**Gaps (all P0/P1 in `the combined report (git history d39dbc5)` §14):**
 
 1. **No transport at all in fullscreen:** no play/pause, no seek ∓10s, no instant
    replay. Samsung/Roku/LG all mandate an on-screen, d-pad-operable control surface.
@@ -105,4 +138,4 @@ corresponding control.
   long-press, context remapping):
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
 - BBC GEL — component index (Video controls): https://bbc.github.io/gel/
-- Fullscreen-gap synthesis: `../RESEARCH.md` §§8, 12, 14.
+- Fullscreen-gap synthesis: `the combined report (git history d39dbc5)` §§8, 12, 14.

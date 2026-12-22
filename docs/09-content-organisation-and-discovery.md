@@ -3,7 +3,7 @@
 *Question: how should content be organised for someone leaning back with a remote —
 by taxonomy, by goal, by time, or by person?*
 
-Source synthesis from `../RESEARCH.md` §11 plus the LINKS.md sources, 2026-12-22.
+Source synthesis from `the combined report (git history d39dbc5)` §11 plus the LINKS.md sources, 2026-12-22.
 
 ## Organise the audience's way, flat and shallow
 
@@ -12,14 +12,14 @@ Source synthesis from `../RESEARCH.md` §11 plus the LINKS.md sources, 2026-12-2
   under Home; don't force-fit web/mobile information architecture onto TV
   (https://developer.roku.com/dev/docs/best-practices).
 - BBC GEL: promote the most relevant content upfront, blend curated + personalised;
-  overlong search makes people leave (via `../RESEARCH.md` §11,
+  overlong search makes people leave (via `the combined report (git history d39dbc5)` §11,
   https://www.bbc.co.uk/gel/features/how-to-design-for-interactive-tv-experiences).
 - Broad-and-shallow beats narrow-and-deep for repeat retrieval and spatial memory;
   hierarchies hide the information space and slow mechanical navigation (NN/g synthesis
   of HCI studies, https://www.nngroup.com/articles/spatial-memory).
 - Minimum clicks to consumption: “make it trivial for users to find and watch what they
   want” (https://developer.roku.com/dev/docs/best-practices); Microsoft's six-clicks
-  ceiling for reaching content (via `../RESEARCH.md` §3,
+  ceiling for reaching content (via `the combined report (git history d39dbc5)` §3,
   https://learn.microsoft.com/en-us/windows/apps/design/devices/designing-for-tv).
 - Incremental search is becoming the de facto standard — results refresh as characters
   are input — with one consistent entry point (Home, optionally global options):
@@ -41,7 +41,7 @@ Source synthesis from `../RESEARCH.md` §11 plus the LINKS.md sources, 2026-12-2
   (https://developer.roku.com/dev/docs/key-design-principles).
 - Counterweight for guides specifically: cells stay title-led, richness lives in the
   focused-details surface, and image decode/overdraw is budgeted (doc 05/06;
-  `../RESEARCH.md` §11).
+  `the combined report (git history d39dbc5)` §11).
 
 ## Communal viewing
 
@@ -49,7 +49,7 @@ Source synthesis from `../RESEARCH.md` §11 plus the LINKS.md sources, 2026-12-2
   (profiles, per-user state, what's visible to everyone in the room)
   (https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv).
 - Design for multiple simultaneous viewers rather than a single operator (BBC,
-  via `../RESEARCH.md` §11).
+  via `the combined report (git history d39dbc5)` §11).
 
 ## So what for jellyfin-tv
 
@@ -66,7 +66,7 @@ film slots are curated moments.
    `DateCreated`/`PremiereDate` to the field list).
 2. **Continue Watching as a slot flavour** — Jellyfin `UserData.PlaybackPositionTicks`
    + `Played` would let slots/panel surface “resume” instead of restarting; this is
-   also the restore-context gap in `../RESEARCH.md` §14 (item 11). Needs the fetch
+   also the restore-context gap in `the combined report (git history d39dbc5)` §14 (item 11). Needs the fetch
    fields added in `src/lib/jellyfin.js`.
 3. **Search/jump as first-class travel** — programme-title search and channel-number
    jump beat paging for long-range travel (doc 01/03). Incremental results, one entry
@@ -89,4 +89,4 @@ film slots are curated moments.
   https://developer.android.com/design/ui/tv/guides/foundations/design-for-tv
 - Nielsen Norman Group — *Spatial Memory* (broad/shallow, landmarks):
   https://www.nngroup.com/articles/spatial-memory
-- Synthesis base: `../RESEARCH.md` §11.
+- Synthesis base: `the combined report (git history d39dbc5)` §11.

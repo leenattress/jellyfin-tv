@@ -2,11 +2,13 @@
 
 Themed deep-dives on **human interaction with television interfaces**, built from the
 curated sources in [`../LINKS.md`](../LINKS.md) plus the platform documentation gathered
-for [`../RESEARCH.md`](../RESEARCH.md). `RESEARCH.md` (repo root) remains the combined
-synthesis (Roku-first, with Apple/Android/Amazon/Microsoft/BBC/NNg); these documents
-expand individual threads with sources that report did not cover in depth
+for the original combined report. That report (`RESEARCH.md`, Roku-first with
+Apple/Android/Amazon/Microsoft/BBC/NNg) was fully absorbed into this docs set and
+then deleted; it remains recoverable from git history at commit `d39dbc5`. These
+documents expand individual threads with sources that report did not cover in depth
 (Netflix engineering, BBC GEL technical guides, LG/Samsung platform rules, Xbox focus
-engagement, EPG case studies, and pattern literature).
+engagement, EPG case studies, and pattern literature). Inline references below to
+“the combined report” mean that deleted file at `d39dbc5`.
 
 | Document | Question it answers |
 |---|---|
@@ -29,7 +31,7 @@ engagement, EPG case studies, and pattern literature).
   SPA, nginx, TV browsers) — including where platform guidance **does not transfer**
   (no remote-control events of its own, no store certification, mouse/keyboard also present).
 - Access notes: Apple HIG page bodies returned blank via fetch in this environment
-  (see `../RESEARCH.md` §15); where a claim rests on a source summary rather than the
+  (see `the combined report (git history d39dbc5)` §15); where a claim rests on a source summary rather than the
   fetched page itself, the document says so.
 
 ## Sources

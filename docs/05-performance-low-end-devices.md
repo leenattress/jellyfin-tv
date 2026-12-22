@@ -15,7 +15,7 @@ mature teams budget memory, images, animation, data, and startup time?*
   row's assets (same source).
 - Roku's budgets set the bar for perceived speed: tile-to-tile navigation ≤250 ms,
   remote response ≤250 ms, video playing ≤5 s (philosophy guide) — certification
-  documents elsewhere say 8 s; the conflict is logged in `../RESEARCH.md` §12
+  documents elsewhere say 8 s; the conflict is logged in `the combined report (git history d39dbc5)` §12
   (https://developer.roku.com/dev/docs/general-tv-ui-philosophy).
 - Design for the lowest-end target first, then enhance: render fewer items, lower
   image resolution, or disable video entirely on browsing screens for weak devices
@@ -65,6 +65,34 @@ mature teams budget memory, images, animation, data, and startup time?*
   limits (`src/lib/jellyfin.js`); Netflix's surface-cache saga is the same lesson one
   layer down — decode/store only what the viewport needs, purge off-screen.
 
+## Measurement points and the frame budget
+
+- Roku requires signal beacons at named moments: app launch, dialog (login-before-home)
+  launch, EPG launch (key-to-navigable), video/live start (key-to-first-frame), and
+  channel change (https://developer.roku.com/dev/docs/measuring-channel-performance).
+  The beacon *mechanism* is Roku-only; the *measurement points* transfer to any
+  platform as self-instrumentation (console/footer diagnostics in our case).
+- Frame budget: sustaining 60 fps means all render-thread code executes within 16 ms;
+  avoid code (including analytics) on the render path during scrolling/animation
+  (https://developer.roku.com/dev/docs/optimization-techniques). Animations must never
+  throttle interaction (https://developer.roku.com/dev/docs/key-design-principles).
+- A splash/facade should appear immediately so launch *feels* instant, and background
+  work >3 s needs a loading/retrieving screen
+  (https://developer.roku.com/dev/docs/optimization-techniques;
+  https://developer.roku.com/dev/docs/general-tv-ui-philosophy).
+- Rendering discipline: minimise image count/size, don't scale images on-device,
+  minimise overdraw (hide the screen below after a transition, share backgrounds), and
+  keep list/grid item components' scripting minimal because they re-bind on every
+  scroll/focus (https://developer.roku.com/dev/docs/optimization-techniques).
+- BBC's browser version: a pricey TV can have a poor browser that “can stream in 4K but
+  struggle to animate a GIF”; transparency over video adds overhead — design
+  low-fidelity and let capability add motion
+  (https://www.bbc.co.uk/gel/features/how-to-design-for-interactive-tv-experiences).
+- Always test on the low-end platform — “it will then run great on a high end platform”
+  (https://developer.roku.com/dev/docs/general-tv-ui-philosophy). Roku's floor device
+  is the Express (Littlefield) class; our analogue is the oldest target TV browser
+  (doc 10).
+
 ## So what for jellyfin-tv
 
 **Already aligned:** lazy chunks, field-pruned/paged fetches, deterministic schedule
@@ -75,13 +103,13 @@ cache, tuning-static immediate feedback, determinate EPG progress %.
 1. **1-second full-tree tick.** `useNowMs` re-renders App every second, re-running
    per-row `programsInWindow` in the guide. On a weak TV browser that's the
    tile-response budget spent *before* the user presses anything. Roku's answer is
-   measurement first (§6 of `../RESEARCH.md`): instrument key→paint, tune→first-frame.
+   measurement first (§6 of `the combined report (git history d39dbc5)`): instrument key→paint, tune→first-frame.
 2. **Always-on preview video** while browsing is our deliberate ambient feature — and
    exactly the "kill video on browsing pages" knob Roku suggests for low-end. A
    settings/power-based fallback (pause preview video, show poster/static) belongs
    in the design, per Netflix's upfront-fallback lesson.
 3. **Smooth row scrolling on every ↑/↓** queues animations; repeated paging should
-   scroll instantly (Roku animation guidance, `../RESEARCH.md` §§6, 14).
+   scroll instantly (Roku animation guidance, `the combined report (git history d39dbc5)` §§6, 14).
 4. **No per-device/language variants** — one bundle, one fetch-everything EPG load.
    Progressive EPG rendering (guide interactive per-library as data arrives) is the
    documented pattern we haven't adopted.
@@ -104,4 +132,4 @@ cache, tuning-static immediate feedback, determinate EPG progress %.
 - UI/UX Atlas — *TV & 10-Foot UI Design* (compositor-only animation, will-change,
   engine lag, real-hardware testing):
   https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
-- Consolidated budgets/conflicts: `../RESEARCH.md` §6.
+- Consolidated budgets/conflicts: `the combined report (git history d39dbc5)` §6.

@@ -49,7 +49,7 @@ do TV UIs use, and what can a text-first EPG borrow without becoming a poster wa
 - Roku's TimeGrid cells themselves are title-text (+ optional small icon) — artwork
   belongs to the *focused* programme surface, not every cell
   (https://developer.roku.com/dev/docs/timegrid and SDK variant summarised in
-  `../RESEARCH.md` §7). The density of a guide forbids per-cell art; the moment of
+  `the combined report (git history d39dbc5)` §7). The density of a guide forbids per-cell art; the moment of
   decision (focus) is where imagery earns its cost.
 - The 3SS EPG case makes the same separation in production: shared component model with
   programme cards in the grid, details on selection, branding/artwork layers per

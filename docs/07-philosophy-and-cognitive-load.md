@@ -3,7 +3,7 @@
 *Question: what does decades of TV UX research say about how little a TV interface
 should ask of the viewer — and how memory actually works at 10 feet?*
 
-Source synthesis from `../RESEARCH.md` §1 (Roku, Amazon, Microsoft, BBC, NN/g),
+Source synthesis from `the combined report (git history d39dbc5)` §1 (Roku, Amazon, Microsoft, BBC, NN/g),
 re-verified against this codebase on 2026-12-22.
 
 ## Lean-back is the constraint everything else follows from
@@ -49,7 +49,7 @@ From Roku's Key Design Principles
   placement) plus blank space reduces anxiety and gaze-jumping. Android TV layout
   guidance agrees: don't bounce attention between panels; align the focus path with
   reading order (https://developer.android.com/design/ui/tv/guides/styles/layouts,
-  via `../RESEARCH.md` §1).
+  via `the combined report (git history d39dbc5)` §1).
 
 ## Consistency and screen types
 
@@ -76,7 +76,7 @@ From Roku's Key Design Principles
   (https://www.nngroup.com/articles/ten-usability-heuristics).
 - Broad-and-shallow structure beats narrow-and-deep for repeat retrieval; deep
   hierarchies hide the information space and slow mechanical navigation (NN/g synthesis,
-  via `../RESEARCH.md` §11).
+  via `the combined report (git history d39dbc5)` §11).
 
 ## So what for jellyfin-tv
 
@@ -113,4 +113,4 @@ sentence?* If it needs a footnote in the footer hints, redesign it.
 - Samsung Developer — *UX Checklist*: https://developer.samsung.com/smarttv/design/ux-checklist.html
 - Nielsen Norman Group — *Spatial Memory*: https://www.nngroup.com/articles/spatial-memory;
   *10 Usability Heuristics*: https://www.nngroup.com/articles/ten-usability-heuristics
-- Synthesis base: `../RESEARCH.md` §1.
+- Synthesis base: `the combined report (git history d39dbc5)` §1.

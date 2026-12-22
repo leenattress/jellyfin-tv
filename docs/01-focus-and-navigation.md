@@ -75,7 +75,7 @@ focus, how arrow keys move it, and how apps avoid losing it entirely?*
   reset to the first; otherwise re-finding item 15 costs 15 presses every time
   (https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/).
 - Focus *engagement* visuals: Apple/Microsoft both require a momentary pressed/selected
-  state distinct from focused (see `../RESEARCH.md` §2 for the five-state model);
+  state distinct from focused (see `the combined report (git history d39dbc5)` §2 for the five-state model);
   Xbox “Reveal focus” animates a glow so users can *predict* where focus is going
   (https://learn.microsoft.com/en-us/windows/uwp/ui-input/gamepad-and-remote-interactions).
 
@@ -92,7 +92,42 @@ focus, how arrow keys move it, and how apps avoid losing it entirely?*
   playback is their example) (same source).
 - On-screen keyboards are the worst case of sequential movement: typing “hey there” is
   ~9 keystrokes on mobile but ~38 moves+selects on a TV grid keyboard (same source) —
-  which is why search/login flows must minimise typing (see `../RESEARCH.md` §10).
+  which is why search/login flows must minimise typing (see `the combined report (git history d39dbc5)` §10).
+
+## Focus states, memory, and footprints
+
+- Focus is not binary. Apple tvOS defines up to five visually distinct states —
+  unfocused (less prominent), focused (elevated, larger, illuminated), chosen/pressed
+  (instant feedback), selected, and unavailable (inactive, no shadow)
+  (https://developer.apple.com/design/human-interface-guidelines/focus-and-selection).
+  Android TV's focus system expresses default/focused/pressed (+enabled/disabled/
+  selected) via scale (1.025×/1.05×/1.1×), border/outline, glow, and colour
+  (https://developer.android.com/design/ui/tv/guides/styles/focus-system).
+  Scale caveat in dense grids: enlarged items must not crowd neighbours — outline/fill
+  is the safer emphasis for EPG tiles (doc 02, doc 10 conflict 7).
+- Roku's modern focus model names the mechanisms: boundaries support
+  **`rememberLastFocus`** (restore last child on re-entry), `initialFocus`, grid/linear
+  strategies or explicit neighbour maps, skipping items that can't receive focus, and
+  falling back to previous/next neighbour when the focused item is removed; inactive
+  regions show a dimmed “footprint” of where focus was/will return (`hasFootprint` vs
+  `hasReturnFootprint`)
+  (https://developer.roku.com/dev/docs/rsg-sdk-standing-docs-guides-focus-management-focus-boundary).
+  Modal boundaries record the invoker's focus, transfer it in, restore it on close in
+  the same batched update, and give even childless dialogs a hidden dummy focusable so
+  dismiss keys have an owner
+  (https://developer.roku.com/dev/docs/rsg-sdk-standing-docs-guides-focus-management-modal-boundary).
+- Neighbour selection order in Roku's `FocusableGroup` is preferred → remembered →
+  first, declared via `nextFocusUp/Down/Left/Right`; recreating components with a
+  reactive `gainFocus` makes focus jump back to the initial item — a warning that
+  applies directly to React re-mounts of grid rows
+  (https://developer.roku.com/dev/docs/rsg-sdk-standing-docs-guides-focus-management-focusable-group).
+- Hold/release correctness: a press and its release can land on different handlers if
+  focus moves during a hold; handlers spanning both edges need key-capture pinning
+  (https://developer.roku.com/dev/docs/rsg-sdk-standing-docs-guides-focus-management-focus-boundary).
+- Fitts/Hick translation for D-pads: movement time grows with distance and shrinks with
+  target size; choice time grows with information load — big, close, few targets win,
+  crowded small targets invite overshoot
+  (https://www.nngroup.com/articles/fitts-law, via `the combined report (git history d39dbc5)` §2).
 
 ## So what for jellyfin-tv
 
@@ -134,4 +169,4 @@ single logical focus in the guide; `:focus-visible` ring on DOM controls.
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
 - UI/UX Atlas — *TV & 10-Foot UI Design*:
   https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/
-- Plus Roku focus-boundary/modal material and Apple focus states in `../RESEARCH.md` §§2–3.
+- Plus Roku focus-boundary/modal material and Apple focus states in `the combined report (git history d39dbc5)` §§2–3.

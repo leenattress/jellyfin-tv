@@ -22,7 +22,7 @@ put them, and what colour/contrast survives dim rooms and cheap panels?*
 - “When in doubt, go larger” — and let the large minimum force concision: bigger text
   physically caps information density, which is the point
   (https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/;
-  Roku's legibility principle, `../RESEARCH.md` §4).
+  Roku's legibility principle, `the combined report (git history d39dbc5)` §4).
 - Avoid thin weights (100–300) at body sizes; strokes vanish at distance, especially on
   VA panels with backlight bleed (https://uiuxatlas.com/lessons/responsive/tv-and-10-foot-ui-design/).
   Line lengths under ~60–65 characters for multi-line text (same source).
@@ -111,4 +111,4 @@ put them, and what colour/contrast survives dim rooms and cheap panels?*
   https://www.smashingmagazine.com/2025/09/designing-tv-principles-patterns-practical-guidance/
 - BBC GEL — *Focus* (outline thickness/contrast, colour-alone):
   https://bbc.github.io/gel/foundations/focus/
-- Roku safe-area/legibility pointers: see `../RESEARCH.md` §§4–5.
+- Roku safe-area/legibility pointers: see `the combined report (git history d39dbc5)` §§4–5.
