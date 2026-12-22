@@ -1,0 +1,35 @@
+# TV UX research library
+
+Themed deep-dives on **human interaction with television interfaces**, built from the
+curated sources in [`../LINKS.md`](../LINKS.md) plus the platform documentation gathered
+for [`../RESEARCH.md`](../RESEARCH.md). `RESEARCH.md` (repo root) remains the combined
+synthesis (Roku-first, with Apple/Android/Amazon/Microsoft/BBC/NNg); these documents
+expand individual threads with sources that report did not cover in depth
+(Netflix engineering, BBC GEL technical guides, LG/Samsung platform rules, Xbox focus
+engagement, EPG case studies, and pattern literature).
+
+| Document | Question it answers |
+|---|---|
+| [01 — Focus and navigation](01-focus-and-navigation.md) | How does D-pad focus actually work — engines, spatial algorithms, focus memory, trapping, modal boundaries, pointer/keyboard hybrid remotes? |
+| [02 — Legibility, layout and colour at 10 feet](02-legibility-layout-colour.md) | How big must text/targets be, where is it safe to put them (overscan), and what colours survive distance, dim rooms, and cheap panels? |
+| [03 — EPG patterns](03-epg-patterns.md) | How do real electronic program guides handle time-vs-channel axes, focus while scrolling, long programmes, missing data, and day boundaries? |
+| [04 — Playback controls](04-playback-controls.md) | What transport behaviour do platform guidelines mandate (play/pause, seek, skip, prev/next, HUD/options menus, captions/audio in fullscreen)? |
+| [05 — Performance on low-end TV hardware](05-performance-low-end-devices.md) | What breaks first on cheap TVs/sticks, and how do Netflix/Roku-class teams budget memory, images, animation, and data? |
+| [06 — Artwork and content presentation](06-artwork-and-content-presentation.md) | Why artwork choice matters as much as recommendation, poster/cards/spotlights patterns, and what personalised imagery teaches a text-first guide. |
+
+## How to read these
+
+- Every factual claim carries an inline source URL. Paraphrased unless quoted; short
+  quotations are attributed.
+- “So what for jellyfin-tv” sections map findings onto this codebase (static Vite/React
+  SPA, nginx, TV browsers) — including where platform guidance **does not transfer**
+  (no remote-control events of its own, no store certification, mouse/keyboard also present).
+- Access notes: Apple HIG page bodies returned blank via fetch in this environment
+  (see `../RESEARCH.md` §15); where a claim rests on a source summary rather than the
+  fetched page itself, the document says so.
+
+## Sources
+
+Primary platform documentation and first-party engineering writing, accessed
+2026-12-22. Full URL lists are at the foot of each document. Curated starting point:
+[`../LINKS.md`](../LINKS.md).
