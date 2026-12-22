@@ -49,6 +49,76 @@ docs/ document(s) first** and follow their attributed guidance
 (original combined report preserved in git history at `d39dbc5`;
 curated source list in `LINKS.md`).
 
+## TenFoot design system standard (mandatory for every component)
+
+`packages/tenfoot` is built following atomic design (Brad Frost,
+https://atomicdesign.bradfrost.com/). Every new component - and any
+existing component when next touched - must satisfy all of this. No
+exceptions, no "docs later". A component without its MDX docs page is
+not finished.
+
+### Atomic levels (composition flows upward only)
+
+- **Atoms**: indivisible controls (Button, Badge). Import tokens only;
+  never import molecules, organisms, or templates.
+- **Molecules**: simple composites with one job (Card, search field).
+  May use atoms.
+- **Organisms**: functional sections (Shelf, Rail, Hero, focused
+  details panel). May use molecules and atoms.
+- **Templates**: layout shells taking slots/children, no data of their
+  own (browse layout, guide layout). May use organisms.
+- **Pages**: concrete screens wired to data. These live in stories or
+  the host app, not in the package runtime.
+- **Cross-cutting, outside the hierarchy**: foundations
+  (`src/tokens.ts`, `src/tenfoot.css`) and the focus engine
+  (`src/focus/`). Existing flat items in `src/components/` (Button,
+  SafeArea) migrate into level folders when next touched; until then
+  treat Button as an atom and SafeArea as a template-level layout
+  utility.
+- Storybook titles must carry the level prefix: `Atoms/`,
+  `Molecules/`, `Organisms/`, `Templates/` (foundations: `Foundations/`,
+  focus engine: `Focus/`).
+
+### Required deliverables per component
+
+1. TypeScript component, strict mode, tokens only: no hardcoded
+   colours or sizes; consume theme tokens / `--tf-*` CSS variables.
+   Focused, selected, and disabled states are never conveyed by colour
+   alone.
+2. Interactive elements participate in the focus engine (`Focusable`),
+   with exactly one focused element at all times; modal surfaces use
+   `FocusZone` trapping.
+3. Stories (`*.stories.tsx`): at minimum the default state, the focused
+   state, every variant, and the disabled/edge/empty states that apply,
+   plus at least one realistic usage example. Stories must be drivable
+   by keyboard alone where the component is interactive.
+4. MDX documentation page (`*.mdx`, co-located with the component),
+   containing all of:
+   - what the component is, and when to use it;
+   - when **not** to use it, and what to use instead;
+   - a usage code example;
+   - live `Canvas` embeds of the key stories;
+   - an explicit **Do** list and **Don't** list for its use;
+   - accessibility notes, theming notes, and known limits.
+5. Research-grounded guidance: every Do/Don't item and usage claim must
+   derive directly from `MANIFESTO.md` or the numbered documents in
+   `docs/` - read the relevant research document(s) first (see the TV
+   UX research section above) and follow their attributed guidance. Do
+   not invent rules. Link each applicable claim to its research
+   document with a relative markdown link from the MDX file (for
+   example `../../../../docs/01-focus-and-navigation.md` from a file in
+   `src/<level>/`; adjust for actual depth). The same documents are
+   mirrored in Storybook under the Research sidebar section.
+
+### Verification before committing component work
+
+- `pnpm --filter tenfoot typecheck`
+- `pnpm run lint`
+- `pnpm --filter tenfoot build-storybook`, and confirm the new story
+  and docs entries exist in `storybook-static/index.json`
+- zero U+2014 characters (see the hard rule above); run
+  `node scripts/strip-emdash.mjs` if needed
+
 ## Package manager
 
 Use **pnpm** exclusively (`pnpm install`, `pnpm add`, `pnpm run <script>`).
