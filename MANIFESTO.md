@@ -66,8 +66,8 @@ building the interaction layer those things sit on.
    audio-description as first-class tracks, text scaling, colour-independent
    state — checked eyes-free, not audited as an afterthought (docs 15–16).
 9. **Time and locale are data, not formatting afterthoughts.** Instants in UTC,
-  wall-clock only at render; DST fold/gap policies explicit; dates, numbers,
-    and layout direction come from locale machinery (docs 13–14).
+   wall-clock only at render; DST fold/gap policies explicit; dates, numbers,
+   and layout direction come from locale machinery (docs 13–14).
 10. **Honest data.** Missing, stale, or duplicated metadata gets labelled states
     and repair paths — never blank confidence (doc 21).
 
