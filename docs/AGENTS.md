@@ -70,6 +70,7 @@ How to read these:
 | [09-content-organisation-and-discovery.md](09-content-organisation-and-discovery.md) | Editorial vs taxonomy organisation, broad/shallow structure, tagging substrate, incremental search, continue-watching/new-arrivals, communal-device privacy | Designing channels/pools, search/jump features, watch-state features |
 | [10-conflicts-and-recommendations.md](10-conflicts-and-recommendations.md) | Source conflicts with adopted resolutions, Roku-only mechanisms that don't transfer to a browser SPA, consolidated P0–P2 backlog | Planning TV UX work; checking what is already decided vs still open |
 | [11-layout-anatomy-across-platforms.md](11-layout-anatomy-across-platforms.md) | Visual anatomy of major TV platforms and top apps (Apple/Android/Samsung/LG/Fire/Roku, Netflix/Prime/YouTube) from inspected screenshots: rail, hero, shelves, cards, focus rings, badges, player chrome — shared grammar and divergences | Designing any TV screen layout; deciding chrome, hero, row and card patterns |
+| [12-epg-design.md](12-epg-design.md) | Focused EPG manual: guide anatomy, time/channel axes, anchor-time focus model, selection semantics, now/past overlays, gaps/no-data/long programmes, data-window paging, density-vs-legibility | Building or changing an electronic program guide of any kind |
 
 ## Related repo documents
 
