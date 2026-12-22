@@ -19,6 +19,18 @@ This app is a static Vite SPA (no Next.js, no SSR/server components) served
 by nginx, so skip Next.js/server-only rules where they don't apply and use
 the client/bundle/rerender/js rules.
 
+## TV UX research docs (consult before TV/UX decisions)
+
+This repo has a research library under `docs/` — start at
+`docs/AGENTS.md` (table of contents: what each document covers and when
+to consult it), or `docs/README.md` for the index. When a task involves
+TV interaction design — focus/D-pad navigation, the EPG grid, playback
+controls, legibility/layout/colour, low-end performance, artwork,
+errors/sign-in/settings, or content organisation — **read the relevant
+docs/ document(s) first** and follow their attributed guidance
+(original combined report preserved in git history at `d39dbc5`;
+curated source list in `LINKS.md`).
+
 ## Package manager
 
 Use **pnpm** exclusively (`pnpm install`, `pnpm add`, `pnpm run <script>`).
