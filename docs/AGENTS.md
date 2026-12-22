@@ -69,6 +69,7 @@ How to read these:
 | [08-errors-loading-sign-in-settings.md](08-errors-loading-sign-in-settings.md) | Feedback thresholds, forgiving plain-language foreground errors, empty states, sign-in friction + session persistence, second-screen/QR escape hatches, settings placement | Touching login, error/status surfaces, loading states, Settings structure |
 | [09-content-organisation-and-discovery.md](09-content-organisation-and-discovery.md) | Editorial vs taxonomy organisation, broad/shallow structure, tagging substrate, incremental search, continue-watching/new-arrivals, communal-device privacy | Designing channels/pools, search/jump features, watch-state features |
 | [10-conflicts-and-recommendations.md](10-conflicts-and-recommendations.md) | Source conflicts with adopted resolutions, Roku-only mechanisms that don't transfer to a browser SPA, consolidated P0–P2 backlog | Planning TV UX work; checking what is already decided vs still open |
+| [11-layout-anatomy-across-platforms.md](11-layout-anatomy-across-platforms.md) | Visual anatomy of major TV platforms and top apps (Apple/Android/Samsung/LG/Fire/Roku, Netflix/Prime/YouTube) from inspected screenshots: rail, hero, shelves, cards, focus rings, badges, player chrome — shared grammar and divergences | Designing any TV screen layout; deciding chrome, hero, row and card patterns |
 
 ## Related repo documents
 
