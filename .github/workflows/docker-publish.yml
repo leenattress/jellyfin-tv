@@ -6,7 +6,7 @@ on:
     paths-ignore:
       - '**.md'
       - 'screenshots/**'
-      - '.opencode/**'
+      - '.agents/**'
   workflow_dispatch:
 
 permissions:

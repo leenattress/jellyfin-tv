@@ -3,7 +3,8 @@
 ## React best practices (required for all React work)
 
 This repo vendors the Vercel React Best Practices skill locally at
-`.opencode/skills/vercel-react-best-practices/SKILL.md` (source:
+`.agents/skills/vercel-react-best-practices/SKILL.md` (standard cross-tool
+skills location, not tool-specific) (source:
 https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices).
 
 For **all** React work in this repository — writing, reviewing, or
