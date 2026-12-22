@@ -5,6 +5,7 @@ import { WINDOW_MS, SLOT_MS, WINDOW_START_OFFSET_MS, GUIDE_STEP_MS, GUIDE_JUMP_M
 import { programsInWindow } from './lib/epg/schedule.js'
 import { fmtTime } from './lib/format.js'
 import { cleanBase, authenticate, fetchViews } from './lib/jellyfin.js'
+import { themeStyleVars } from 'tenfoot'
 import { useNowMs } from './hooks/useNowMs.js'
 import { useSlots } from './hooks/useSlots.js'
 import { useStreamPrefs } from './hooks/useStreamPrefs.js'
@@ -22,6 +23,10 @@ import GuideGrid from './components/guide/GuideGrid.jsx'
 // On-demand panels (bundle-dynamic-imports): only fetched when opened.
 const SettingsPage = lazy(() => import('./components/SettingsPage.jsx'))
 const MoreInfo = lazy(() => import('./components/MoreInfo.jsx'))
+
+// TenFoot design-system theme vars on the shell (tokens only for now;
+// components migrate incrementally — see MANIFESTO.md).
+const tfThemeStyle = themeStyleVars()
 
 // Composition root: session state (login identity) and UI toggles live
 // here; config lifecycle (useRuntimeConfig), library data (useEpgData),
@@ -185,7 +190,7 @@ export default function App() {
 
   if (!configReady) {
     return (
-      <main className="app-shell">
+      <main className="app-shell" style={tfThemeStyle}>
         <div className="loading-screen">Loading…</div>
       </main>
     )
@@ -193,7 +198,7 @@ export default function App() {
 
   if (!CHANNELS.length) {
     return (
-      <main className="app-shell">
+      <main className="app-shell" style={tfThemeStyle}>
         <div className="loading-screen">No channels configured — check config.json</div>
       </main>
     )
@@ -201,7 +206,7 @@ export default function App() {
 
   if (!user) {
     return (
-      <main className="app-shell">
+      <main className="app-shell" style={tfThemeStyle}>
         <section className="login-screen">
           <div className="login-card">
             <h1>Jellyfin Channels</h1>
@@ -223,7 +228,7 @@ export default function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" style={tfThemeStyle}>
       {pools && (
         <div className="sub-header">
           <ChannelInfo

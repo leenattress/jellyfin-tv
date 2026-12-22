@@ -1,0 +1,43 @@
+/* TenFoot component styles. Tokens arrive as CSS custom properties
+   (--tf-*, see tokens.ts themeStyleVars); fallbacks below mirror the
+   default theme so components render correctly unthemed. */
+
+.tf-button {
+  appearance: none;
+  border: 1px solid var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-control, 6px);
+  background: var(--tf-cell, #1d232e);
+  color: var(--tf-text, #f2f4f7);
+  font: inherit;
+  font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
+  font-weight: 600;
+  padding: var(--tf-control-pad-y, 0.55em) var(--tf-control-pad-x, 1.1em);
+  cursor: pointer;
+  transition: outline-color var(--tf-motion-fast, 120ms) ease, background-color var(--tf-motion-fast, 120ms) ease;
+}
+
+.tf-button:hover {
+  background: var(--tf-panel, #14181f);
+}
+
+/* Focus is never colour-alone: thick ring in the accent token. */
+.tf-button:focus-visible,
+.tf-button[data-focused='true'] {
+  outline: var(--tf-focus-ring-width, 4px) solid var(--tf-focus-ring-color, #5ea8ff);
+  outline-offset: 2px;
+}
+
+.tf-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.tf-button[data-variant='primary'] {
+  background: var(--tf-accent, #5ea8ff);
+  border-color: var(--tf-accent, #5ea8ff);
+  color: #0b0e13;
+}
+
+.tf-button[data-variant='primary']:hover {
+  filter: brightness(1.08);
+}

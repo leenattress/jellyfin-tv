@@ -2,9 +2,13 @@
 FROM node:22-alpine AS build
 WORKDIR /app
 
-RUN corepack enable
+# Pin pnpm to the version that generated the lockfile: latest-via-corepack
+# drifted to pnpm 11, whose supply-chain policy rejects freshly published
+# lockfile entries (minimum-release-age) and breaks frozen installs.
+RUN corepack enable && corepack prepare pnpm@10.13.1 --activate
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/tenfoot/package.json ./packages/tenfoot/package.json
 RUN pnpm install --frozen-lockfile
 
 COPY . .
