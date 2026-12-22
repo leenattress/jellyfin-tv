@@ -210,7 +210,10 @@ docker run --rm -p 7777:7777 jellyfin-tv:local-test
 
 Pushing to `main` publishes `ghcr.io/leenattress/jellyfin-tv:latest`
 (plus an immutable `sha-<commit>` tag) via GitHub Actions; docs/screenshot-only
-pushes are ignored by that workflow. Areas of the code: scheduling/pools in
-`src/epg.js`, Jellyfin API + playback in `src/lib/jellyfin.js`, UI in
-`src/App.jsx` and `src/components/` (lineup/settings editors included).
-Expect the usual vibe-coded caveats from the status section above.
+pushes are ignored by that workflow. Areas of the code: scheduling/pools/config
+in `src/lib/epg/` (channels, programming, guide, pools, schedule, rng),
+Jellyfin API in `src/lib/jellyfin.js` and playback resolution in
+`src/lib/playback.js`, reusable state in `src/hooks/`, UI composition in
+`src/App.jsx` and presentational pieces in `src/components/` (lineup/settings
+editors included). Expect the usual vibe-coded caveats from the status
+section above.

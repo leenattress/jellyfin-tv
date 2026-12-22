@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { CHANNELS, GUIDE_STEP_MS } from '../epg.js'
+import { CHANNELS } from '../lib/epg/channels.js'
+import { GUIDE_STEP_MS } from '../lib/epg/guide.js'
 
 // TV keys: ArrowUp/ArrowDown moves the highlight only (preview keeps
 // playing the last tuned channel), Enter tunes the preview to the

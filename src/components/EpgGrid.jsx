@@ -1,13 +1,9 @@
 import { useEffect, useRef } from 'react'
-import {
-  CHANNELS,
-  channelDisplayName,
-  programsInWindow,
-  fmtTime,
-  WATERSHED_HOUR,
-  SLOT_MS,
-  WINDOW_MS,
-} from '../epg.js'
+import { CHANNELS, channelDisplayName } from '../lib/epg/channels.js'
+import { programsInWindow } from '../lib/epg/schedule.js'
+import { WATERSHED_HOUR } from '../lib/epg/programming.js'
+import { SLOT_MS, WINDOW_MS } from '../lib/epg/guide.js'
+import { fmtTime } from '../lib/format.js'
 import ProgramCell from './ProgramCell.jsx'
 const LABEL_WIDTH = 'clamp(6.5rem, 17vw, 13rem)'
 const HEADER_FONT = 'clamp(11px, 1.7vmin, 18px)'

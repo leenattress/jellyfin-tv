@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CHANNELS } from '../epg.js'
+import { CHANNELS } from '../lib/epg/channels.js'
 
 // User-configured daily slots (persisted by App to
 // localStorage as { channelId, at: "HH:MM", seriesName }).

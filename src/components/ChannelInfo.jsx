@@ -1,4 +1,4 @@
-import { fmtTime } from '../epg.js'
+import { fmtTime } from '../lib/format.js'
 
 function fmtRemaining(ms) {
   const mins = Math.max(0, Math.ceil(ms / 60000))

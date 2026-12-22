@@ -1,4 +1,4 @@
-import { fmtTime } from '../epg.js'
+import { fmtTime } from '../lib/format.js'
 
 function MovieIcon() {
   return (
