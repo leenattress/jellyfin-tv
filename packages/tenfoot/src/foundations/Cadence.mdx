@@ -8,9 +8,10 @@ import * as TokensStories from '../tokens.stories.js';
 Every length in TenFoot is a multiple of one unit: **cadence**.
 
 - Token: `space.cadence`, emitted as `--tf-cadence` (alias `--cadence`)
-- Default: `clamp(3px, 0.37vmin, 8px)` - exactly **4px at a 1080p
-  reference**, scaling with the viewport so angular size survives
-  720p to 4K (docs 02, 24)
+- Default: `clamp(2px, 0.21vw, 6px)` - exactly **4px at 1920 wide**
+  (the 1080p reference), scaling with viewport *width* so angular size
+  survives 720p to 4K without ballooning on tall desktop windows
+  (docs 02, 24)
 - Usage: `calc(var(--cadence, var(--tf-cadence, 4px)) * N)` where N is
   the count in cadence units. Fractional N is allowed for hairlines
   (`* 0.25`) and offsets (`* 0.5`).
@@ -20,14 +21,14 @@ Every length in TenFoot is a multiple of one unit: **cadence**.
 | Role | Multiple | At 1080p |
 |---|---|---|
 | Hairline border | 0.25 | 1px |
-| Focus ring / card radius | 1 | 4px |
-| Control / panel radius | 2 | 8px |
+| Focus ring | 1 | 4px |
+| Corner radius (all elements) | 1 | 4px |
 | Button padding Y / X | 3 / 6 | 12px / 24px |
 | Row gap | 5 | 20px |
 | Meta text | 7 | 28px (doc 02 floor) |
-| Body text | 9 | 36px |
-| Heading | 12 | 48px |
-| Title | 14 | 56px |
+| Body text | 8 | 32px |
+| Heading | 10 | 40px |
+| Title | 12 | 48px |
 | Safe inset inline / block | 24 / 13 | 96px / 52px |
 | Rail collapsed / expanded | 19 / 66 | 76px / 264px |
 
@@ -86,6 +87,7 @@ root element; it wins over `--tf-cadence` in every component formula.
   those are not static lengths, and cadence does not replace them.
 - The cadence *definition* contains static px bounds (3px/8px clamp
   limits) by necessity: it is the one place the unit is anchored.
-- The host guide app's legacy stylesheet (`src/index.css` outside the
-  `--tf-*` vars) predates cadence and is being migrated surface by
-  surface as screens move onto TenFoot components.
+- The host guide app's stylesheet has been converted mechanically to
+  cadence multiples (radii via the corner token); media-query
+  breakpoints remain px because `var()` is invalid in media queries.
+  Its visual check on target hardware is still pending.

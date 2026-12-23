@@ -22,7 +22,7 @@ function Swatches({ theme, label }: { theme: TenfootTheme; label: string }) {
                 height: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 12)',
                 background: value,
                 border: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border)',
-                borderRadius: 6,
+                borderRadius: 'var(--tf-radius-corner)',
               }}
             />
             <div style={{ color: 'var(--tf-muted)', fontSize: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)' }}>

@@ -83,8 +83,13 @@ not finished.
 
 1. TypeScript component, strict mode, tokens only: no hardcoded
    colours or sizes; consume theme tokens / `--tf-*` CSS variables.
-   Focused, selected, and disabled states are never conveyed by colour
-   alone.
+   Every length is a cadence multiple (`calc(var(--cadence) * N)`) and
+   every corner radius is the `radius.corner` token (1 cadence) via
+   `--tf-radius-corner` - all elements, no exceptions outside the
+   cadence definition itself, var() fallbacks, relative units
+   (`%`, `ch`, unitless line-height), and media-query breakpoints
+   (where var() is invalid). Focused, selected, and disabled states
+   are never conveyed by colour alone.
 2. Interactive elements participate in the focus engine (`Focusable`),
    with exactly one focused element at all times; modal surfaces use
    `FocusZone` trapping.

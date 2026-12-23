@@ -18,7 +18,7 @@
   pointer-events: none;
   box-sizing: border-box;
   border: var(--tf-focus-ring-width, calc(var(--cadence, var(--tf-cadence, 4px)) * 1)) solid var(--tf-focus-ring-color, #5ea8ff);
-  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
 }
 
 [data-tf-animated-focus='true'] [data-focused='true'] {

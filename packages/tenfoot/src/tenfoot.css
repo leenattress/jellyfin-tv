@@ -14,11 +14,11 @@
 .tf-button {
   appearance: none;
   border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-cell, #1d232e);
   color: var(--tf-text, #f2f4f7);
   font: inherit;
-  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
   font-weight: 600;
   padding: var(--tf-control-pad-y, calc(var(--cadence, var(--tf-cadence, 4px)) * 3)) var(--tf-control-pad-x, calc(var(--cadence, var(--tf-cadence, 4px)) * 6));
   cursor: pointer;
@@ -55,7 +55,7 @@
    scale is a secondary cue only (docs/11: never on dense grids). */
 .tf-card {
   position: relative;
-  border-radius: var(--tf-radius-card, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   color: var(--tf-text, #f2f4f7);
   cursor: pointer;
   outline: none;
@@ -98,7 +98,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 14));
+  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
   font-weight: 700;
   color: var(--tf-muted, #a7b0bd);
 }
@@ -108,7 +108,7 @@
   top: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
   left: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
-  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-accent, #5ea8ff);
   color: var(--tf-bg, #0b0e13);
   font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
@@ -122,7 +122,7 @@
   bottom: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
   border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-panel, #14181f);
   color: var(--tf-text, #f2f4f7);
   font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
@@ -165,7 +165,7 @@
 .tf-card-text { margin-top: calc(var(--cadence, var(--tf-cadence, 4px)) * 3); }
 
 .tf-card-title {
-  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
   font-weight: 600;
   line-height: 1.25;
 }
@@ -194,7 +194,7 @@
    at the edge; scrolling follows focus (Shelf.tsx). */
 .tf-shelf-title {
   margin: 0 0 calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
-  font-size: var(--tf-font-heading, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
+  font-size: var(--tf-font-heading, calc(var(--cadence, var(--tf-cadence, 4px)) * 10));
   font-weight: 700;
   color: var(--tf-text, #f2f4f7);
 }
@@ -222,10 +222,10 @@
 
 .tf-shelf-empty {
   border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) dashed var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-panel, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 6);
   color: var(--tf-muted, #a7b0bd);
-  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
 }
 
 /* Rail (organism): persistent edge navigation. Collapsed icons expand
@@ -236,7 +236,7 @@
   gap: var(--tf-space-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
   width: calc(var(--cadence, var(--tf-cadence, 4px)) * 19);
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 3) calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5);
-  border-radius: var(--tf-radius-panel, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-panel, #14181f);
   transition: width var(--tf-motion-fast, 120ms) ease;
 }
@@ -250,9 +250,9 @@
   gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 3.5);
   min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 13);
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
-  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   color: var(--tf-muted, #a7b0bd);
-  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
   font-weight: 600;
   cursor: pointer;
   outline: none;
@@ -275,7 +275,7 @@
   top: 20%;
   bottom: 20%;
   width: calc(var(--cadence, var(--tf-cadence, 4px)) * 1);
-  border-radius: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-accent, #5ea8ff);
 }
 
@@ -312,7 +312,7 @@
 .tf-hero {
   position: relative;
   overflow: hidden;
-  border-radius: var(--tf-radius-panel, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-cell, #1d232e);
 }
 
@@ -329,7 +329,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 14));
+  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
   font-weight: 700;
   color: var(--tf-muted, #a7b0bd);
 }
@@ -355,13 +355,13 @@
   justify-content: flex-end;
   align-items: flex-start;
   gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
-  min-height: clamp(calc(var(--cadence, var(--tf-cadence, 4px)) * 80), 52vh, calc(var(--cadence, var(--tf-cadence, 4px)) * 140));
+  min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 130);
   padding: var(--tf-safe-block, calc(var(--cadence, var(--tf-cadence, 4px)) * 6)) var(--tf-safe-inline, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
 }
 
 .tf-hero-badge {
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
-  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-accent, #5ea8ff);
   color: var(--tf-bg, #0b0e13);
   font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
@@ -372,7 +372,7 @@
 .tf-hero-title {
   margin: 0;
   max-width: 24ch;
-  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 14));
+  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
   font-weight: 700;
   line-height: 1.1;
   color: var(--tf-text, #f2f4f7);
@@ -383,7 +383,7 @@
 .tf-hero-chip {
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
   border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-panel, #14181f);
   color: var(--tf-text, #f2f4f7);
   font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
@@ -395,7 +395,7 @@
 .tf-hero-desc {
   margin: 0;
   max-width: 60ch;
-  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
   line-height: 1.4;
   color: var(--tf-muted, #a7b0bd);
 }

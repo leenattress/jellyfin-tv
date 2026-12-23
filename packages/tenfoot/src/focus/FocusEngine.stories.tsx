@@ -19,7 +19,7 @@ const cardStyle: React.CSSProperties = {
   justifyContent: 'center',
   background: 'var(--tf-cell)',
   border: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border)',
-  borderRadius: 'var(--tf-radius-card)',
+  borderRadius: 'var(--tf-radius-corner)',
   color: 'var(--tf-text)',
   fontFamily: 'var(--tf-font-family)',
   fontSize: 'var(--tf-font-body)',
@@ -105,7 +105,7 @@ function ModalDemo() {
             <div
               style={{
                 border: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-accent)',
-                borderRadius: 'var(--tf-radius-panel)',
+                borderRadius: 'var(--tf-radius-corner)',
                 padding: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)',
                 display: 'grid',
                 gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)',

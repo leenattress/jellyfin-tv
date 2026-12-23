@@ -68,9 +68,8 @@ export interface TenfootTheme {
     gap: string;
   };
   radius: {
-    control: string;
-    card: string;
-    panel: string;
+    /** Corner roundedness for every element - one value system-wide (1 cadence). */
+    corner: string;
   };
   focus: {
     /** Focus ring width - thick enough to find at 3 m (4px+ class)). */
@@ -121,16 +120,16 @@ export const tenfootTheme: TenfootTheme = {
     family: fontStacks.inter,
   },
   type: {
-    // Cadence multiples (cadence = ~4px at 1080p): meta 7x=28, body 9x=36,
-    // heading 12x=48, title 14x=56 at the reference; fluid cadence carries
+    // Cadence multiples (cadence = ~4px at 1920 wide): meta 7x=28, body 8x=32,
+    // heading 10x=40, title 12x=48 at the reference; fluid cadence carries
     // the scale to 720p/4K without hard caps.
-    body: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 9)',
+    body: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 8)',
     meta: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 7)',
-    heading: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 12)',
-    title: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 14)',
+    heading: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 10)',
+    title: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 12)',
   },
   space: {
-    cadence: 'clamp(3px, 0.37vmin, 8px)',
+    cadence: 'clamp(2px, 0.21vw, 6px)',
     safeInline: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 24)',
     safeBlock: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 13)',
     controlPadY: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)',
@@ -138,9 +137,7 @@ export const tenfootTheme: TenfootTheme = {
     gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 5)',
   },
   radius: {
-    control: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)',
-    card: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
-    panel: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)',
+    corner: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
   },
   focus: {
     ringWidth: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
@@ -188,9 +185,11 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-control-pad-y': theme.space.controlPadY,
     '--tf-control-pad-x': theme.space.controlPadX,
     '--tf-space-gap': theme.space.gap,
-    '--tf-radius-control': theme.radius.control,
-    '--tf-radius-card': theme.radius.card,
-    '--tf-radius-panel': theme.radius.panel,
+    '--tf-radius-corner': theme.radius.corner,
+    // Legacy aliases: all three names resolve to the one corner token.
+    '--tf-radius-control': theme.radius.corner,
+    '--tf-radius-card': theme.radius.corner,
+    '--tf-radius-panel': theme.radius.corner,
     '--tf-focus-ring-width': theme.focus.ringWidth,
     '--tf-focus-ring-color': theme.focus.ringColor,
     '--tf-motion-fast': theme.motion.fast,
