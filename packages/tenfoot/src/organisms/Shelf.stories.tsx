@@ -41,7 +41,7 @@ export const PosterShelf: Story = {
           />
         ))}
       </Shelf>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         Keep pressing Right: the row scrolls to follow focus and the next card peeks at the edge.
       </p>
     </FocusProvider>
@@ -64,7 +64,7 @@ export const AnimatedPosterShelf: Story = {
           />
         ))}
       </Shelf>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         The ring tweens card to card and stays glued to the focused card while the row scrolls.
       </p>
     </FocusProvider>
@@ -103,7 +103,7 @@ export const MixedBrowse: Story = {
           ))}
         </Shelf>
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         One geometry per shelf. Down/Up moves between rows to the nearest card.
       </p>
     </FocusProvider>

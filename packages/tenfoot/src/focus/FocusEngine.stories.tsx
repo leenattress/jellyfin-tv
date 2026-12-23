@@ -21,7 +21,7 @@ const cardStyle: React.CSSProperties = {
   border: '1px solid var(--tf-border)',
   borderRadius: 'var(--tf-radius-card)',
   color: 'var(--tf-text)',
-  fontFamily: 'system-ui',
+  fontFamily: 'var(--tf-font-family)',
   fontSize: 'var(--tf-font-body)',
   cursor: 'pointer',
   userSelect: 'none',
@@ -44,7 +44,7 @@ function GridDemo() {
           </Focusable>
         ))}
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         Arrow keys move focus · Enter/Space activates · Last activated: {activated ?? 'none'}
       </p>
     </FocusProvider>
@@ -65,7 +65,7 @@ function AnimatedGridDemo() {
           </Focusable>
         ))}
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         Same grid, one tweened ring: arrows move focus and the ring travels between rects.
       </p>
     </FocusProvider>
@@ -83,7 +83,7 @@ function ModalDemo() {
 
   return (
     <FocusProvider initialFocusKey="open-btn">
-      <div style={{ display: 'grid', gap: 12, fontFamily: 'system-ui', color: 'var(--tf-text)' }}>
+      <div style={{ display: 'grid', gap: 12, fontFamily: 'var(--tf-font-family)', color: 'var(--tf-text)' }}>
         <Focusable
           focusKey="open-btn"
           className="tf-focusable"

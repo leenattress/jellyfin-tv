@@ -48,7 +48,7 @@ function RailDemo({ expanded, showDisabled = false }: { expanded?: boolean; show
             { key: 'settings', label: 'Settings', icon: settingsIcon, disabled: showDisabled },
           ]}
         />
-        <div style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', paddingTop: 8 }}>
+        <div style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', paddingTop: 8 }}>
           <div>Selected: {selected ?? 'none'}</div>
           <div style={{ marginTop: 8, fontSize: 'var(--tf-font-meta)' }}>
             Arrow Down/Up moves through items. With no fixed expansion, the rail

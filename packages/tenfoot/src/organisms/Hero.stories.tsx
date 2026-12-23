@@ -51,7 +51,7 @@ export const WithActions: Story = {
         artworkSrc={backdrop}
         actions={<HeroActions />}
       />
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         Left/Right moves between Play and More info. Artwork bleeds edge to edge; text and actions stay inside the safe insets.
       </p>
     </FocusProvider>

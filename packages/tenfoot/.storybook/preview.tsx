@@ -1,10 +1,16 @@
 import type { Preview } from '@storybook/react-vite';
+import { create as createTheme } from 'storybook/theming/create';
 import './fonts.css';
 import '../src/tenfoot.css';
-import { themeStyleVars, tenfootTheme } from '../src/tokens.js';
+import { themeStyleVars, tenfootTheme, fontStacks } from '../src/tokens.js';
 
 const preview: Preview = {
   parameters: {
+    docs: {
+      theme: createTheme({
+        fontFamily: fontStacks.inter,
+      }),
+    },
     layout: 'fullscreen',
     backgrounds: {
       default: 'tenfoot-bg',
@@ -13,7 +19,7 @@ const preview: Preview = {
   },
   decorators: [
     (Story) => (
-      <div style={{ ...themeStyleVars(tenfootTheme), background: 'var(--tf-bg)', minHeight: '100vh', padding: 24 }}>
+      <div className="tf-root" style={{ ...themeStyleVars(tenfootTheme), background: 'var(--tf-bg)', minHeight: '100vh', padding: 24 }}>
         <Story />
       </div>
     ),

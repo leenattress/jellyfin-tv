@@ -24,6 +24,10 @@
   --danger: #ff7070;
   /* Main colour: overridden at runtime from config.json theme.accent */
   --accent: #f0f0f0;
+  /* Font family config point (TenFoot token --tf-font-family; mirrors
+     fontStacks.inter in the library default theme). Change here, or in
+     the theme passed to themeStyleVars, to swap families. */
+  --tf-font-family: "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 

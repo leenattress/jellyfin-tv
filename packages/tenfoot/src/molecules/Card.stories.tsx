@@ -42,7 +42,7 @@ function PosterRowDemo() {
           />
         ))}
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         Arrows move, Enter activates. Last activated: {activated ?? 'none'}
       </p>
     </FocusProvider>
@@ -88,7 +88,7 @@ export const TitleInArt: Story = {
           />
         ))}
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         Poster convention: title is baked into the artwork, so no text renders below.
         Screen readers still get the title via aria-label.
       </p>
@@ -105,7 +105,7 @@ export const States: Story = {
         <Card focusKey="state-2" title="Unavailable" meta="Rights expired" artworkSrc={poster('gone')} disabled style={{ width: 170 }} />
         <Card focusKey="state-3" title="No artwork" meta="Text fallback" style={{ width: 170 }} />
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'system-ui', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
         Selected shows a check, not colour alone. Disabled cards never take focus:
         arrow past Unavailable and focus skips it.
       </p>
