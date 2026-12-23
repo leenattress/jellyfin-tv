@@ -59,8 +59,13 @@ export function BrowseHome({
       <div className="tf-browse-home" style={style}>
         <Rail items={railItems} onSelect={onRailSelect} expanded={railExpanded} label={railLabel} />
         <main className="tf-browse-main">
-          <SafeArea>
-            {hero && <Hero {...hero} />}
+          {/* Hero sits OUTSIDE SafeArea: its artwork bleeds to the main
+              column edges and its own safe-inset padding aligns its
+              text/actions with the shelf content below. Nesting it in
+              SafeArea would double the inline padding and misalign
+              the buttons against shelf titles/cards. */}
+          {hero && <Hero {...hero} />}
+          <SafeArea style={{ paddingBlockStart: 0 }}>
             <div className="tf-browse-shelves">
               {shelves.map(shelf => (
                 <Shelf key={shelf.title} title={shelf.title} emptyLabel={shelf.emptyLabel}>
