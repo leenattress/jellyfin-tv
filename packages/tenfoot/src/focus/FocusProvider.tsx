@@ -93,7 +93,9 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
     const probe = document.createElement('div');
     probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--cadence, var(--tf-cadence, 4px));' +
       'outline-style:solid;outline-width:var(--tf-focus-ring-width, 4px);';
-    el.appendChild(probe);
+    // Append to the parent (out of flow), never inside el itself: el may
+    // be ResizeObserver-watched, and mutating its children would loop.
+    (el.parentElement ?? el).appendChild(probe);
     const cadencePx = probe.getBoundingClientRect().width || 4;
     const ringPx = parseFloat(getComputedStyle(probe).outlineWidth) || cadencePx;
     probe.remove();
@@ -132,9 +134,14 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
     if (!animateFocus || !focusedKey) return;
     const el = registryRef.current.get(focusedKey)?.el;
     if (!el || typeof ResizeObserver === 'undefined') return;
+    let last = '';
     const ro = new ResizeObserver(() => {
       const rect = measureEl(el);
-      if (rect) setRingRect(rect);
+      if (!rect) return;
+      const key = `${rect.x}|${rect.y}|${rect.w}|${rect.h}`;
+      if (key === last) return; // unchanged: avoid render/observer loops
+      last = key;
+      setRingRect(rect);
     });
     ro.observe(el);
     return () => ro.disconnect();
