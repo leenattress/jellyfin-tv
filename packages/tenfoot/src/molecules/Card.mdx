@@ -36,29 +36,36 @@ import { Card } from 'tenfoot';
 <Card
   focusKey="film-42"
   title="The Long Voyage"
-  meta="2024 - Drama"
+  subtitle="2024"
   duration="2h 08m"
   badge="NEW"
   artworkSrc="/art/film-42-poster.jpg"
-  style={{ width: 170 }}
+  style={{ width: 'calc(var(--cadence) * 76)' }}
   onActivate={() => play('film-42')}
 />
 ```
 
-Pick per shelf, and keep consistent within the shelf:
+Geometry is not a per-card choice. Every tile uses the one
+`--tf-tile-ratio` token (2:3, the vertical DVD case, in the default
+theme,
+`media.tileRatio`); to change the shape system-wide, change the token.
+The text block is exactly two lines: `title` and `subtitle`
+(free text - the year by convention, dimmer than the title). No
+genre or other metadata line exists on the tile; longer metadata
+belongs to the focused-details surface (docs 06, 11).
 
-- `ratio="poster"` (2:3) with `titlePlacement="in-art"`: the poster
-  convention, title baked into the artwork
+Title placement is the only remaining choice:
+
+- `titlePlacement="below"` (default): text consistently under the
+  thumb, single-line ellipsis ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- `titlePlacement="in-art"`: title already baked into the artwork
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
-- `ratio="landscape"` (16:9) with `titlePlacement="below"`: the card
-  convention, text consistently under the thumb
-  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 
 ## Examples
 
-<Canvas of={CardStories.PosterRow} />
+<Canvas of={CardStories.TitleRow} />
 
-<Canvas of={CardStories.LandscapeRow} />
+<Canvas of={CardStories.LongTitles} />
 
 <Canvas of={CardStories.TitleInArt} />
 
@@ -66,9 +73,12 @@ Pick per shelf, and keep consistent within the shelf:
 
 ## Do
 
-- Keep one geometry per shelf: same ratio, same title placement, badges
-  in the same corners on every card
+- Keep one geometry everywhere: the single tile-ratio token, one title
+  placement per shelf, badges in the same corners on every card
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Trust the single-line ellipsis for long titles and genre strings:
+  card height can never change (full text is in the accessible label),
+  so rows never reflow while browsing.
 - Keep one stable image per title across sessions; changing artwork
   casually destroys recognisability
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
@@ -86,7 +96,9 @@ Pick per shelf, and keep consistent within the shelf:
 
 ## Don't
 
-- Don't mix ratios or title placements inside one shelf
+- Don't mix title placements inside one shelf, and don't try to
+  override the tile ratio per card (there is no such prop by design;
+  change the `--tf-tile-ratio` token for the whole product)
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 - Don't render the title both baked into art and below it
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
@@ -107,12 +119,14 @@ Pick per shelf, and keep consistent within the shelf:
 ## Accessibility
 
 - The card is a `role="button"` focusable with an `aria-label` built from
-  title and meta (plus "selected" when selected).
+  title and subtitle (plus "selected" when selected). Full long
+  strings stay in this label even when visually ellipsised.
 - With `titlePlacement="in-art"`, the image alt defaults to the title;
   with `below`, the visible text carries the name and the image is
   decorative (`alt=""` unless `artworkAlt` is given).
-- Text uses token type floors (body/meta at the platform floor, never
-  below) ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Tile text uses dedicated card title/subtitle tokens (5x/4x
+  cadence), deliberately below the full-screen body/meta roles:
+  dense tiles at body size crowd out the artwork (docs 02, 24).
 - `prefers-reduced-motion` removes the scale transition and transform.
 
 ## Theming
@@ -131,6 +145,6 @@ Restyle via a theme object (`themeStyleVars`), never per-card overrides.
   `animateFocus` on the provider, the scale and static ring stand down
   and the provider's tweened overlay ring takes over instead.
 - Live data (ratings, expiry, availability) is the consumer's job to
-  pass as `meta`/`badge`; see
+  pass as `subtitle`/`badge`; see
   [doc 21, metadata quality](../../../../docs/21-metadata-quality.md)
   for labelling missing or stale data honestly.

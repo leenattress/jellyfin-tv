@@ -34,18 +34,18 @@ const RAIL: RailItem[] = [
 ];
 
 const FILMS = [
-  { title: 'The Long Voyage', meta: '2024 - Drama', seed: 'voyage', duration: '2h 08m' },
-  { title: 'Static Bloom', meta: '2023 - Sci-Fi', seed: 'bloom' },
-  { title: 'Harbour Lights', meta: '2025 - Romance', seed: 'harbour', duration: '1h 42m' },
-  { title: 'Iron Meadow', meta: '2022 - Western', seed: 'meadow' },
-  { title: 'Paper Moon Diner', meta: '2024 - Comedy', seed: 'diner', duration: '1h 35m' },
-  { title: 'Glass Orchard', meta: '2023 - Thriller', seed: 'orchard' },
-  { title: 'Winter Signal', meta: '2025 - Mystery', seed: 'signal' },
-  { title: 'Copper Canyon', meta: '2021 - Adventure', seed: 'canyon' },
+  { title: 'The Long Voyage', subtitle: '2024', seed: 'voyage', duration: '2h 08m' },
+  { title: 'Static Bloom', subtitle: '2023', seed: 'bloom' },
+  { title: 'The Absolutely Tremendous Voyage of the Cartographer Who Charted the Unchartable Coast', subtitle: '2024', seed: 'longvoyage' },
+  { title: 'Harbour Lights', subtitle: '2025', seed: 'harbour', duration: '1h 42m' },
+  { title: 'Iron Meadow', subtitle: '2022', seed: 'meadow' },
+  { title: 'Paper Moon Diner', subtitle: '2024', seed: 'diner', duration: '1h 35m' },
+  { title: 'Glass Orchard', subtitle: '2023', seed: 'orchard' },
+  { title: 'Winter Signal', subtitle: '2025', seed: 'signal' },
+  { title: 'Copper Canyon', subtitle: '2021', seed: 'canyon' },
 ];
 
 const poster = (seed: string) => `https://picsum.photos/seed/${seed}/400/600`;
-const landscape = (seed: string) => `https://picsum.photos/seed/${seed}/640/360`;
 
 function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
   return [
@@ -54,11 +54,10 @@ function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
       cards: FILMS.slice(0, 6).map((f, i) => ({
         focusKey: `new-${i}`,
         title: f.title,
-        titlePlacement: 'in-art' as const,
         badge: i < 2 ? 'NEW' : undefined,
         duration: f.duration,
         artworkSrc: poster(f.seed),
-        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 37.5)' },
+        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' },
         onActivate: () => log(`Playing ${f.title}`),
       })),
     },
@@ -67,11 +66,10 @@ function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
       cards: FILMS.slice(0, 4).map((f, i) => ({
         focusKey: `cont-${i}`,
         title: f.title,
-        meta: `${f.meta} - ${90 - i * 20}m left`,
-        ratio: 'landscape' as const,
+        subtitle: f.subtitle,
         progress: (i + 2) / 5,
-        artworkSrc: landscape(f.seed),
-        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 72.5)' },
+        artworkSrc: poster(f.seed),
+        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' },
         onActivate: () => log(`Resuming ${f.title}`),
       })),
     },
@@ -80,9 +78,9 @@ function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
       cards: FILMS.slice(2).map((f, i) => ({
         focusKey: `bec-${i}`,
         title: f.title,
-        meta: f.meta,
+        subtitle: f.subtitle,
         artworkSrc: poster(f.seed),
-        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 37.5)' },
+        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' },
         onActivate: () => log(`Opening ${f.title}`),
       })),
     },

@@ -47,6 +47,10 @@ export interface TenfootTheme {
     heading: string;
     /** Focused-panel / hero titles. */
     title: string;
+    /** Tile/card title - deliberately below body size: tiles are dense (owner-tuned, docs 02/24 floors are for full-screen text). */
+    cardTitle: string;
+    /** Tile/card subtitle and chips - dimmer companion to cardTitle. */
+    cardSubtitle: string;
   };
   space: {
     /**
@@ -70,6 +74,15 @@ export interface TenfootTheme {
   radius: {
     /** Corner roundedness for every element - one value system-wide (1 cadence). */
     corner: string;
+  };
+  media: {
+    /**
+     * Aspect ratio for every title tile/card in the system - one ratio
+     * everywhere (2:3, the vertical DVD case), changed in exactly one
+     * place. Per-card ratio
+     * overrides do not exist by design.
+     */
+    tileRatio: string;
   };
   focus: {
     /** Focus ring width - thick enough to find at 3 m (4px+ class)). */
@@ -127,6 +140,8 @@ export const tenfootTheme: TenfootTheme = {
     meta: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 7)',
     heading: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 10)',
     title: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 12)',
+    cardTitle: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 5)',
+    cardSubtitle: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)',
   },
   space: {
     cadence: 'clamp(2px, 0.21vw, 6px)',
@@ -138,6 +153,9 @@ export const tenfootTheme: TenfootTheme = {
   },
   radius: {
     corner: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
+  },
+  media: {
+    tileRatio: '2 / 3',
   },
   focus: {
     ringWidth: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
@@ -180,6 +198,8 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-font-meta': theme.type.meta,
     '--tf-font-heading': theme.type.heading,
     '--tf-font-title': theme.type.title,
+    '--tf-font-card-title': theme.type.cardTitle,
+    '--tf-font-card-subtitle': theme.type.cardSubtitle,
     '--tf-safe-inline': theme.space.safeInline,
     '--tf-safe-block': theme.space.safeBlock,
     '--tf-control-pad-y': theme.space.controlPadY,
@@ -190,6 +210,7 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-radius-control': theme.radius.corner,
     '--tf-radius-card': theme.radius.corner,
     '--tf-radius-panel': theme.radius.corner,
+    '--tf-tile-ratio': theme.media.tileRatio,
     '--tf-focus-ring-width': theme.focus.ringWidth,
     '--tf-focus-ring-color': theme.focus.ringColor,
     '--tf-motion-fast': theme.motion.fast,

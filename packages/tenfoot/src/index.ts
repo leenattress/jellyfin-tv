@@ -5,7 +5,7 @@ export type { SafeAreaProps } from './components/SafeArea.js';
 export { Button } from './components/Button.js';
 export type { ButtonProps } from './components/Button.js';
 export { Card } from './molecules/Card.js';
-export type { CardProps, CardRatio, CardTitlePlacement } from './molecules/Card.js';
+export type { CardProps, CardTitlePlacement } from './molecules/Card.js';
 export { Shelf } from './organisms/Shelf.js';
 export type { ShelfProps } from './organisms/Shelf.js';
 export { Rail } from './organisms/Rail.js';

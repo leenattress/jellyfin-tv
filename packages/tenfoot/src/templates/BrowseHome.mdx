@@ -84,8 +84,8 @@ Foundations/Fonts and MANIFESTO theming rules).
   a fixed order; spatial memory is how viewers re-find content
   ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md),
   [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
-- Give every shelf a label, one card geometry per shelf, badges in
-  fixed corners ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Give every shelf a label; every tile uses the one tile-ratio
+  geometry, badges in fixed corners ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 - Let the hero art bleed but keep its text/actions inside SafeArea;
   shelves follow below the hero gradient
   ([doc 02](../../../../docs/02-legibility-layout-colour.md),
@@ -102,8 +102,9 @@ Foundations/Fonts and MANIFESTO theming rules).
 - Don't fetch, route, or persist anything inside the template: props
   in, callbacks out. Data logic swallowed by templates becomes
   untestable ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
-- Don't put one geometry-breaking shelf (mixed ratios) into the stack;
-  visual inconsistency breaks shelf scanning
+- Don't put a geometry-breaking shelf (mixed title placements or
+  badge corners) into the stack; visual inconsistency breaks shelf
+  scanning. Shape itself cannot break: tiles share one ratio token
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 - Don't hide the rail, auto-rotate the hero under focus, or add
   competing primary actions in the hero

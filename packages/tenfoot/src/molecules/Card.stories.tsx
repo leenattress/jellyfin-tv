@@ -13,31 +13,31 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const poster = (seed: string) => `https://picsum.photos/seed/${seed}/400/600`;
-const landscape = (seed: string) => `https://picsum.photos/seed/${seed}/640/360`;
 
 const FILMS = [
-  { title: 'The Long Voyage', meta: '2024 - Drama', seed: 'voyage', duration: '2h 08m' },
-  { title: 'Static Bloom', meta: '2023 - Sci-Fi', seed: 'bloom', badge: 'NEW' },
-  { title: 'Harbour Lights', meta: '2025 - Romance', seed: 'harbour', duration: '1h 42m' },
-  { title: 'Iron Meadow', meta: '2022 - Western', seed: 'meadow' },
-  { title: 'Paper Moon Diner', meta: '2024 - Comedy', seed: 'diner', duration: '1h 35m' },
+  { title: 'The Long Voyage', subtitle: '2024', seed: 'voyage', duration: '2h 08m' },
+  { title: 'Static Bloom', subtitle: '2023', seed: 'bloom', badge: 'NEW' },
+  { title: 'The Absolutely Tremendous Voyage of the Cartographer Who Charted the Unchartable Coast', subtitle: '2024', seed: 'longvoyage', duration: '3h 12m' },
+  { title: 'Harbour Lights', subtitle: '2025', seed: 'harbour', duration: '1h 42m' },
+  { title: 'Iron Meadow', subtitle: '2022', seed: 'meadow' },
+  { title: 'Paper Moon Diner', subtitle: '2024', seed: 'diner', duration: '1h 35m' },
 ];
 
-function PosterRowDemo() {
+function TitleRowDemo() {
   const [activated, setActivated] = useState<string | null>(null);
   return (
     <FocusProvider initialFocusKey="film-0">
       <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
-        {FILMS.map((f, i) => (
+        {FILMS.slice(0, 4).map((f, i) => (
           <Card
             key={f.seed}
             focusKey={`film-${i}`}
             title={f.title}
-            meta={f.meta}
+            subtitle={f.subtitle}
             duration={f.duration}
             badge={f.badge}
             artworkSrc={poster(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 42.5)' }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
             onActivate={() => setActivated(f.title)}
           />
         ))}
@@ -49,26 +49,34 @@ function PosterRowDemo() {
   );
 }
 
-export const PosterRow: Story = {
-  render: () => <PosterRowDemo />,
+export const TitleRow: Story = {
+  render: () => <TitleRowDemo />,
 };
 
-export const LandscapeRow: Story = {
+export const LongTitles: Story = {
   render: () => (
-    <FocusProvider initialFocusKey="ep-0">
+    <FocusProvider initialFocusKey="long-0">
       <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
-        {FILMS.slice(0, 3).map((f, i) => (
-          <Card
-            key={f.seed}
-            focusKey={`ep-${i}`}
-            ratio="landscape"
-            title={f.title}
-            meta={`S1 E${i + 1} - ${f.meta}`}
-            artworkSrc={landscape(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 75)' }}
-          />
-        ))}
+        <Card
+          focusKey="long-0"
+          title="The Absolutely Tremendous Voyage of the Cartographer Who Charted the Unchartable Coast"
+          subtitle="2024"
+          duration="3h 12m"
+          artworkSrc={poster('longvoyage')}
+          style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+        />
+        <Card
+          focusKey="long-1"
+          title="Harbour Lights"
+          subtitle="2025"
+          artworkSrc={poster('harbour')}
+          style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+        />
       </div>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
+        Long titles and genres ellipsise to one line: card height never changes.
+        The full text stays in the card accessible label (hover a card on desktop to see it).
+      </p>
     </FocusProvider>
   ),
 };
@@ -84,7 +92,7 @@ export const TitleInArt: Story = {
             title={f.title}
             titlePlacement="in-art"
             artworkSrc={poster(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 42.5)' }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
           />
         ))}
       </div>
@@ -100,10 +108,10 @@ export const States: Story = {
   render: () => (
     <FocusProvider initialFocusKey="state-0">
       <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
-        <Card focusKey="state-0" title="Selected" meta="2024 - Drama" artworkSrc={poster('sel')} selected style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 42.5)' }} />
-        <Card focusKey="state-1" title="Half watched" meta="2024 - Drama" artworkSrc={poster('half')} progress={0.45} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 42.5)' }} />
-        <Card focusKey="state-2" title="Unavailable" meta="Rights expired" artworkSrc={poster('gone')} disabled style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 42.5)' }} />
-        <Card focusKey="state-3" title="No artwork" meta="Text fallback" style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 42.5)' }} />
+        <Card focusKey="state-0" title="Selected" subtitle="2024" artworkSrc={poster('sel')} selected style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
+        <Card focusKey="state-1" title="Half watched" subtitle="2024" artworkSrc={poster('half')} progress={0.45} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
+        <Card focusKey="state-2" title="Unavailable" subtitle="Rights expired" artworkSrc={poster('gone')} disabled style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
+        <Card focusKey="state-3" title="No artwork" subtitle="Text fallback" style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
       </div>
       <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         Selected shows a check, not colour alone. Disabled cards never take focus:

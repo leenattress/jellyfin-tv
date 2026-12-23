@@ -38,10 +38,9 @@ import { FocusProvider, Shelf, Card } from 'tenfoot';
         key={f.id}
         focusKey={`row-film-${i}`}
         title={f.title}
-        ratio="poster"
-        titlePlacement="in-art"
+        subtitle={f.year}
         artworkSrc={f.artwork}
-        style={{ width: 160 }}
+        style={{ width: 'calc(var(--cadence) * 76)' }}
         onActivate={() => play(f.id)}
       />
     ))}
@@ -55,7 +54,7 @@ scrolls the focused card into view. An empty shelf (no children) renders
 
 ## Examples
 
-<Canvas of={ShelfStories.PosterShelf} />
+<Canvas of={ShelfStories.TitleShelf} />
 
 <Canvas of={ShelfStories.MixedBrowse} />
 
@@ -67,8 +66,8 @@ scrolls the focused card into view. An empty shelf (no children) renders
   watching"); labels are how users re-find rows by memory
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
   [doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
-- Keep one card geometry per shelf: all 2:3 posters or all 16:9 cards
-  with text below, never mixed
+- Every card uses the one tile-ratio geometry (`--tf-tile-ratio`
+  token); shelves differ by content and label, never by shape
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 - Let the last card peek/clip at the right edge; do not add scroll arrows
   or paging chrome
@@ -81,7 +80,8 @@ scrolls the focused card into view. An empty shelf (no children) renders
 
 ## Don't
 
-- Don't mix ratios, title placements, or badge corners inside a shelf
+- Don't mix title placements or badge corners inside a shelf, and
+  don't override the tile ratio per shelf or card (token only)
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 - Don't put per-shelf pagination, dot indicators, or "see all" buttons
   competing with the row itself unless the collection needs a full page;

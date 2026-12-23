@@ -12,32 +12,31 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const poster = (seed: string) => `https://picsum.photos/seed/${seed}/400/600`;
-const landscape = (seed: string) => `https://picsum.photos/seed/${seed}/640/360`;
 
 const FILMS = [
-  { title: 'The Long Voyage', meta: '2024 - Drama', seed: 'voyage' },
-  { title: 'Static Bloom', meta: '2023 - Sci-Fi', seed: 'bloom', badge: 'NEW' },
-  { title: 'Harbour Lights', meta: '2025 - Romance', seed: 'harbour' },
-  { title: 'Iron Meadow', meta: '2022 - Western', seed: 'meadow' },
-  { title: 'Paper Moon Diner', meta: '2024 - Comedy', seed: 'diner' },
-  { title: 'Glass Orchard', meta: '2023 - Thriller', seed: 'orchard' },
-  { title: 'Winter Signal', meta: '2025 - Mystery', seed: 'signal' },
-  { title: 'Copper Canyon', meta: '2021 - Adventure', seed: 'canyon' },
+  { title: 'The Long Voyage', subtitle: '2024', seed: 'voyage' },
+  { title: 'Static Bloom', subtitle: '2023', seed: 'bloom', badge: 'NEW' },
+  { title: 'Harbour Lights', subtitle: '2025', seed: 'harbour' },
+  { title: 'Iron Meadow', subtitle: '2022', seed: 'meadow' },
+  { title: 'Paper Moon Diner', subtitle: '2024', seed: 'diner' },
+  { title: 'Glass Orchard', subtitle: '2023', seed: 'orchard' },
+  { title: 'Winter Signal', subtitle: '2025', seed: 'signal' },
+  { title: 'Copper Canyon', subtitle: '2021', seed: 'canyon' },
 ];
 
-export const PosterShelf: Story = {
+export const TitleShelf: Story = {
   render: () => (
-    <FocusProvider initialFocusKey="shelf-film-0">
+    <FocusProvider initialFocusKey="shelf-title-0">
       <Shelf title="Because you watched">
         {FILMS.map((f, i) => (
           <Card
             key={f.seed}
-            focusKey={`shelf-film-${i}`}
+            focusKey={`shelf-title-${i}`}
             title={f.title}
-            meta={f.meta}
+            subtitle={f.subtitle}
             badge={f.badge}
             artworkSrc={poster(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 40)' }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
           />
         ))}
       </Shelf>
@@ -48,19 +47,19 @@ export const PosterShelf: Story = {
   ),
 };
 
-export const AnimatedPosterShelf: Story = {
+export const AnimatedTitleShelf: Story = {
   render: () => (
-    <FocusProvider initialFocusKey="anim-film-0" animateFocus>
+    <FocusProvider initialFocusKey="anim-title-0" animateFocus>
       <Shelf title="Because you watched (animated focus)">
         {FILMS.map((f, i) => (
           <Card
             key={f.seed}
-            focusKey={`anim-film-${i}`}
+            focusKey={`anim-title-${i}`}
             title={f.title}
-            meta={f.meta}
+            subtitle={f.subtitle}
             badge={f.badge}
             artworkSrc={poster(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 40)' }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
           />
         ))}
       </Shelf>
@@ -81,10 +80,10 @@ export const MixedBrowse: Story = {
               key={f.seed}
               focusKey={`mix-film-${i}`}
               title={f.title}
-              meta={f.meta}
+              subtitle={f.subtitle}
               badge={i === 0 ? 'NEW' : undefined}
               artworkSrc={poster(f.seed)}
-              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 37.5)' }}
+              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
             />
           ))}
         </Shelf>
@@ -93,12 +92,11 @@ export const MixedBrowse: Story = {
             <Card
               key={f.seed}
               focusKey={`mix-ep-${i}`}
-              ratio="landscape"
               title={f.title}
-              meta={`${f.meta} - ${30 + i * 10}m left`}
+              subtitle={f.subtitle}
               progress={(i + 1) / 5}
-              artworkSrc={landscape(f.seed)}
-              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 72.5)' }}
+              artworkSrc={poster(f.seed)}
+              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
             />
           ))}
         </Shelf>
@@ -114,7 +112,7 @@ export const EmptyShelf: Story = {
   render: () => (
     <FocusProvider initialFocusKey="empty-start">
       <div style={{ display: 'grid', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 7)' }}>
-        <Card focusKey="empty-start" title="Start here" meta="Only focusable item" artworkSrc={poster('start')} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 40)' }} />
+        <Card focusKey="empty-start" title="Start here" subtitle="Only focusable item" artworkSrc={poster('start')} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
         <Shelf title="Your list" emptyLabel="Nothing saved yet. Press OK on any title to add it here." />
       </div>
     </FocusProvider>

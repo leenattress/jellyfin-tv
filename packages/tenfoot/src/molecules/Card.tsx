@@ -2,7 +2,6 @@ import type { CSSProperties } from 'react';
 import { Focusable } from '../focus/Focusable.js';
 import type { FocusNeighbourOverrides } from '../focus/context.js';
 
-export type CardRatio = 'poster' | 'landscape';
 export type CardTitlePlacement = 'below' | 'in-art' | 'none';
 
 export interface CardProps {
@@ -10,14 +9,12 @@ export interface CardProps {
   focusKey: string;
   /** Title text. Rendered below the art, baked into art (in-art), or omitted. */
   title?: string;
-  /** Secondary line below the title (year, genre). Only with titlePlacement 'below'. */
-  meta?: string;
+  /** Second line below the title (free text, e.g. the year). Dimmer than the title. Only with titlePlacement 'below'. */
+  subtitle?: string;
   /** Artwork URL, sized to the display box by the consumer/source pipeline. */
   artworkSrc?: string;
   /** Alt text override. Defaults: title when in-art, decorative otherwise. */
   artworkAlt?: string;
-  /** 'poster' = 2:3 (titles baked into art), 'landscape' = 16:9. Default 'poster'. */
-  ratio?: CardRatio;
   /** Where the title lives. Never both baked-in and below. Default 'below'. */
   titlePlacement?: CardTitlePlacement;
   /** Small badge in the fixed top-left corner, e.g. 'NEW'. */
@@ -41,10 +38,13 @@ export interface CardProps {
 /**
  * Card (molecule) - the artwork cell every browse surface is built from.
  *
- * One geometry per shelf: pick a ratio and a title placement per row and
- * keep them consistent (research docs 06 and 11). Title is either baked
- * into the artwork (`in-art`, the 2:3 poster convention) or consistently
- * below it ('below', the 16:9 convention) - never both. Focus arrives from
+ * One geometry everywhere: the artwork box uses the single
+ * `--tf-tile-ratio` token (2:3 DVD case by default) - there is deliberately no
+ * per-card ratio override. Title is either baked into the artwork
+ * (`in-art`) or consistently below it ('below') - never both. Title and
+ * subtitle are single-line ellipsis-truncated so long strings can never
+ * change card height; the full text lives in the accessible label.
+ * Focus arrives from
  * the focus engine: thick token ring plus a modest scale, never colour
  * alone. Badges sit in fixed corners (badge top-left, duration
  * bottom-right, selected top-right, progress along the bottom edge).
@@ -52,10 +52,9 @@ export interface CardProps {
 export function Card({
   focusKey,
   title,
-  meta,
+  subtitle,
   artworkSrc,
   artworkAlt,
-  ratio = 'poster',
   titlePlacement = 'below',
   badge,
   duration,
@@ -70,13 +69,13 @@ export function Card({
   const clampedProgress = progress === undefined ? undefined : Math.min(1, Math.max(0, progress));
   const initial = title?.trim().charAt(0).toUpperCase() || '?';
   const alt = artworkAlt ?? (titlePlacement === 'in-art' ? title ?? '' : '');
-  const label = [title, meta, selected ? 'selected' : undefined]
+  const label = [title, subtitle, selected ? 'selected' : undefined]
     .filter(Boolean)
     .join(', ');
 
   const inner = (
     <>
-      <div className={`tf-card-art tf-card-art--${ratio}`}>
+      <div className="tf-card-art">
         {artworkSrc ? (
           <img
             className="tf-card-img"
@@ -102,8 +101,8 @@ export function Card({
       </div>
       {titlePlacement === 'below' && (
         <div className="tf-card-text">
-          {title && <div className="tf-card-title">{title}</div>}
-          {meta && <div className="tf-card-meta">{meta}</div>}
+          {title && <div className="tf-card-title" title={title}>{title}</div>}
+          {subtitle && <div className="tf-card-subtitle" title={subtitle}>{subtitle}</div>}
         </div>
       )}
       {titlePlacement === 'in-art' && title && (
