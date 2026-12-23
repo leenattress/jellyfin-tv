@@ -82,6 +82,7 @@ How to read these:
 | [21-metadata-quality.md](21-metadata-quality.md) | Identity collisions, missing-field policies (ratings/artwork/schedules), lineup mapping/repair, duplicate merging, freshness and cross-screen sync | Metadata pipelines, guide-data sourcing, duplicate handling |
 | [22-failure-and-offline-playback.md](22-failure-and-offline-playback.md) | Streaming failure taxonomy (transient network vs auth expiry vs source-gone), retry/backoff/fallback policy, network-restore recovery, stall surfaces | Playback robustness, error handling, offline behaviour |
 | [23-ratings-and-watersheds.md](23-ratings-and-watersheds.md) | BBFC vs US TV Parental Guidelines categories/descriptors, episode-level application, V-chip hierarchy, Ofcom watershed scheduling rules and public acceptance | Any age-rating display, gating, or scheduling-protection feature |
+| [24-typography-of-tv.md](24-typography-of-tv.md) | TV typography beyond size floors: typeface choice for distance (counters, optical sizing), role scales (Android TV roles vs 5-6 step practice), weight/casing/tracking, measure and leading in relative units, user text scaling, tabular numerals for clocks/rulers, text over artwork, script/glyph coverage, font loading on weak hardware | Choosing fonts or type scales; any text styling, truncation, clock/time labels, or localisation of text |
 
 ## Related repo documents
 

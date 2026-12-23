@@ -11,7 +11,7 @@
   background: var(--tf-cell, #1d232e);
   color: var(--tf-text, #f2f4f7);
   font: inherit;
-  font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
+  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
   font-weight: 600;
   padding: var(--tf-control-pad-y, 0.55em) var(--tf-control-pad-x, 1.1em);
   cursor: pointer;
@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--tf-font-title, clamp(22px, 3.4vmin, 40px));
+  font-size: var(--tf-font-title, clamp(28px, 5vmin, 112px));
   font-weight: 700;
   color: var(--tf-muted, #a7b0bd);
 }
@@ -104,7 +104,7 @@
   border-radius: var(--tf-radius-control, 6px);
   background: var(--tf-accent, #5ea8ff);
   color: var(--tf-bg, #0b0e13);
-  font-size: var(--tf-font-meta, clamp(13px, 1.8vmin, 20px));
+  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
   font-weight: 700;
 }
 
@@ -117,8 +117,9 @@
   border-radius: var(--tf-radius-control, 6px);
   background: var(--tf-panel, #14181f);
   color: var(--tf-text, #f2f4f7);
-  font-size: var(--tf-font-meta, clamp(13px, 1.8vmin, 20px));
+  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .tf-card-selected {
@@ -133,7 +134,7 @@
   border-radius: 50%;
   background: var(--tf-accent, #5ea8ff);
   color: var(--tf-bg, #0b0e13);
-  font-size: var(--tf-font-meta, clamp(13px, 1.8vmin, 20px));
+  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
   font-weight: 700;
 }
 
@@ -155,13 +156,13 @@
 .tf-card-text { margin-top: 0.4em; }
 
 .tf-card-title {
-  font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
+  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
   font-weight: 600;
   line-height: 1.25;
 }
 
 .tf-card-meta {
-  font-size: var(--tf-font-meta, clamp(13px, 1.8vmin, 20px));
+  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
   color: var(--tf-muted, #a7b0bd);
   line-height: 1.3;
 }
@@ -184,7 +185,7 @@
    at the edge; scrolling follows focus (Shelf.tsx). */
 .tf-shelf-title {
   margin: 0 0 0.4em;
-  font-size: var(--tf-font-heading, clamp(18px, 2.6vmin, 28px));
+  font-size: var(--tf-font-heading, clamp(24px, 4.2vmin, 96px));
   font-weight: 700;
   color: var(--tf-text, #f2f4f7);
 }
@@ -210,7 +211,7 @@
   border-radius: var(--tf-radius-panel, 8px);
   padding: 1em;
   color: var(--tf-muted, #a7b0bd);
-  font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
+  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
 }
 
 /* Rail (organism): persistent edge navigation. Collapsed icons expand
@@ -237,7 +238,7 @@
   padding: 10px 12px;
   border-radius: var(--tf-radius-control, 6px);
   color: var(--tf-muted, #a7b0bd);
-  font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
+  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
   font-weight: 600;
   cursor: pointer;
   outline: none;
@@ -314,7 +315,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--tf-font-title, clamp(22px, 3.4vmin, 40px));
+  font-size: var(--tf-font-title, clamp(28px, 5vmin, 112px));
   font-weight: 700;
   color: var(--tf-muted, #a7b0bd);
 }
@@ -344,14 +345,14 @@
   border-radius: var(--tf-radius-control, 6px);
   background: var(--tf-accent, #5ea8ff);
   color: var(--tf-bg, #0b0e13);
-  font-size: var(--tf-font-meta, clamp(13px, 1.8vmin, 20px));
+  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
   font-weight: 700;
 }
 
 .tf-hero-title {
   margin: 0;
   max-width: 24ch;
-  font-size: var(--tf-font-title, clamp(22px, 3.4vmin, 40px));
+  font-size: var(--tf-font-title, clamp(28px, 5vmin, 112px));
   font-weight: 700;
   line-height: 1.1;
   color: var(--tf-text, #f2f4f7);
@@ -365,14 +366,15 @@
   border-radius: var(--tf-radius-control, 6px);
   background: var(--tf-panel, #14181f);
   color: var(--tf-text, #f2f4f7);
-  font-size: var(--tf-font-meta, clamp(13px, 1.8vmin, 20px));
+  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .tf-hero-desc {
   margin: 0;
   max-width: 60ch;
-  font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
+  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
   line-height: 1.4;
   color: var(--tf-muted, #a7b0bd);
 }

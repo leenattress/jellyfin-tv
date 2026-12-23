@@ -31,9 +31,9 @@ export interface TenfootTheme {
     danger: string;
   };
   type: {
-    /** Body text floor at a 1080p reference (px at reference, scaled by host). */
+    /** Body text (docs 02/24: ~34px at 1080p, scaling with viewport - no hard caps that block 4K doubling). */
     body: string;
-    /** Secondary/meta text - still at the platform floor, never below. */
+    /** Secondary/meta text - never below the ~28px-at-1080p floor (docs 02/24). */
     meta: string;
     /** Section/rail headings. */
     heading: string;
@@ -82,10 +82,10 @@ export const tenfootTheme: TenfootTheme = {
     danger: '#ff7070',
   },
   type: {
-    body: 'clamp(16px, 2.2vmin, 24px)',
-    meta: 'clamp(13px, 1.8vmin, 20px)',
-    heading: 'clamp(18px, 2.6vmin, 28px)',
-    title: 'clamp(22px, 3.4vmin, 40px)',
+    body: 'clamp(20px, 3.2vmin, 72px)',
+    meta: 'clamp(18px, 2.6vmin, 60px)',
+    heading: 'clamp(24px, 4.2vmin, 96px)',
+    title: 'clamp(28px, 5vmin, 112px)',
   },
   space: {
     safeInline: 'clamp(24px, 5vw, 96px)',
