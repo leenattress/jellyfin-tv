@@ -55,8 +55,8 @@
    scale is a secondary cue only (docs/11: never on dense grids). */
 .tf-card {
   position: relative;
-  /* Default tile width (76 cadence units); consumer style width overrides. */
-  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 76);
+  /* Default tile width (64 cadence units); consumer style width overrides. */
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 64);
   border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   color: var(--tf-text, #f2f4f7);
   cursor: pointer;

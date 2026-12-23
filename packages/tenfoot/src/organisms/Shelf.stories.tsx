@@ -36,7 +36,7 @@ export const TitleShelf: Story = {
             subtitle={f.subtitle}
             badge={f.badge}
             artworkSrc={poster(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
           />
         ))}
       </Shelf>
@@ -59,7 +59,7 @@ export const AnimatedTitleShelf: Story = {
             subtitle={f.subtitle}
             badge={f.badge}
             artworkSrc={poster(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
           />
         ))}
       </Shelf>
@@ -83,7 +83,7 @@ export const MixedBrowse: Story = {
               subtitle={f.subtitle}
               badge={i === 0 ? 'NEW' : undefined}
               artworkSrc={poster(f.seed)}
-              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
             />
           ))}
         </Shelf>
@@ -96,7 +96,7 @@ export const MixedBrowse: Story = {
               subtitle={f.subtitle}
               progress={(i + 1) / 5}
               artworkSrc={poster(f.seed)}
-              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
             />
           ))}
         </Shelf>
@@ -112,7 +112,7 @@ export const EmptyShelf: Story = {
   render: () => (
     <FocusProvider initialFocusKey="empty-start">
       <div style={{ display: 'grid', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 7)' }}>
-        <Card focusKey="empty-start" title="Start here" subtitle="Only focusable item" artworkSrc={poster('start')} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
+        <Card focusKey="empty-start" title="Start here" subtitle="Only focusable item" artworkSrc={poster('start')} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }} />
         <Shelf title="Your list" emptyLabel="Nothing saved yet. Press OK on any title to add it here." />
       </div>
     </FocusProvider>

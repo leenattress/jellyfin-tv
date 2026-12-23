@@ -37,7 +37,7 @@ function TitleRowDemo() {
             duration={f.duration}
             badge={f.badge}
             artworkSrc={poster(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
             onActivate={() => setActivated(f.title)}
           />
         ))}
@@ -63,14 +63,14 @@ export const LongTitles: Story = {
           subtitle="2024"
           duration="3h 12m"
           artworkSrc={poster('longvoyage')}
-          style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+          style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
         />
         <Card
           focusKey="long-1"
           title="Harbour Lights"
           subtitle="2025"
           artworkSrc={poster('harbour')}
-          style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+          style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
         />
       </div>
       <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
@@ -92,7 +92,7 @@ export const TitleInArt: Story = {
             title={f.title}
             titlePlacement="in-art"
             artworkSrc={poster(f.seed)}
-            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
           />
         ))}
       </div>
@@ -108,10 +108,10 @@ export const States: Story = {
   render: () => (
     <FocusProvider initialFocusKey="state-0">
       <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
-        <Card focusKey="state-0" title="Selected" subtitle="2024" artworkSrc={poster('sel')} selected style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
-        <Card focusKey="state-1" title="Half watched" subtitle="2024" artworkSrc={poster('half')} progress={0.45} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
-        <Card focusKey="state-2" title="Unavailable" subtitle="Rights expired" artworkSrc={poster('gone')} disabled style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
-        <Card focusKey="state-3" title="No artwork" subtitle="Text fallback" style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 76)' }} />
+        <Card focusKey="state-0" title="Selected" subtitle="2024" artworkSrc={poster('sel')} selected style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }} />
+        <Card focusKey="state-1" title="Half watched" subtitle="2024" artworkSrc={poster('half')} progress={0.45} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }} />
+        <Card focusKey="state-2" title="Unavailable" subtitle="Rights expired" artworkSrc={poster('gone')} disabled style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }} />
+        <Card focusKey="state-3" title="No artwork" subtitle="Text fallback" style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }} />
       </div>
       <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         Selected shows a check, not colour alone. Disabled cards never take focus:
