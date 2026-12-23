@@ -49,6 +49,14 @@ export interface TenfootTheme {
     title: string;
   };
   space: {
+    /**
+     * Cadence - the single base measurement unit every length derives
+     * from (padding, gaps, radii, ring, type sizes). Fluid by design:
+     * 4px at a 1080p reference, scaling with the viewport so angular
+     * size survives 720p-4K. Nothing in the system is a static length;
+     * everything is calc(var(--cadence) * N).
+     */
+    cadence: string;
     /** Horizontal safe-area inset for interactive/text regions (~5%). */
     safeInline: string;
     /** Vertical safe-area inset (~3%). */
@@ -65,7 +73,7 @@ export interface TenfootTheme {
     panel: string;
   };
   focus: {
-    /** Focus ring width - thick enough to find at 3 m (4px+ class). */
+    /** Focus ring width - thick enough to find at 3 m (4px+ class)). */
     ringWidth: string;
     /** Focus ring colour token (usually the accent). */
     ringColor: string;
@@ -113,25 +121,29 @@ export const tenfootTheme: TenfootTheme = {
     family: fontStacks.inter,
   },
   type: {
-    body: 'clamp(20px, 3.2vmin, 72px)',
-    meta: 'clamp(18px, 2.6vmin, 60px)',
-    heading: 'clamp(24px, 4.2vmin, 96px)',
-    title: 'clamp(28px, 5vmin, 112px)',
+    // Cadence multiples (cadence = ~4px at 1080p): meta 7x=28, body 9x=36,
+    // heading 12x=48, title 14x=56 at the reference; fluid cadence carries
+    // the scale to 720p/4K without hard caps.
+    body: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 9)',
+    meta: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 7)',
+    heading: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 12)',
+    title: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 14)',
   },
   space: {
-    safeInline: 'clamp(24px, 5vw, 96px)',
-    safeBlock: 'clamp(16px, 3vh, 54px)',
-    controlPadY: '0.55em',
-    controlPadX: '1.1em',
-    gap: 'clamp(8px, 1.2vw, 20px)',
+    cadence: 'clamp(3px, 0.37vmin, 8px)',
+    safeInline: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 24)',
+    safeBlock: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 13)',
+    controlPadY: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)',
+    controlPadX: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 6)',
+    gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 5)',
   },
   radius: {
-    control: '6px',
-    card: '4px',
-    panel: '8px',
+    control: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)',
+    card: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
+    panel: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)',
   },
   focus: {
-    ringWidth: '4px',
+    ringWidth: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
     ringColor: '#5ea8ff',
   },
   motion: {
@@ -164,6 +176,8 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-muted': theme.color.muted,
     '--tf-accent': theme.color.accent,
     '--tf-danger': theme.color.danger,
+    '--tf-cadence': theme.space.cadence,
+    '--cadence': theme.space.cadence,
     '--tf-font-family': theme.font.family,
     '--tf-font-body': theme.type.body,
     '--tf-font-meta': theme.type.meta,

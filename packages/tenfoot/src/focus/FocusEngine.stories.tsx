@@ -12,13 +12,13 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const cardStyle: React.CSSProperties = {
-  width: 160,
-  height: 96,
+  width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 40)',
+  height: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 24)',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   background: 'var(--tf-cell)',
-  border: '1px solid var(--tf-border)',
+  border: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border)',
   borderRadius: 'var(--tf-radius-card)',
   color: 'var(--tf-text)',
   fontFamily: 'var(--tf-font-family)',
@@ -31,7 +31,7 @@ function GridDemo() {
   const [activated, setActivated] = useState<string | null>(null);
   return (
     <FocusProvider initialFocusKey="card-0">
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 160px)', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, calc(var(--cadence, var(--tf-cadence, 4px)) * 40))', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)' }}>
         {Array.from({ length: 9 }, (_, i) => (
           <Focusable
             key={i}
@@ -44,7 +44,7 @@ function GridDemo() {
           </Focusable>
         ))}
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         Arrow keys move focus · Enter/Space activates · Last activated: {activated ?? 'none'}
       </p>
     </FocusProvider>
@@ -58,14 +58,14 @@ export const CardGrid: Story = {
 function AnimatedGridDemo() {
   return (
     <FocusProvider initialFocusKey="anim-card-0" animateFocus>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 160px)', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, calc(var(--cadence, var(--tf-cadence, 4px)) * 40))', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)' }}>
         {Array.from({ length: 9 }, (_, i) => (
           <Focusable key={i} focusKey={`anim-card-${i}`} className="tf-focusable" style={cardStyle}>
             Card {i + 1}
           </Focusable>
         ))}
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         Same grid, one tweened ring: arrows move focus and the ring travels between rects.
       </p>
     </FocusProvider>
@@ -83,11 +83,11 @@ function ModalDemo() {
 
   return (
     <FocusProvider initialFocusKey="open-btn">
-      <div style={{ display: 'grid', gap: 12, fontFamily: 'var(--tf-font-family)', color: 'var(--tf-text)' }}>
+      <div style={{ display: 'grid', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)', fontFamily: 'var(--tf-font-family)', color: 'var(--tf-text)' }}>
         <Focusable
           focusKey="open-btn"
           className="tf-focusable"
-          style={{ ...cardStyle, width: 220 }}
+          style={{ ...cardStyle, width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 55)' }}
           onActivate={() => { setOpen(true); note('opened'); }}
         >
           Open panel
@@ -95,7 +95,7 @@ function ModalDemo() {
         <Focusable
           focusKey="behind-btn"
           className="tf-focusable"
-          style={{ ...cardStyle, width: 220 }}
+          style={{ ...cardStyle, width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 55)' }}
           onActivate={() => note('behind activated (should not happen while modal open)')}
         >
           Behind modal
@@ -104,11 +104,11 @@ function ModalDemo() {
           <FocusZone id="modal">
             <div
               style={{
-                border: '1px solid var(--tf-accent)',
+                border: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-accent)',
                 borderRadius: 'var(--tf-radius-panel)',
-                padding: 16,
+                padding: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)',
                 display: 'grid',
-                gap: 12,
+                gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)',
                 background: 'var(--tf-panel)',
                 maxWidth: 360,
               }}

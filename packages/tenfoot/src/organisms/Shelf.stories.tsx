@@ -37,11 +37,11 @@ export const PosterShelf: Story = {
             meta={f.meta}
             badge={f.badge}
             artworkSrc={poster(f.seed)}
-            style={{ width: 160 }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 40)' }}
           />
         ))}
       </Shelf>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         Keep pressing Right: the row scrolls to follow focus and the next card peeks at the edge.
       </p>
     </FocusProvider>
@@ -60,11 +60,11 @@ export const AnimatedPosterShelf: Story = {
             meta={f.meta}
             badge={f.badge}
             artworkSrc={poster(f.seed)}
-            style={{ width: 160 }}
+            style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 40)' }}
           />
         ))}
       </Shelf>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         The ring tweens card to card and stays glued to the focused card while the row scrolls.
       </p>
     </FocusProvider>
@@ -74,7 +74,7 @@ export const AnimatedPosterShelf: Story = {
 export const MixedBrowse: Story = {
   render: () => (
     <FocusProvider initialFocusKey="mix-film-0">
-      <div style={{ display: 'grid', gap: 28 }}>
+      <div style={{ display: 'grid', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 7)' }}>
         <Shelf title="Recently added">
           {FILMS.slice(0, 6).map((f, i) => (
             <Card
@@ -84,7 +84,7 @@ export const MixedBrowse: Story = {
               meta={f.meta}
               badge={i === 0 ? 'NEW' : undefined}
               artworkSrc={poster(f.seed)}
-              style={{ width: 150 }}
+              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 37.5)' }}
             />
           ))}
         </Shelf>
@@ -98,12 +98,12 @@ export const MixedBrowse: Story = {
               meta={`${f.meta} - ${30 + i * 10}m left`}
               progress={(i + 1) / 5}
               artworkSrc={landscape(f.seed)}
-              style={{ width: 290 }}
+              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 72.5)' }}
             />
           ))}
         </Shelf>
       </div>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         One geometry per shelf. Down/Up moves between rows to the nearest card.
       </p>
     </FocusProvider>
@@ -113,8 +113,8 @@ export const MixedBrowse: Story = {
 export const EmptyShelf: Story = {
   render: () => (
     <FocusProvider initialFocusKey="empty-start">
-      <div style={{ display: 'grid', gap: 28 }}>
-        <Card focusKey="empty-start" title="Start here" meta="Only focusable item" artworkSrc={poster('start')} style={{ width: 160 }} />
+      <div style={{ display: 'grid', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 7)' }}>
+        <Card focusKey="empty-start" title="Start here" meta="Only focusable item" artworkSrc={poster('start')} style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 40)' }} />
         <Shelf title="Your list" emptyLabel="Nothing saved yet. Press OK on any title to add it here." />
       </div>
     </FocusProvider>

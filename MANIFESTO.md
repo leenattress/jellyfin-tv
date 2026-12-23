@@ -83,8 +83,10 @@ Foundations     Tokens: colour · type · space · safe-area · motion · focus 
 
 - **Foundations** - design tokens only: luminance-stepped near-black surfaces,
   saturated state accents, a 5–6-step type scale with hard floors, safe-area
-  insets, fast compositor-only motion, and the focus-ring treatment. Themes swap
-  tokens; components never hardcode values.
+  insets, fast compositor-only motion, and the focus-ring treatment. Every
+  length derives from one unit, cadence (`--cadence`, 4px at a 1080p
+  reference, fluid with viewport): nothing is a static measurement.
+  Themes swap tokens; components never hardcode values.
 - **Focus engine** - the single source of truth for where focus is: a focus
   path/state, spatial navigation over focusable elements only, explicit neighbour
   overrides for grotesque layouts, zones with modal trapping, per-region focus

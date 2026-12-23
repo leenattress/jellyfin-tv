@@ -103,9 +103,10 @@ scrolls the focused card into view. An empty shelf (no children) renders
 - The shelf is a labelled region (`section` with `aria-labelledby`
   pointing at its heading), so screen-reader users hear the row name
   before its cards.
-- Focus scrolling uses `scrollIntoView` with `block: 'nearest'`, so the
-  focused card is revealed without the page jumping; reduced-motion
-  users get instant scrolling.
+- Focus scrolling scrolls only the shelf track (centred on the focused
+  card), never the page sideways; the window scrolls vertically only
+  when the card is off-screen. Reduced-motion users get instant
+  scrolling.
 - Empty state is a `role="status"` message, not silent nothing.
 
 ## Theming

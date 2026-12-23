@@ -31,9 +31,22 @@ export function Shelf({ title, emptyLabel = 'Nothing here yet.', children, class
     if (!focusedKey || isEmpty) return;
     const viewport = viewportRef.current;
     const el = viewport?.querySelector<HTMLElement>(`[data-focus-key="${CSS.escape(focusedKey)}"]`);
-    if (!el) return;
+    if (!el || !viewport) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+    const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
+    // Scroll only this shelf's track horizontally. scrollIntoView would
+    // also scroll the window sideways when the focused card sits near
+    // the viewport edge, widening/shifting the whole page.
+    const vr = viewport.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    const targetLeft = Math.max(0, viewport.scrollLeft + (er.left - vr.left) - (viewport.clientWidth - er.width) / 2);
+    viewport.scrollTo({ left: targetLeft, behavior });
+    // Reveal vertically in the window only when the card is off-screen.
+    if (er.top < 0) {
+      window.scrollBy({ top: er.top - 24, behavior });
+    } else if (er.bottom > window.innerHeight) {
+      window.scrollBy({ top: er.bottom - window.innerHeight + 24, behavior });
+    }
   }, [focusedKey, isEmpty]);
 
   return (

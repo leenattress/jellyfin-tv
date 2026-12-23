@@ -36,7 +36,7 @@ function RailDemo({ expanded, showDisabled = false }: { expanded?: boolean; show
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <FocusProvider initialFocusKey="rail-home">
-      <div style={{ display: 'flex', gap: 24, alignItems: 'flex-start' }}>
+      <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 6)', alignItems: 'flex-start' }}>
         <Rail
           expanded={expanded}
           onSelect={setSelected}
@@ -48,9 +48,9 @@ function RailDemo({ expanded, showDisabled = false }: { expanded?: boolean; show
             { key: 'settings', label: 'Settings', icon: settingsIcon, disabled: showDisabled },
           ]}
         />
-        <div style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', paddingTop: 8 }}>
+        <div style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', paddingTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)' }}>
           <div>Selected: {selected ?? 'none'}</div>
-          <div style={{ marginTop: 8, fontSize: 'var(--tf-font-meta)' }}>
+          <div style={{ marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)', fontSize: 'var(--tf-font-meta)' }}>
             Arrow Down/Up moves through items. With no fixed expansion, the rail
             expands while focus or hover is inside it.
           </div>

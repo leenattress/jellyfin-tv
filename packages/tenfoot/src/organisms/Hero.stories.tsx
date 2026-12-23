@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { FocusProvider } from '../focus/FocusProvider.js';
 import { Focusable } from '../focus/Focusable.js';
@@ -18,7 +19,9 @@ type Story = StoryObj<typeof meta>;
 
 const backdrop = 'https://picsum.photos/seed/hero-voyage/1600/900';
 
-function HeroActions() {
+function HeroActions({ onAction }: { onAction?: (msg: string) => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const fire = (m: string) => { setMsg(m); onAction?.(m); };
   return (
     <>
       <Focusable
@@ -26,6 +29,7 @@ function HeroActions() {
         className="tf-button tf-focusable"
         data-variant="primary"
         neighbours={{ right: 'hero-more' }}
+        onActivate={() => fire('Play activated')}
       >
         Play
       </Focusable>
@@ -33,9 +37,15 @@ function HeroActions() {
         focusKey="hero-more"
         className="tf-button tf-focusable"
         neighbours={{ left: 'hero-play' }}
+        onActivate={() => fire('More info activated')}
       >
         More info
       </Focusable>
+      {msg && (
+        <span role="status" style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', alignSelf: 'center' }}>
+          {msg}
+        </span>
+      )}
     </>
   );
 }
@@ -51,7 +61,7 @@ export const WithActions: Story = {
         artworkSrc={backdrop}
         actions={<HeroActions />}
       />
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         Left/Right moves between Play and More info. Artwork bleeds edge to edge; text and actions stay inside the safe insets.
       </p>
     </FocusProvider>

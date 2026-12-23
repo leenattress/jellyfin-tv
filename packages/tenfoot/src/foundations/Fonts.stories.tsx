@@ -20,7 +20,7 @@ const NAMES: Record<TenfootFontName, string> = {
 function Specimen({ name }: { name: TenfootFontName }) {
   const family = fontStacks[name];
   return (
-    <div style={{ fontFamily: family, color: 'var(--tf-text)', display: 'grid', gap: 10, padding: '12px 0' }}>
+    <div style={{ fontFamily: family, color: 'var(--tf-text)', display: 'grid', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5)', padding: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3) 0' }}>
       <div style={{ fontSize: 'var(--tf-font-meta)', color: 'var(--tf-muted)', fontWeight: 700 }}>
         {NAMES[name]} (meta)
       </div>

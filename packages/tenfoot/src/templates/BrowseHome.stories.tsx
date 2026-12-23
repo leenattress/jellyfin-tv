@@ -58,7 +58,7 @@ function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
         badge: i < 2 ? 'NEW' : undefined,
         duration: f.duration,
         artworkSrc: poster(f.seed),
-        style: { width: 150 },
+        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 37.5)' },
         onActivate: () => log(`Playing ${f.title}`),
       })),
     },
@@ -71,7 +71,7 @@ function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
         ratio: 'landscape' as const,
         progress: (i + 2) / 5,
         artworkSrc: landscape(f.seed),
-        style: { width: 290 },
+        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 72.5)' },
         onActivate: () => log(`Resuming ${f.title}`),
       })),
     },
@@ -82,20 +82,20 @@ function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
         title: f.title,
         meta: f.meta,
         artworkSrc: poster(f.seed),
-        style: { width: 150 },
+        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 37.5)' },
         onActivate: () => log(`Opening ${f.title}`),
       })),
     },
   ];
 }
 
-function HeroActions() {
+function HeroActions({ onAction }: { onAction?: (msg: string) => void }) {
   return (
     <>
-      <Focusable focusKey="hero-play" className="tf-button tf-focusable" data-variant="primary" neighbours={{ right: 'hero-more' }}>
+      <Focusable focusKey="hero-play" className="tf-button tf-focusable" data-variant="primary" neighbours={{ right: 'hero-more' }} onActivate={() => onAction?.('Playing The Long Voyage')}>
         Play
       </Focusable>
-      <Focusable focusKey="hero-more" className="tf-button tf-focusable" neighbours={{ left: 'hero-play' }}>
+      <Focusable focusKey="hero-more" className="tf-button tf-focusable" neighbours={{ left: 'hero-play' }} onActivate={() => onAction?.('More info: The Long Voyage')}>
         More info
       </Focusable>
     </>
@@ -118,13 +118,13 @@ function BrowseDemo({ withHero = true, animate = true }: { withHero?: boolean; a
           description: 'A cartographer charts a coastline that should not exist, and crews keep vanishing from her maps.',
           badge: 'NEW',
           artworkSrc: 'https://picsum.photos/seed/hero-voyage/1600/900',
-          actions: <HeroActions />,
+          actions: <HeroActions onAction={note} />,
           pages: 4,
           activePage: 0,
         } : undefined}
         shelves={buildShelves(note)}
       />
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 16 }}>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         {log.length ? log.join(' · ') : 'Everything here is keyboard driven: rail expands on focus, arrows move, Enter activates.'}
       </p>
     </div>

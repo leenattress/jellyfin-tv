@@ -71,6 +71,14 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
   const [ringRect, setRingRect] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [ringAnimated, setRingAnimated] = useState(false);
   const ringInitRef = useRef(false);
+  const ringRafRef = useRef(0);
+  const ringSettleRef = useRef(0);
+
+  // Cancel any pending ring measurement on unmount.
+  useEffect(() => () => {
+    cancelAnimationFrame(ringRafRef.current);
+    clearTimeout(ringSettleRef.current);
+  }, []);
 
   const animateRef = useRef(animateFocus);
   useEffect(() => { animateRef.current = animateFocus; }, [animateFocus]);
@@ -78,8 +86,18 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
   const measureEl = useCallback((el: HTMLElement) => {
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return null;
-    const ringPx = parseFloat(getComputedStyle(el).getPropertyValue('--tf-focus-ring-width')) || 4;
-    const ex = ringPx + 2; // ring width + outline offset, matching static rings
+    // Resolve cadence and ring width to px via a probe inheriting the
+    // element's custom properties (calc/clamp token strings cannot be
+    // parsed directly). Expansion = ring width + outline offset, both
+    // cadence-derived, matching the static rings exactly.
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--cadence, var(--tf-cadence, 4px));' +
+      'outline-style:solid;outline-width:var(--tf-focus-ring-width, 4px);';
+    el.appendChild(probe);
+    const cadencePx = probe.getBoundingClientRect().width || 4;
+    const ringPx = parseFloat(getComputedStyle(probe).outlineWidth) || cadencePx;
+    probe.remove();
+    const ex = ringPx + cadencePx * 0.5;
     return { x: r.left - ex, y: r.top - ex, w: r.width + ex * 2, h: r.height + ex * 2 };
   }, []);
 
@@ -107,18 +125,40 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
     };
   }, [animateFocus, measureEl]);
 
+  // Follow focused-element size changes (e.g. rail item expanding from
+  // collapsed 19x to labelled 66x cadence): re-measure while it resizes so
+  // the ring never ends up around only the icon.
+  useEffect(() => {
+    if (!animateFocus || !focusedKey) return;
+    const el = registryRef.current.get(focusedKey)?.el;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      const rect = measureEl(el);
+      if (rect) setRingRect(rect);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [animateFocus, focusedKey, measureEl]);
+
   const applyFocus = useCallback((key: string | null) => {
     focusedRef.current = key;
     setFocusedKey(key);
     if (key) {
       const el = registryRef.current.get(key)?.el;
       try { el?.focus({ preventScroll: true }); } catch { /* element may be detached */ }
-      // Animated ring follows focus immediately (event-driven, not via an
-      // effect): first placement snaps, later moves tween, reduced-motion
-      // always snaps.
+      // Animated ring follows focus, measured next frame (post-commit):
+      // focus changes can trigger layout shifts (rail expansion, shelf
+      // scrolling) that a synchronous measure would miss. First placement
+      // snaps, later moves tween, reduced-motion always snaps. A settle
+      // re-measure after transitions finish catches the final rect.
       if (animateRef.current && el) {
-        const rect = measureEl(el);
-        if (rect) {
+        cancelAnimationFrame(ringRafRef.current);
+        clearTimeout(ringSettleRef.current);
+        const measureFor = (key: string) => {
+          const target = registryRef.current.get(key)?.el;
+          if (!target) return;
+          const rect = measureEl(target);
+          if (!rect) { setRingRect(null); return; }
           if (!ringInitRef.current) {
             ringInitRef.current = true;
             setRingAnimated(false);
@@ -129,9 +169,9 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
             setRingAnimated(true);
           }
           setRingRect(rect);
-        } else {
-          setRingRect(null);
-        }
+        };
+        ringRafRef.current = requestAnimationFrame(() => measureFor(key));
+        ringSettleRef.current = setTimeout(() => measureFor(key), 260);
       }
     }
   }, [measureEl]);

@@ -13,14 +13,14 @@
 
 .tf-button {
   appearance: none;
-  border: 1px solid var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-control, 6px);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
   background: var(--tf-cell, #1d232e);
   color: var(--tf-text, #f2f4f7);
   font: inherit;
-  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
   font-weight: 600;
-  padding: var(--tf-control-pad-y, 0.55em) var(--tf-control-pad-x, 1.1em);
+  padding: var(--tf-control-pad-y, calc(var(--cadence, var(--tf-cadence, 4px)) * 3)) var(--tf-control-pad-x, calc(var(--cadence, var(--tf-cadence, 4px)) * 6));
   cursor: pointer;
   transition: outline-color var(--tf-motion-fast, 120ms) ease, background-color var(--tf-motion-fast, 120ms) ease;
 }
@@ -32,8 +32,8 @@
 /* Focus is never colour-alone: thick ring in the accent token. */
 .tf-button:focus-visible,
 .tf-button[data-focused='true'] {
-  outline: var(--tf-focus-ring-width, 4px) solid var(--tf-focus-ring-color, #5ea8ff);
-  outline-offset: 2px;
+  outline: var(--tf-focus-ring-width, calc(var(--cadence, var(--tf-cadence, 4px)) * 1)) solid var(--tf-focus-ring-color, #5ea8ff);
+  outline-offset: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
 }
 
 .tf-button:disabled {
@@ -55,7 +55,7 @@
    scale is a secondary cue only (docs/11: never on dense grids). */
 .tf-card {
   position: relative;
-  border-radius: var(--tf-radius-card, 4px);
+  border-radius: var(--tf-radius-card, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   color: var(--tf-text, #f2f4f7);
   cursor: pointer;
   outline: none;
@@ -63,8 +63,8 @@
 }
 
 .tf-card[data-focused='true'] {
-  outline: var(--tf-focus-ring-width, 4px) solid var(--tf-focus-ring-color, #5ea8ff);
-  outline-offset: 2px;
+  outline: var(--tf-focus-ring-width, calc(var(--cadence, var(--tf-cadence, 4px)) * 1)) solid var(--tf-focus-ring-color, #5ea8ff);
+  outline-offset: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
   transform: scale(1.03);
   z-index: 1;
 }
@@ -77,7 +77,7 @@
 .tf-card-art {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--tf-border, #39424f);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
   border-radius: inherit;
   background: var(--tf-cell, #1d232e);
 }
@@ -98,50 +98,52 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--tf-font-title, clamp(28px, 5vmin, 112px));
+  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 14));
   font-weight: 700;
   color: var(--tf-muted, #a7b0bd);
 }
 
 .tf-card-badge {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 0.15em 0.5em;
-  border-radius: var(--tf-radius-control, 6px);
+  top: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  left: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
+  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
   background: var(--tf-accent, #5ea8ff);
   color: var(--tf-bg, #0b0e13);
-  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .tf-card-duration {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  padding: 0.15em 0.5em;
-  border: 1px solid var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-control, 6px);
+  right: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  bottom: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
   background: var(--tf-panel, #14181f);
   color: var(--tf-text, #f2f4f7);
-  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .tf-card-selected {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 1.6em;
-  height: 1.6em;
+  top: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  right: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 6);
+  height: calc(var(--cadence, var(--tf-cadence, 4px)) * 6);
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   background: var(--tf-accent, #5ea8ff);
   color: var(--tf-bg, #0b0e13);
-  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
   font-weight: 700;
 }
 
@@ -150,7 +152,7 @@
   right: 0;
   bottom: 0;
   left: 0;
-  height: 5px;
+  height: calc(var(--cadence, var(--tf-cadence, 4px)) * 1.25);
   background: var(--tf-border, #39424f);
 }
 
@@ -160,24 +162,24 @@
   background: var(--tf-accent, #5ea8ff);
 }
 
-.tf-card-text { margin-top: 0.4em; }
+.tf-card-text { margin-top: calc(var(--cadence, var(--tf-cadence, 4px)) * 3); }
 
 .tf-card-title {
-  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
   font-weight: 600;
   line-height: 1.25;
 }
 
 .tf-card-meta {
-  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
   color: var(--tf-muted, #a7b0bd);
   line-height: 1.3;
 }
 
 .tf-sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25);
+  height: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25);
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
@@ -191,34 +193,39 @@
 /* Shelf (organism): labelled horizontal card row. The last card peeks
    at the edge; scrolling follows focus (Shelf.tsx). */
 .tf-shelf-title {
-  margin: 0 0 0.4em;
-  font-size: var(--tf-font-heading, clamp(24px, 4.2vmin, 96px));
+  margin: 0 0 calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
+  font-size: var(--tf-font-heading, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
   font-weight: 700;
   color: var(--tf-text, #f2f4f7);
 }
 
+/* min-width 0 is load-bearing: grid/flex ancestors otherwise size to
+   the track's min-content and push the page wider than the viewport. */
+.tf-shelf { min-width: 0; }
+
 .tf-shelf-viewport {
   overflow-x: auto;
   scrollbar-width: none;
+  min-width: 0;
 }
 
 .tf-shelf-viewport::-webkit-scrollbar { display: none; }
 
 .tf-shelf-track {
   display: flex;
-  gap: var(--tf-space-gap, 16px);
+  gap: var(--tf-space-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
   /* Padding gives the focus ring room inside the scrollport. */
-  padding: 8px 4px;
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 2) calc(var(--cadence, var(--tf-cadence, 4px)) * 1);
 }
 
 .tf-shelf-track > * { flex: 0 0 auto; }
 
 .tf-shelf-empty {
-  border: 1px dashed var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-panel, 8px);
-  padding: 1em;
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) dashed var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-panel, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 6);
   color: var(--tf-muted, #a7b0bd);
-  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
 }
 
 /* Rail (organism): persistent edge navigation. Collapsed icons expand
@@ -226,26 +233,26 @@
 .tf-rail {
   display: flex;
   flex-direction: column;
-  gap: var(--tf-space-gap, 16px);
-  width: 76px;
-  padding: 12px 10px;
-  border-radius: var(--tf-radius-panel, 8px);
+  gap: var(--tf-space-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 19);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 3) calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5);
+  border-radius: var(--tf-radius-panel, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
   background: var(--tf-panel, #14181f);
   transition: width var(--tf-motion-fast, 120ms) ease;
 }
 
-.tf-rail[data-expanded='true'] { width: 264px; }
+.tf-rail[data-expanded='true'] { width: calc(var(--cadence, var(--tf-cadence, 4px)) * 66); }
 
 .tf-rail-item {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 52px;
-  padding: 10px 12px;
-  border-radius: var(--tf-radius-control, 6px);
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 3.5);
+  min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 13);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
+  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
   color: var(--tf-muted, #a7b0bd);
-  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
   font-weight: 600;
   cursor: pointer;
   outline: none;
@@ -255,8 +262,8 @@
 .tf-rail-item[data-focused='true'] {
   background: var(--tf-cell, #1d232e);
   color: var(--tf-text, #f2f4f7);
-  outline: var(--tf-focus-ring-width, 4px) solid var(--tf-focus-ring-color, #5ea8ff);
-  outline-offset: 2px;
+  outline: var(--tf-focus-ring-width, calc(var(--cadence, var(--tf-cadence, 4px)) * 1)) solid var(--tf-focus-ring-color, #5ea8ff);
+  outline-offset: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
 }
 
 .tf-rail-item--active { color: var(--tf-text, #f2f4f7); }
@@ -264,11 +271,11 @@
 
 .tf-rail-active-bar {
   position: absolute;
-  left: -10px;
+  left: calc(var(--cadence, var(--tf-cadence, 4px)) * -2.5);
   top: 20%;
   bottom: 20%;
-  width: 4px;
-  border-radius: 2px;
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 1);
+  border-radius: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
   background: var(--tf-accent, #5ea8ff);
 }
 
@@ -277,8 +284,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 7);
+  height: calc(var(--cadence, var(--tf-cadence, 4px)) * 7);
 }
 
 .tf-rail-icon svg { width: 100%; height: 100%; }
@@ -305,7 +312,7 @@
 .tf-hero {
   position: relative;
   overflow: hidden;
-  border-radius: var(--tf-radius-panel, 8px);
+  border-radius: var(--tf-radius-panel, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
   background: var(--tf-cell, #1d232e);
 }
 
@@ -322,7 +329,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--tf-font-title, clamp(28px, 5vmin, 112px));
+  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 14));
   font-weight: 700;
   color: var(--tf-muted, #a7b0bd);
 }
@@ -330,10 +337,15 @@
 .tf-hero-scrim {
   position: absolute;
   inset: 0;
+  /* Fallback (no color-mix): solid-to-clear left gradient. */
   background:
-    linear-gradient(90deg, var(--tf-bg, #0b0e13) 0%, transparent 62%),
-    linear-gradient(0deg, var(--tf-bg, #0b0e13) 0%, transparent 58%);
-  opacity: 0.92;
+    linear-gradient(90deg, var(--tf-bg, #0b0e13) 0%, transparent 72%),
+    linear-gradient(0deg, var(--tf-bg, #0b0e13) 0%, transparent 62%);
+  /* Enhanced: keep a mid-gradient floor under the text column so body
+     copy stays legible over bright artwork (doc 24). */
+  background:
+    linear-gradient(90deg, var(--tf-bg, #0b0e13) 0%, color-mix(in srgb, var(--tf-bg, #0b0e13) 78%, transparent) 48%, transparent 80%),
+    linear-gradient(0deg, var(--tf-bg, #0b0e13) 0%, color-mix(in srgb, var(--tf-bg, #0b0e13) 55%, transparent) 38%, transparent 68%);
 }
 
 .tf-hero-content {
@@ -342,65 +354,67 @@
   flex-direction: column;
   justify-content: flex-end;
   align-items: flex-start;
-  gap: 0.6em;
-  min-height: clamp(320px, 52vh, 560px);
-  padding: var(--tf-safe-block, 24px) var(--tf-safe-inline, 48px);
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
+  min-height: clamp(calc(var(--cadence, var(--tf-cadence, 4px)) * 80), 52vh, calc(var(--cadence, var(--tf-cadence, 4px)) * 140));
+  padding: var(--tf-safe-block, calc(var(--cadence, var(--tf-cadence, 4px)) * 6)) var(--tf-safe-inline, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
 }
 
 .tf-hero-badge {
-  padding: 0.15em 0.6em;
-  border-radius: var(--tf-radius-control, 6px);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
+  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
   background: var(--tf-accent, #5ea8ff);
   color: var(--tf-bg, #0b0e13);
-  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .tf-hero-title {
   margin: 0;
   max-width: 24ch;
-  font-size: var(--tf-font-title, clamp(28px, 5vmin, 112px));
+  font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 14));
   font-weight: 700;
   line-height: 1.1;
   color: var(--tf-text, #f2f4f7);
 }
 
-.tf-hero-meta { display: flex; flex-wrap: wrap; gap: 0.5em; }
+.tf-hero-meta { display: flex; flex-wrap: wrap; gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 3); }
 
 .tf-hero-chip {
-  padding: 0.2em 0.6em;
-  border: 1px solid var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-control, 6px);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-control, calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5));
   background: var(--tf-panel, #14181f);
   color: var(--tf-text, #f2f4f7);
-  font-size: var(--tf-font-meta, clamp(18px, 2.6vmin, 60px));
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .tf-hero-desc {
   margin: 0;
   max-width: 60ch;
-  font-size: var(--tf-font-body, clamp(20px, 3.2vmin, 72px));
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 9));
   line-height: 1.4;
   color: var(--tf-muted, #a7b0bd);
 }
 
-.tf-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 0.4em; }
+.tf-hero-actions { display: flex; flex-wrap: wrap; gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 3); margin-top: calc(var(--cadence, var(--tf-cadence, 4px)) * 3); }
 
 .tf-hero-dots {
   position: absolute;
-  right: var(--tf-safe-inline, 48px);
-  bottom: var(--tf-safe-block, 24px);
+  right: var(--tf-safe-inline, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
+  bottom: var(--tf-safe-block, calc(var(--cadence, var(--tf-cadence, 4px)) * 6));
   display: flex;
-  gap: 8px;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
 }
 
 .tf-hero-dot {
-  width: 10px;
-  height: 10px;
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5);
+  height: calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5);
   border-radius: 50%;
-  border: 2px solid var(--tf-text, #f2f4f7);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5) solid var(--tf-text, #f2f4f7);
   opacity: 0.6;
 }
 
@@ -414,7 +428,7 @@
 .tf-browse-home {
   display: flex;
   align-items: flex-start;
-  gap: var(--tf-space-gap, 16px);
+  gap: var(--tf-space-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
   min-height: 100%;
 }
 
@@ -431,6 +445,8 @@
 
 .tf-browse-shelves {
   display: grid;
-  gap: 28px;
-  margin-top: 28px;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 7);
+  margin-top: calc(var(--cadence, var(--tf-cadence, 4px)) * 7);
 }
+
+.tf-browse-shelves > * { min-width: 0; }

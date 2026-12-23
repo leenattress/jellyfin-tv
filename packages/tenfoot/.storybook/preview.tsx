@@ -19,7 +19,7 @@ const preview: Preview = {
   },
   decorators: [
     (Story) => (
-      <div className="tf-root" style={{ ...themeStyleVars(tenfootTheme), background: 'var(--tf-bg)', minHeight: '100vh', padding: 24 }}>
+      <div className="tf-root" style={{ ...themeStyleVars(tenfootTheme), background: 'var(--tf-bg)', minHeight: '100vh', padding: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 6)' }}>
         <Story />
       </div>
     ),

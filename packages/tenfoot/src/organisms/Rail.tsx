@@ -7,7 +7,7 @@ export interface RailItem {
   key: string;
   /** Visible label when expanded; always the accessible name. */
   label: string;
-  /** Icon node (24px box). Decorative: the label carries the name. */
+  /** Icon node (6x-cadence box). Decorative: the label carries the name. */
   icon?: ReactNode;
   /** Current section: left accent bar plus aria-current, never colour alone. */
   active?: boolean;

@@ -31,7 +31,7 @@ export const Disabled: Story = {
 
 export const Row: Story = {
   render: () => (
-    <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+    <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)', flexWrap: 'wrap' }}>
       <Button>Watch</Button>
       <Button variant="primary">Play</Button>
       <Button focused>More info</Button>

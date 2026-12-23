@@ -13,19 +13,19 @@ function Swatches({ theme, label }: { theme: TenfootTheme; label: string }) {
   return (
     <div>
       <h3 style={{ color: 'var(--tf-text)', fontFamily: 'var(--tf-font-family)' }}>{label}</h3>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)', flexWrap: 'wrap' }}>
         {entries.map(([name, value]) => (
           <div key={name} style={{ textAlign: 'center' }}>
             <div
               style={{
-                width: 72,
-                height: 48,
+                width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 18)',
+                height: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 12)',
                 background: value,
-                border: '1px solid var(--tf-border)',
+                border: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border)',
                 borderRadius: 6,
               }}
             />
-            <div style={{ color: 'var(--tf-muted)', fontSize: 12, fontFamily: 'var(--tf-font-family)', marginTop: 4 }}>
+            <div style={{ color: 'var(--tf-muted)', fontSize: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)' }}>
               {name}
               <br />
               {value}
@@ -33,7 +33,7 @@ function Swatches({ theme, label }: { theme: TenfootTheme; label: string }) {
           </div>
         ))}
       </div>
-      <div style={{ marginTop: 16, display: 'grid', gap: 6, fontFamily: 'var(--tf-font-family)' }}>
+      <div style={{ marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)', display: 'grid', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5)', fontFamily: 'var(--tf-font-family)' }}>
         <div style={{ fontSize: theme.type.title, color: theme.color.text }}>Title - focus must be unmissable</div>
         <div style={{ fontSize: theme.type.heading, color: theme.color.text }}>Heading</div>
         <div style={{ fontSize: theme.type.body, color: theme.color.text }}>Body text at the platform floor.</div>

@@ -1,0 +1,91 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as TokensStories from '../tokens.stories.js';
+
+<Meta title="Foundations/Cadence" />
+
+# Cadence (foundations)
+
+Every length in TenFoot is a multiple of one unit: **cadence**.
+
+- Token: `space.cadence`, emitted as `--tf-cadence` (alias `--cadence`)
+- Default: `clamp(3px, 0.37vmin, 8px)` - exactly **4px at a 1080p
+  reference**, scaling with the viewport so angular size survives
+  720p to 4K (docs 02, 24)
+- Usage: `calc(var(--cadence, var(--tf-cadence, 4px)) * N)` where N is
+  the count in cadence units. Fractional N is allowed for hairlines
+  (`* 0.25`) and offsets (`* 0.5`).
+
+## The scale, in cadence (at 1080p, cadence = 4px)
+
+| Role | Multiple | At 1080p |
+|---|---|---|
+| Hairline border | 0.25 | 1px |
+| Focus ring / card radius | 1 | 4px |
+| Control / panel radius | 2 | 8px |
+| Button padding Y / X | 3 / 6 | 12px / 24px |
+| Row gap | 5 | 20px |
+| Meta text | 7 | 28px (doc 02 floor) |
+| Body text | 9 | 36px |
+| Heading | 12 | 48px |
+| Title | 14 | 56px |
+| Safe inset inline / block | 24 / 13 | 96px / 52px |
+| Rail collapsed / expanded | 19 / 66 | 76px / 264px |
+
+Theme tokens in `tokens.ts` are already written this way; component
+styles in `tenfoot.css` / `focus/focus.css` contain no static lengths
+outside the cadence definition itself and var() fallbacks.
+
+<Canvas of={TokensStories.DefaultTheme} />
+
+## Changing cadence
+
+Change the unit, change the whole system's proportions at once:
+
+```tsx
+import { tenfootTheme, themeStyleVars } from 'tenfoot';
+
+// Denser UI: cadence still fluid, but clamp bounds tighter via a custom theme.
+const theme = {
+  ...tenfootTheme,
+  space: { ...tenfootTheme.space, cadence: 'clamp(2px, 0.3vmin, 6px)' },
+};
+
+<div className="tf-root" style={themeStyleVars(theme)}>...</div>
+```
+
+Consumers may also set `--cadence` directly in their own CSS on the
+root element; it wins over `--tf-cadence` in every component formula.
+
+## Do
+
+- Express every new length as a cadence multiple (padding, gap, radius,
+  heights, icon boxes, offsets, ring widths)
+  ([doc 24](../../../../docs/24-typography-of-tv.md) on proportional,
+  resolution-independent scales).
+- Keep the fluid `clamp(min, vmin factor, max)` shape when overriding:
+  cadence is a *viewport-relative* unit, which is what makes one token
+  set work from 720p to 4K ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Use `--cadence` in your own product CSS around TenFoot surfaces so
+  host chrome and library chrome share one rhythm.
+
+## Don't
+
+- Don't write static px/rem/em lengths in components or themes outside
+  the cadence definition. If a value needs a new size, pick (or justify)
+  a multiple first.
+- Don't hard-cap derived lengths: caps are what broke the old type
+  scale at 4K (doc 24 token audit). Let cadence fluidity carry scale.
+- Don't fork per-component units (a local `--pad: 13px`): a second unit
+  is a second rhythm, and drift between them is invisible until it is
+  everywhere.
+
+## Scope and limits
+
+- Lengths only. Durations stay in ms (motion token), opacity and
+  line-height stay unitless, percentages/`ch`/`vh` stay relative -
+  those are not static lengths, and cadence does not replace them.
+- The cadence *definition* contains static px bounds (3px/8px clamp
+  limits) by necessity: it is the one place the unit is anchored.
+- The host guide app's legacy stylesheet (`src/index.css` outside the
+  `--tf-*` vars) predates cadence and is being migrated surface by
+  surface as screens move onto TenFoot components.
