@@ -4,6 +4,13 @@
    (--tf-*, see tokens.ts themeStyleVars); fallbacks below mirror the
    default theme so components render correctly unthemed. */
 
+/* Apply to the app root element to adopt the theme font family.
+   The library never loads font files itself: host the chosen family
+   (see Foundations/Fonts docs) and name it in the theme font token. */
+.tf-root {
+  font-family: var(--tf-font-family, 'Inter', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif);
+}
+
 .tf-button {
   appearance: none;
   border: 1px solid var(--tf-border, #39424f);

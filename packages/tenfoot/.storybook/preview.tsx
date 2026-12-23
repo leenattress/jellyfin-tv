@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/react-vite';
+import './fonts.css';
 import '../src/tenfoot.css';
 import { themeStyleVars, tenfootTheme } from '../src/tokens.js';
 

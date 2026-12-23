@@ -1,8 +1,18 @@
 /* Flat TV guide: neutral greys, 1px borders, no decoration.
    Layout: shell fills viewport (100dvh), narrow header/footer,
    EPG grid flex-fills the rest. Sizing in vmin/vw clamps keeps
-   4:3 and 16:9 sane. Native font stack (no webfont download):
-   Roboto on Android TV, Segoe UI on Windows, system-ui elsewhere. */
+   4:3 and 16:9 sane. Font: Inter variable (TenFoot default choice,
+   docs/24), self-hosted latin subset in public/fonts; system stacks
+   fall back for glyphs outside the subset. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-optical-sizing: auto;
+  src: url("/fonts/inter-latin-var.woff2") format("woff2");
+}
+
 :root {
   --bg: #141414;
   --panel: #1c1c1c;
@@ -22,7 +32,7 @@ html, body, #root {
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--tf-font-family, "Inter", system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   font-variant-numeric: tabular-nums;
   overflow: hidden;
 }

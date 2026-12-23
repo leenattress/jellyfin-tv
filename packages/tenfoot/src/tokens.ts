@@ -30,6 +30,14 @@ export interface TenfootTheme {
     /** Destructive/now-line accent. */
     danger: string;
   };
+  font: {
+    /**
+     * Font family stack (docs 24). The library never loads font files
+     * itself (consumer controls hosting/CSP/budget); ship one family and
+     * set its stack here via `fontStacks` or a custom stack.
+     */
+    family: string;
+  };
   type: {
     /** Body text (docs 02/24: ~34px at 1080p, scaling with viewport - no hard caps that block 4K doubling). */
     body: string;
@@ -68,7 +76,27 @@ export interface TenfootTheme {
   };
 }
 
-/** Default theme: neutral near-black surfaces, blue accent (host app's current look). */
+/**
+ * Curated free/open-source 10-foot font stacks (all SIL OFL / Apache via
+ * Google Fonts). Pick one per deployment; do not load all three.
+ * - inter (TenFoot default): variable weights incl. 600, tabular figures
+ *   via font-feature-settings, distinct I/l/1 and O/0 glyphs, wide script
+ *   coverage.
+ * - roboto: Android TV/Google TV native feel (doc 24), 400/500/700.
+ * - atkinsonHyperlegible: low-vision legibility, but only 400/700 - no
+ *   true semibold, so 600 component weights synthesise badly; use
+ *   where accessibility outranks weight nuance and verify script coverage.
+ */
+export const fontStacks = {
+  inter: "'Inter', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+  roboto: "'Roboto', system-ui, 'Segoe UI', Arial, sans-serif",
+  atkinsonHyperlegible:
+    "'Atkinson Hyperlegible', 'Inter', system-ui, 'Segoe UI', Roboto, Arial, sans-serif",
+} as const;
+
+export type TenfootFontName = keyof typeof fontStacks;
+
+/** Default theme: neutral near-black surfaces, blue accent, Inter (host app's current look). */
 export const tenfootTheme: TenfootTheme = {
   color: {
     bg: '#0b0e13',
@@ -80,6 +108,9 @@ export const tenfootTheme: TenfootTheme = {
     muted: '#a7b0bd',
     accent: '#5ea8ff',
     danger: '#ff7070',
+  },
+  font: {
+    family: fontStacks.inter,
   },
   type: {
     body: 'clamp(20px, 3.2vmin, 72px)',
@@ -133,6 +164,7 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-muted': theme.color.muted,
     '--tf-accent': theme.color.accent,
     '--tf-danger': theme.color.danger,
+    '--tf-font-family': theme.font.family,
     '--tf-font-body': theme.type.body,
     '--tf-font-meta': theme.type.meta,
     '--tf-font-heading': theme.type.heading,

@@ -1,0 +1,134 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as FontsStories from './Fonts.stories.tsx';
+
+<Meta of={FontsStories} />
+
+# Fonts (foundations)
+
+TenFoot ships no font files and loads nothing from a CDN. The consuming
+app picks **one** family, hosts it (self-hosted subset recommended), and
+names it in the theme `font.family` token. Three curated free/open-source
+stacks are provided; **Inter is the TenFoot default**.
+
+## The three choices
+
+| Stack | Token | Weights | Pick it when |
+|---|---|---|---|
+| Inter | `fontStacks.inter` (**default**) | Variable 100-900, optical sizing, wide script coverage | Default for most deployments: semibold range components use, tabular figures, distinct I/l/1 and O/0 glyphs, large x-height |
+| Roboto | `fontStacks.roboto` | 400/500/700 static (variable elsewhere) | Android TV / Google TV native feel - Roboto is that platform's system face, optimised for legibility (doc 24) |
+| Atkinson Hyperlegible | `fontStacks.atkinsonHyperlegible` | 400/700 + italics only | Accessibility-first deployments for low-vision audiences; glyphs designed to be told apart |
+
+All three are free/open-source (Google Fonts, OFL/Apache family
+licences). Verify the exact licence file for your distribution channel.
+
+## Examples
+
+<Canvas of={FontsStories.AllThree} />
+
+<Canvas of={FontsStories.InterDefault} />
+
+<Canvas of={FontsStories.Roboto} />
+
+<Canvas of={FontsStories.AtkinsonHyperlegible} />
+
+## How to use one
+
+1. **Host the family.** Self-host a subset (latin plus every script you
+   ship) and declare it. Minimal Inter example (variable file, swap):
+
+```css
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-optical-sizing: auto;
+  src: url('/fonts/inter-latin-var.woff2') format('woff2');
+}
+```
+
+A Google Fonts `<link>` also works where network/CSP allow; it is not
+the library's place to force that choice on offline/LAN deployments
+([doc 24](../../../../docs/24-typography-of-tv.md), doc 05 budgets).
+
+2. **Name it in the theme** (or accept the Inter default):
+
+```tsx
+import { tenfootTheme, fontStacks, themeStyleVars } from 'tenfoot';
+
+const theme = { ...tenfootTheme, font: { family: fontStacks.roboto } };
+
+<div className="tf-root" style={themeStyleVars(theme)}>
+  {/* TenFoot surfaces */}
+</div>
+```
+
+`themeStyleVars` emits `--tf-font-family`; the `.tf-root` class applies
+it. Components inherit from there - never set font-family per component.
+
+3. **Verify glyphs** at TV sizes: I/l/1, O/0, rn/m, cl/d in the specimen
+above, plus your shipped scripts (doc 13 coverage). Tabular time
+readouts still need `font-variant-numeric: tabular-nums` (built into
+duration chips and hero meta); the family alone does not switch figures.
+
+## Do
+
+- Ship exactly one family, subsetted to shipped scripts and the weights
+  you use (400/500/600/700 covers every component today)
+  ([doc 24](../../../../docs/24-typography-of-tv.md), doc 05).
+- Keep the fallback stack after the hosted face: system-ui first for
+  instant first paint, then the other curated faces.
+- Default to Inter unless the deployment has a reason not to: it is the
+  only option here with a true semibold (600) that buttons, labels, and
+  focused states rely on, plus native tabular figures.
+- Choose Roboto when the product must feel native on Android
+  TV/Google TV (doc 24: Roboto is that platform's legibility-optimised
+  system face).
+- Choose Atkinson Hyperlegible when low-vision legibility is the
+  product requirement and the 400/700-only weight range is acceptable.
+
+## Don't
+
+- Don't load all three families "for choice": font loading is a budget
+  item on weak TV hardware, and mixed rendering makes QA meaningless
+  (docs 05, 24).
+- Don't use Atkinson Hyperlegible expecting 500/600: they will be
+  synthesised (faux) weights. Use 400/700 only, or pick Inter/Roboto.
+- Don't use thin weights (100-300) for UI text at any size (doc 24,
+  doc 02).
+- Don't set the family per component or per screen: one token, one
+  root, everywhere. Switching faces mid-session also destroys the
+  learned recognition of glyphs (doc 06 principle, applied).
+- Don't assume coverage: Atkinson is Latin-centred; Inter and Roboto
+  cover far more scripts. Check every shipped locale's glyphs before
+  choosing (doc 13).
+- Don't rely on a CDN `@import` inside library CSS: hosting, caching,
+  CSP, and offline behaviour belong to the consuming app.
+
+## Accessibility
+
+- Atkinson Hyperlegible exists for readers who struggle to distinguish
+  similar glyphs; where that audience is primary, it outranks weight
+  nuance (docs 15, 24).
+- Every stack here is sans-serif with distinguishable letters - the
+  doc 24 distance criteria. Decorative/display faces are out of scope
+  for UI text at any size (doc 24).
+- User text scaling still applies on top of any family: sizes are
+  relative/viewport-scaled tokens, layouts must survive 1.3x-2x
+  (docs 15, 24).
+
+## Theming
+
+The family is a token (`font.family` -> `--tf-font-family`), swappable
+without touching components, like colour or radius. Brand themes may
+name a commercial face the same way - the contract is one stack string
+with owned fallbacks.
+
+## Limits
+
+- No font files shipped: a consumer who hosts nothing gets the fallback
+  stack (system-ui etc.), which is legible but not the curated look.
+- Weights beyond 400-700 and italics beyond Atkinson's are consumer
+  hosting choices, not library guarantees.
+- Storybook loads all three families from Google Fonts for specimens
+  only; the shipped package contains no remote references.
