@@ -258,7 +258,7 @@
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
   border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   color: var(--tf-muted, #a7b0bd);
-  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
+  font-size: var(--tf-font-card-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 5));
   font-weight: 600;
   cursor: pointer;
   outline: none;
