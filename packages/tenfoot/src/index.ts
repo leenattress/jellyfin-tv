@@ -12,6 +12,8 @@ export { Rail } from './organisms/Rail.js';
 export type { RailProps, RailItem } from './organisms/Rail.js';
 export { Hero } from './organisms/Hero.js';
 export type { HeroProps } from './organisms/Hero.js';
+export { BrowseHome } from './templates/BrowseHome.js';
+export type { BrowseHomeProps, BrowseShelfData } from './templates/BrowseHome.js';
 export { FocusProvider } from './focus/FocusProvider.js';
 export type { FocusProviderProps } from './focus/FocusProvider.js';
 export { useFocusContext, useZoneId } from './focus/context.js';

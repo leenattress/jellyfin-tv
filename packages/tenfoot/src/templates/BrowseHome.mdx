@@ -1,0 +1,143 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as BrowseHomeStories from './BrowseHome.stories.tsx';
+
+<Meta of={BrowseHomeStories} />
+
+# BrowseHome (template)
+
+The standard TV home/browse layout assembled from the whole system:
+persistent Rail on the left edge, full-bleed Hero, then labelled
+Shelves of Cards inside SafeArea - one FocusProvider owning all of it.
+This is the universal home grammar observed across platforms and top
+apps ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)):
+edge rail + hero + shelves, title-led cells, one focused-details
+surface downstream.
+
+A template in atomic terms: layout and composition only, no data
+fetching, no routing, no state beyond focus. The consumer passes example
+data as props and owns every focus key.
+
+## When to use it
+
+- As the landing/browse surface of a TV product (home, library, hub).
+- As the base layout other pages inherit: replace shelves with a
+  details organism or a guide grid inside the same rail+safe-area frame.
+
+## When not to use it
+
+- Programme guides: the EPG has its own anatomy (time ruler, rows,
+  now-line, past screen) - see
+  [doc 12](../../../../docs/12-epg-design.md), not shelves.
+- Playback: fullscreen chrome replaces page layout entirely (doc 04).
+- Forms/settings: vertical lists and trapped dialogs, not horizontal
+  shelves (doc 08).
+
+## Usage
+
+```tsx
+import { BrowseHome, fontStacks } from 'tenfoot';
+
+<BrowseHome
+  railItems={[{ key: 'home', label: 'Home', active: true, icon: <HomeIcon /> }]}
+  onRailSelect={(key) => go(key)}
+  initialFocusKey="hero-play"
+  animateFocus
+  hero={{
+    title: 'The Long Voyage',
+    meta: ['2024', 'Drama', '2h 08m'],
+    artworkSrc: '/art/voyage-backdrop.jpg',
+    actions: <HeroActions />, // Focusables, consumer-owned keys
+  }}
+  shelves={[
+    {
+      title: 'Recently added',
+      cards: films.map(f => ({
+        focusKey: `film-${f.id}`,
+        title: f.title,
+        badge: f.isNew ? 'NEW' : undefined,
+        artworkSrc: f.poster,
+        style: { width: 150 },
+        onActivate: () => play(f.id),
+      })),
+    },
+  ]}
+/>
+```
+
+Wrap the app root in a themed element (`themeStyleVars(theme)` plus the
+`tf-root` class) so fonts and tokens cascade into the template (see
+Foundations/Fonts and MANIFESTO theming rules).
+
+## Examples
+
+<Canvas of={BrowseHomeStories.FullBrowse} />
+
+<Canvas of={BrowseHomeStories.StaticFocusRings} />
+
+<Canvas of={BrowseHomeStories.ShelvesOnly} />
+
+<Canvas of={BrowseHomeStories.EmptyShelves} />
+
+## Do
+
+- Keep the anatomy stable: rail always present, hero first, shelves in
+  a fixed order; spatial memory is how viewers re-find content
+  ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Give every shelf a label, one card geometry per shelf, badges in
+  fixed corners ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Let the hero art bleed but keep its text/actions inside SafeArea;
+  shelves follow below the hero gradient
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Own focus keys deliberately: unique, stable across renders, and
+  `initialFocusKey` on the surface's primary action, never on chrome
+  the user did not ask for ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Turn on `animateFocus` for browse surfaces so long arrow runs keep
+  the eye anchored to the travelling ring
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+
+## Don't
+
+- Don't fetch, route, or persist anything inside the template: props
+  in, callbacks out. Data logic swallowed by templates becomes
+  untestable ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
+- Don't put one geometry-breaking shelf (mixed ratios) into the stack;
+  visual inconsistency breaks shelf scanning
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't hide the rail, auto-rotate the hero under focus, or add
+  competing primary actions in the hero
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't shrink type to fit more shelves: trim shelves instead
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 24](../../../../docs/24-typography-of-tv.md)).
+- Don't nest a second FocusProvider inside shelves or hero actions:
+  one provider per surface, one focused element at all times
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+
+## Accessibility
+
+- Landmarks compose: rail is labelled nav, hero is a labelled section,
+  shelves are labelled regions, main column is `main`.
+- Screen-reader flow follows the same order sighted users scan:
+  nav, hero title/actions, then shelf label and cards.
+- Focus is visible at every step (static ring or tweened overlay) and
+  never lost when the rail expands or a shelf scrolls (docs 01, 15).
+
+## Theming
+
+Everything visual is tokens: surfaces, accent, type scale, font family
+stack, safe insets, gap, radius, focus ring. Re-skin by swapping the
+theme object at the root; the template itself never hardcodes values.
+
+## Limits
+
+- Example data only: recommendations, continue-watching windows, and
+  artwork pipelines are consumer concerns (docs 06, 09, 21).
+- The rail is sticky at the left of the scrolling column; long pages
+  rely on the column scrolling the window, not an inner scroller.
+- Details/focused-panel behaviour (what Enter opens) is consumer
+  routing: this template activates, it does not navigate.
+- No loading skeletons yet: shelves render emptyLabel states; the
+  shared States layer (skeleton rows) is a later organism.

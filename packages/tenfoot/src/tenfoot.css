@@ -409,3 +409,28 @@
   border-color: var(--tf-accent, #5ea8ff);
   opacity: 1;
 }
+
+/* BrowseHome (template): rail + scrolling main column. */
+.tf-browse-home {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tf-space-gap, 16px);
+  min-height: 100%;
+}
+
+.tf-browse-home .tf-rail {
+  position: sticky;
+  top: 0;
+  flex: 0 0 auto;
+}
+
+.tf-browse-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tf-browse-shelves {
+  display: grid;
+  gap: 28px;
+  margin-top: 28px;
+}
