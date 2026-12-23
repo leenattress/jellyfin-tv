@@ -78,12 +78,40 @@ for (const [genre, titles] of Object.entries(SEEDS)) {
       rating: s.rating?.average ?? undefined,
       genres: s.genres ?? [],
       status: s.status,
+      summary: s.summary
+        ? (() => {
+            const clean = s.summary.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            if (clean.length <= 300) return clean;
+            const cut = clean.slice(0, 300);
+            return cut.slice(0, cut.lastIndexOf(' ')) + '…';
+          })()
+        : undefined,
       artwork: file,
     });
     total++;
     console.log(`${genre}: ${s.name} (${s.premiered?.slice(0, 4) ?? '?'}) -> ${file}`);
   }
   out.shelves[genre] = entries;
+}
+
+// Hero backdrop: full-size original for the featured show only (the
+// 210px tile poster stretches too soft across a hero band).
+const HERO_ID = 49041; // Fallout
+const heroEntry = Object.values(out.shelves).flat().find(s => s.id === HERO_ID);
+if (heroEntry) {
+  const showRes = await fetch(`https://api.tvmaze.com/shows/${HERO_ID}`, {
+    headers: { 'User-Agent': 'tenfoot-media-fetch/1.0 (dev fixture builder)' },
+  });
+  const show = await showRes.json();
+  const original = show.image?.original;
+  if (original) {
+    await sleep(150);
+    const img = await fetch(original, { headers: { 'User-Agent': 'tenfoot-media-fetch/1.0 (dev fixture builder)' } });
+    if (img.ok) {
+      writeFileSync(join(postersDir, `${HERO_ID}-backdrop.jpg`), Buffer.from(await img.arrayBuffer()));
+      console.log(`backdrop: ${HERO_ID}-backdrop.jpg`);
+    }
+  }
 }
 
 writeFileSync(join(mediaDir, 'shows.json'), JSON.stringify(out, null, 2) + '\n');

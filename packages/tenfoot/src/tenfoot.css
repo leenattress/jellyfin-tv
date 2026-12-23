@@ -404,6 +404,10 @@
   font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
   line-height: 1.4;
   color: var(--tf-muted, #a7b0bd);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .tf-hero-actions { display: flex; flex-wrap: wrap; gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 3); margin-top: calc(var(--cadence, var(--tf-cadence, 4px)) * 3); }

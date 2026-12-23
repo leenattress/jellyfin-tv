@@ -44,6 +44,8 @@ interface ShowEntry {
   subtitle?: string;
   duration?: string;
   rating?: number;
+  genres?: string[];
+  summary?: string;
   artwork: string;
 }
 
@@ -56,6 +58,17 @@ const posterUrls = import.meta.glob<string>('../../media/posters/*.jpg', {
 function posterFor(id: number): string | undefined {
   const key = Object.keys(posterUrls).find(k => k.endsWith(`/${id}.jpg`));
   return key ? posterUrls[key] : undefined;
+}
+
+const backdropUrls = import.meta.glob<string>('../../media/posters/*-backdrop.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+function backdropFor(id: number): string | undefined {
+  const key = Object.keys(backdropUrls).find(k => k.endsWith(`/${id}-backdrop.jpg`));
+  return key ? backdropUrls[key] : undefined;
 }
 
 function toCard(show: ShowEntry, focusKey: string, log: (msg: string) => void, extra?: { progress?: number }) {
@@ -110,10 +123,10 @@ function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
 function HeroActions({ onAction }: { onAction?: (msg: string) => void }) {
   return (
     <>
-      <Focusable focusKey="hero-play" className="tf-button tf-focusable" data-variant="primary" neighbours={{ right: 'hero-more' }} onActivate={() => onAction?.('Playing The Long Voyage')}>
+      <Focusable focusKey="hero-play" className="tf-button tf-focusable" data-variant="primary" neighbours={{ right: 'hero-more' }} onActivate={() => onAction?.('Playing Fallout')}>
         Play
       </Focusable>
-      <Focusable focusKey="hero-more" className="tf-button tf-focusable" neighbours={{ left: 'hero-play' }} onActivate={() => onAction?.('More info: The Long Voyage')}>
+      <Focusable focusKey="hero-more" className="tf-button tf-focusable" neighbours={{ left: 'hero-play' }} onActivate={() => onAction?.('More info: Fallout')}>
         More info
       </Focusable>
     </>
@@ -123,6 +136,7 @@ function HeroActions({ onAction }: { onAction?: (msg: string) => void }) {
 function BrowseDemo({ withHero = true, animate = true }: { withHero?: boolean; animate?: boolean }) {
   const [log, setLog] = useState<string[]>([]);
   const note = (msg: string) => setLog(prev => [...prev.slice(-2), msg]);
+  const heroShow = findShow(49041); // Fallout (TVmaze) - hero from the same local fixture
   return (
     <div>
       <BrowseHome
@@ -130,12 +144,12 @@ function BrowseDemo({ withHero = true, animate = true }: { withHero?: boolean; a
         onRailSelect={key => note(`Rail: ${key}`)}
         initialFocusKey="hero-play"
         animateFocus={animate}
-        hero={withHero ? {
-          title: 'The Long Voyage',
-          meta: ['2024', 'Drama', '2h 08m', 'PG-13'],
-          description: 'A cartographer charts a coastline that should not exist, and crews keep vanishing from her maps.',
+        hero={withHero && heroShow ? {
+          title: heroShow.title,
+          meta: [heroShow.subtitle, ...(heroShow.genres ?? []).slice(0, 2), heroShow.duration].filter(Boolean) as string[],
+          description: heroShow.summary,
           badge: 'NEW',
-          artworkSrc: 'https://picsum.photos/seed/hero-voyage/1600/900',
+          artworkSrc: backdropFor(heroShow.id) ?? posterFor(heroShow.id),
           actions: <HeroActions onAction={note} />,
           pages: 4,
           activePage: 0,
