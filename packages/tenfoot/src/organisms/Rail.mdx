@@ -1,0 +1,116 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as RailStories from './Rail.stories.tsx';
+
+<Meta of={RailStories} />
+
+# Rail (organism)
+
+Persistent navigation pinned to one edge of the screen: collapsed to
+icons, expanding to labelled items while focus or hover is inside it.
+This is the stable anatomy every major TV home screen shares
+([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)):
+the viewer always knows where the exits are, and Back/focus can always
+return here.
+
+## When to use it
+
+- As the permanent navigation chrome of a browse/home surface: Home,
+  Guide, Search, Library, Settings.
+- When destinations must be reachable from anywhere in at most a few
+  presses, every time, without hunting for a menu button.
+
+## When not to use it
+
+- As a transient menu or drawer: a rail that appears and disappears is
+  hidden navigation, which TV users cannot discover. Persistent means
+  persistent ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- For in-surface actions (Play, filter chips): those belong to the
+  content area, not the rail.
+- With more destinations than fit comfortably: if items overflow, the
+  IA is wrong first. Flatten destinations instead of scrolling the rail.
+
+## Usage
+
+```tsx
+import { FocusProvider, Rail } from 'tenfoot';
+
+<FocusProvider initialFocusKey="rail-home">
+  <Rail
+    onSelect={(key) => go(key)}
+    items={[
+      { key: 'home', label: 'Home', icon: <HomeIcon />, active: true },
+      { key: 'guide', label: 'Guide', icon: <GuideIcon /> },
+      { key: 'search', label: 'Search', icon: <SearchIcon /> },
+    ]}
+  />
+</FocusProvider>
+```
+
+Expansion is uncontrolled by default (expands while focus or hover is
+inside); pass `expanded` to control it. Item focus keys are
+`rail-<key>`. The `active` item gets a left accent bar and
+`aria-current="page"`.
+
+## Examples
+
+<Canvas of={RailStories.CollapsedAndExpand} />
+
+<Canvas of={RailStories.ExpandedFixed} />
+
+<Canvas of={RailStories.ActiveAndDisabled} />
+
+## Do
+
+- Keep the rail persistent and always focusable; never hide it behind a
+  menu button ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Collapse to icons, expand on focus/hover, with labels appearing only
+  in the expanded state (the Netflix pattern, doc 11).
+- Mark the current destination with shape plus colour (accent bar) and
+  `aria-current`, never colour alone
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+- Keep destinations few (roughly 4-7) and labels short; at 10 feet the
+  rail is re-found by spatial memory, not read
+  ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
+- Give the focused item the standard thick ring; the expansion must
+  never steal or drop focus (doc 01).
+
+## Don't
+
+- Don't use a top bar *and* a rail on the same surface: pick one chrome
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't put content actions, account info, or clocks in the rail; it is
+  navigation only.
+- Don't rely on hover for access: pointer hover may preview expansion,
+  but arrows alone must expand and operate the rail.
+- Don't let the expanded rail cover the focused content without
+  dimming or shifting it deliberately; illegible ghosting behind a
+  scrim is a known failure (doc 11).
+- Don't mirror the rail by hand for RTL: verify the whole layout under
+  RTL (doc 13) and let direction handling stay in one place
+  ([doc 13](../../../../docs/13-localisation-and-rtl.md)).
+
+## Accessibility
+
+- The rail is a labelled `nav` region; each item is a button with its
+  label as accessible name, active item announced via `aria-current`.
+- Icons are decorative (`aria-hidden`); labels remain in the
+  accessibility tree even while visually collapsed.
+- Disabled items are static text (no focus entry), so arrow travel
+  counts stay predictable.
+
+## Theming
+
+Width (collapsed/expanded), item surface, active bar, muted/active text
+colours, radius, and focus ring all come from tokens. Icon colour
+follows item state (`currentColor`).
+
+## Limits
+
+- Left edge only: top-bar chrome is a different organism, not a Rail
+  variant.
+- No badges/counts on items yet (e.g. "3 new"): add as consumer-rendered
+  `icon` content if needed, but keep them shape-coded, not colour-only.
+- Expansion animation is width-only; content under the rail must be
+  laid out to tolerate either width (overlay by design, or reserve the
+  expanded width).

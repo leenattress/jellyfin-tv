@@ -212,3 +212,191 @@
   color: var(--tf-muted, #a7b0bd);
   font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
 }
+
+/* Rail (organism): persistent edge navigation. Collapsed icons expand
+   to labels while focus or hover is inside (docs/11). */
+.tf-rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-gap, 16px);
+  width: 76px;
+  padding: 12px 10px;
+  border-radius: var(--tf-radius-panel, 8px);
+  background: var(--tf-panel, #14181f);
+  transition: width var(--tf-motion-fast, 120ms) ease;
+}
+
+.tf-rail[data-expanded='true'] { width: 264px; }
+
+.tf-rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border-radius: var(--tf-radius-control, 6px);
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--tf-motion-fast, 120ms) ease, color var(--tf-motion-fast, 120ms) ease;
+}
+
+.tf-rail-item[data-focused='true'] {
+  background: var(--tf-cell, #1d232e);
+  color: var(--tf-text, #f2f4f7);
+  outline: var(--tf-focus-ring-width, 4px) solid var(--tf-focus-ring-color, #5ea8ff);
+  outline-offset: 2px;
+}
+
+.tf-rail-item--active { color: var(--tf-text, #f2f4f7); }
+.tf-rail-item--disabled { opacity: 0.45; cursor: default; }
+
+.tf-rail-active-bar {
+  position: absolute;
+  left: -10px;
+  top: 20%;
+  bottom: 20%;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--tf-accent, #5ea8ff);
+}
+
+.tf-rail-icon {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+.tf-rail-icon svg { width: 100%; height: 100%; }
+
+.tf-rail-label {
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity var(--tf-motion-fast, 120ms) ease;
+}
+
+.tf-rail:not([data-expanded='true']) .tf-rail-item { justify-content: center; }
+.tf-rail:not([data-expanded='true']) .tf-rail-label {
+  opacity: 0;
+  visibility: hidden;
+  width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-rail, .tf-rail-label, .tf-rail-item { transition: none; }
+}
+
+/* Hero (organism): full-bleed billboard. Artwork bleeds edge to edge;
+   text and actions stay inside safe insets (docs/02, docs/11). */
+.tf-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tf-radius-panel, 8px);
+  background: var(--tf-cell, #1d232e);
+}
+
+.tf-hero-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.tf-hero-art--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--tf-font-title, clamp(22px, 3.4vmin, 40px));
+  font-weight: 700;
+  color: var(--tf-muted, #a7b0bd);
+}
+
+.tf-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--tf-bg, #0b0e13) 0%, transparent 62%),
+    linear-gradient(0deg, var(--tf-bg, #0b0e13) 0%, transparent 58%);
+  opacity: 0.92;
+}
+
+.tf-hero-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 0.6em;
+  min-height: clamp(320px, 52vh, 560px);
+  padding: var(--tf-safe-block, 24px) var(--tf-safe-inline, 48px);
+}
+
+.tf-hero-badge {
+  padding: 0.15em 0.6em;
+  border-radius: var(--tf-radius-control, 6px);
+  background: var(--tf-accent, #5ea8ff);
+  color: var(--tf-bg, #0b0e13);
+  font-size: var(--tf-font-meta, clamp(13px, 1.8vmin, 20px));
+  font-weight: 700;
+}
+
+.tf-hero-title {
+  margin: 0;
+  max-width: 24ch;
+  font-size: var(--tf-font-title, clamp(22px, 3.4vmin, 40px));
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--tf-text, #f2f4f7);
+}
+
+.tf-hero-meta { display: flex; flex-wrap: wrap; gap: 0.5em; }
+
+.tf-hero-chip {
+  padding: 0.2em 0.6em;
+  border: 1px solid var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-control, 6px);
+  background: var(--tf-panel, #14181f);
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-meta, clamp(13px, 1.8vmin, 20px));
+  font-weight: 600;
+}
+
+.tf-hero-desc {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--tf-font-body, clamp(16px, 2.2vmin, 24px));
+  line-height: 1.4;
+  color: var(--tf-muted, #a7b0bd);
+}
+
+.tf-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 0.4em; }
+
+.tf-hero-dots {
+  position: absolute;
+  right: var(--tf-safe-inline, 48px);
+  bottom: var(--tf-safe-block, 24px);
+  display: flex;
+  gap: 8px;
+}
+
+.tf-hero-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--tf-text, #f2f4f7);
+  opacity: 0.6;
+}
+
+.tf-hero-dot--active {
+  background: var(--tf-accent, #5ea8ff);
+  border-color: var(--tf-accent, #5ea8ff);
+  opacity: 1;
+}

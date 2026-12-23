@@ -1,0 +1,131 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as HeroStories from './Hero.stories.tsx';
+
+<Meta of={HeroStories} />
+
+# Hero (organism)
+
+The full-bleed billboard at the top of a browse surface: artwork edge
+to edge, with title, meta chips, a short description, and one primary
+action row over a scrim, all kept inside safe insets. Shelves overlap
+the hero gradient rather than starting below a hard edge
+([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
+[doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+
+## When to use it
+
+- The top of a home/browse surface, promoting the featured or
+  currently-focused title (static hero, or the focused item's backdrop
+  in browse-as-you-move surfaces).
+- Spotlight moments: new arrivals, premieres, one promoted item.
+
+## When not to use it
+
+- Inside shelves or grids: a hero per row destroys density (doc 11).
+- As a details page: details carry full metadata and episode lists;
+  the hero is a billboard, not a record page (doc 06).
+- When no representative artwork exists and none can be licensed:
+  use the fallback panel or skip the hero entirely rather than fake
+  imagery ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+
+## Usage
+
+```tsx
+import { FocusProvider, Hero, Focusable } from 'tenfoot';
+
+<FocusProvider initialFocusKey="hero-play">
+  <Hero
+    title="The Long Voyage"
+    meta={['2024', 'Drama', '2h 08m']}
+    badge="NEW"
+    description="A cartographer charts a coastline that should not exist."
+    artworkSrc="/art/voyage-backdrop.jpg"
+    pages={4}
+    activePage={0}
+    actions={(
+      <>
+        <Focusable focusKey="hero-play" className="tf-button tf-focusable" data-variant="primary">
+          Play
+        </Focusable>
+        <Focusable focusKey="hero-more" className="tf-button tf-focusable">
+          More info
+        </Focusable>
+      </>
+    )}
+  />
+</FocusProvider>
+```
+
+Actions must be focus-engine citizens (`Focusable`, styled with the
+button classes or equivalent) so arrows reach them; a plain DOM button
+is invisible to spatial navigation. Declare `neighbours` between
+actions when geometry is ambiguous.
+
+## Examples
+
+<Canvas of={HeroStories.WithActions} />
+
+<Canvas of={HeroStories.CarouselDots} />
+
+<Canvas of={HeroStories.NoArtworkFallback} />
+
+## Do
+
+- Let artwork bleed edge to edge, but keep every word and action inside
+  the safe insets ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Use exactly one primary action (Play/Watch) plus at most secondary
+  info actions; the hero answers "watch this?" in one glance
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
+  [doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
+- Keep meta to a short chip row (year, genre, duration, rating) and the
+  description to one or two lines at floor type sizes
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Put the scrim behind text always; never set body text directly over
+  busy artwork ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Show carousel position with dots when the hero rotates, and announce
+  it (`Page X of Y`) for screen readers
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+
+## Don't
+
+- Don't shrink hero text to fit more copy: trim the copy instead
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Don't stack a second hero, a shelf of equal visual weight, and a
+  modal on one screen: one billboard per surface.
+- Don't change a title's hero artwork casually between sessions;
+  recognisability is the point of the image
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Don't use artwork that misrepresents the content (clickbait framing
+  wins starts and loses satisfaction)
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Don't auto-rotate heroes without a visible position indicator and a
+  way for focus to pause rotation; rotation while focused steals the
+  ground under the cursor ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+
+## Accessibility
+
+- The section is labelled by its title; artwork is decorative by
+  default (`alt=""` unless `artworkAlt` is given), because the title
+  text carries the name.
+- Carousel dots are `role="img"` with "Page X of Y"; they are
+  indicators, not controls, and never receive focus.
+- Text sits on the scrim at body contrast targets; verify against the
+  brightest artwork, not the average.
+
+## Theming
+
+Scrim colours derive from `--tf-bg`; chips, badge, type sizes, safe
+insets, and corner radius are tokens. A theme re-skins the hero by
+tokens alone.
+
+## Limits
+
+- No auto-rotation, parallax, or trailer playback: rotation logic and
+  timing belong to the consumer surface (see doc 11 for the patterns,
+  and doc 05 for animation budgets on weak hardware).
+- No episode/series variants: series heroes pass their next-episode
+  title and meta as ordinary props.
+- Bottom gradient is tuned for shelves overlapping below; a hero used
+  mid-page must be checked against whatever follows it.
