@@ -73,10 +73,12 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
   const ringInitRef = useRef(false);
   const ringRafRef = useRef(0);
   const ringSettleRef = useRef(0);
+  const revealRafRef = useRef(0);
 
   // Cancel any pending ring measurement on unmount.
   useEffect(() => () => {
     cancelAnimationFrame(ringRafRef.current);
+    cancelAnimationFrame(revealRafRef.current);
     clearTimeout(ringSettleRef.current);
   }, []);
 
@@ -104,6 +106,42 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
   }, []);
 
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Scroll the window (nearest) so the focused element is visible.
+  // Shelf cards are excluded: Shelf owns its track + vertical reveal
+  // for its elements; everything else (hero actions, rail, plain
+  // focusables) is revealed here. Margin derives from the ring
+  // expansion (1.5 cadence) x4 = 6 cadence breathing room.
+  const revealInWindow = useCallback((el: HTMLElement) => {
+    if (el.closest('.tf-shelf-viewport')) return;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0 && r.height === 0) return;
+    const expanded = measureEl(el);
+    const margin = expanded ? ((expanded.w - r.width) / 2) * 4 : 0;
+    const behavior: ScrollBehavior = reducedMotion() ? 'auto' : 'smooth';
+    // Region-top reveal (Hero): when focus lands inside a region marked
+    // data-tf-reveal="top", align the whole region top into view, not
+    // just the focused control - the hero billboard must read as one
+    // surface when its CTA takes focus.
+    const region = el.closest('[data-tf-reveal="top"]');
+    if (region) {
+      const rr = region.getBoundingClientRect();
+      if (rr.top < margin || rr.bottom > window.innerHeight - margin) {
+        window.scrollBy({ top: rr.top - margin, behavior });
+      }
+      return;
+    }
+    if (r.top < margin) {
+      window.scrollBy({ top: r.top - margin, behavior });
+    } else if (r.bottom > window.innerHeight - margin) {
+      window.scrollBy({ top: r.bottom - window.innerHeight + margin, behavior });
+    }
+    if (r.left < margin) {
+      window.scrollBy({ left: r.left - margin, behavior });
+    } else if (r.right > window.innerWidth - margin) {
+      window.scrollBy({ left: r.right - window.innerWidth + margin, behavior });
+    }
+  }, [measureEl]);
 
   // Keep the ring glued to the focused element across scroll/resize
   // without tweening (snap), then re-enable tweening next frame.
@@ -159,6 +197,15 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
     if (key) {
       const el = registryRef.current.get(key)?.el;
       try { el?.focus({ preventScroll: true }); } catch { /* element may be detached */ }
+      // Reveal in window next frame (post-commit layout), coalesced so
+      // rapid arrow runs scroll once to the settled target. Guarded by
+      // focusedRef so a stale frame never scrolls back to old focus.
+      cancelAnimationFrame(revealRafRef.current);
+      revealRafRef.current = requestAnimationFrame(() => {
+        if (focusedRef.current !== key) return;
+        const target = registryRef.current.get(key)?.el;
+        if (target) revealInWindow(target);
+      });
       // Animated ring follows focus, measured next frame (post-commit):
       // focus changes can trigger layout shifts (rail expansion, shelf
       // scrolling) that a synchronous measure would miss. First placement
@@ -187,7 +234,7 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
         ringSettleRef.current = setTimeout(() => measureFor(key), 260);
       }
     }
-  }, [measureEl]);
+  }, [measureEl, revealInWindow]);
 
   const focusKey = useCallback((key: string) => {
     if (registryRef.current.has(key)) applyFocus(key);

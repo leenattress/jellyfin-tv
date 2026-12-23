@@ -47,7 +47,7 @@ export function Hero({
 }: HeroProps) {
   const TitleTag = titleAs;
   return (
-    <section className="tf-hero" style={style} aria-label={title}>
+    <section className="tf-hero" style={style} aria-label={title} data-tf-reveal="top">
       {artworkSrc ? (
         <img className="tf-hero-art" src={artworkSrc} alt={artworkAlt} loading="eager" decoding="async" draggable={false} />
       ) : (

@@ -145,9 +145,10 @@ reach the button behind the panel, and closing restores focus to *Open panel*.
 
 ## Limits and honest gaps
 
-- Rects are measured fresh at keypress time, so scrolling/resizing is safe; but
-  there is no scroll-into-view management yet - hosts should ensure the focused
-  element is visible (e.g. `scrollIntoView` on focus in long lists).
+- Rects are measured fresh at keypress time, so scrolling/resizing is safe.
+  On every focus change the provider reveals the focused element in the
+  window (nearest-edge scroll, coalesced across rapid arrow runs), except
+  elements inside a Shelf viewport, where Shelf owns track scrolling.
 - Wrap-around is opt-in per provider (`wrap`); the default stops at edges.
 - Screen-reader announcements depend on DOM focus sync, which the provider does
   (`el.focus()`), but rich ARIA labelling stays the consumer's job (research
