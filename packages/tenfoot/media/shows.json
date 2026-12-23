@@ -1,0 +1,402 @@
+{
+  "source": "TVmaze",
+  "licence": "CC BY-SA 4.0",
+  "attribution": "https://www.tvmaze.com",
+  "shelves": {
+    "Sci-Fi": [
+      {
+        "id": 44933,
+        "title": "Severance",
+        "subtitle": "2022",
+        "premiered": "2022-02-18",
+        "duration": "49m",
+        "rating": 7.7,
+        "genres": [
+          "Drama",
+          "Science-Fiction",
+          "Mystery"
+        ],
+        "status": "Running",
+        "artwork": "44933.jpg"
+      },
+      {
+        "id": 17861,
+        "title": "Dark",
+        "subtitle": "2017",
+        "premiered": "2017-12-01",
+        "duration": "56m",
+        "rating": 8.2,
+        "genres": [
+          "Drama",
+          "Science-Fiction",
+          "Supernatural"
+        ],
+        "status": "Ended",
+        "artwork": "17861.jpg"
+      },
+      {
+        "id": 1371,
+        "title": "Westworld",
+        "subtitle": "2016",
+        "premiered": "2016-10-02",
+        "duration": "1h 3m",
+        "rating": 8.2,
+        "genres": [
+          "Drama",
+          "Science-Fiction",
+          "Western"
+        ],
+        "status": "Ended",
+        "artwork": "1371.jpg"
+      },
+      {
+        "id": 49041,
+        "title": "Fallout",
+        "subtitle": "2024",
+        "premiered": "2024-04-10",
+        "duration": "57m",
+        "rating": 7.9,
+        "genres": [
+          "Drama",
+          "Action",
+          "Science-Fiction"
+        ],
+        "status": "Running",
+        "artwork": "49041.jpg"
+      },
+      {
+        "id": 38052,
+        "title": "Silo",
+        "subtitle": "2023",
+        "premiered": "2023-05-05",
+        "duration": "51m",
+        "rating": 8,
+        "genres": [
+          "Drama",
+          "Science-Fiction",
+          "Mystery"
+        ],
+        "status": "Running",
+        "artwork": "38052.jpg"
+      },
+      {
+        "id": 35951,
+        "title": "Foundation",
+        "subtitle": "2021",
+        "premiered": "2021-09-24",
+        "duration": "53m",
+        "rating": 7.6,
+        "genres": [
+          "Drama",
+          "Science-Fiction",
+          "Mystery"
+        ],
+        "status": "Running",
+        "artwork": "35951.jpg"
+      },
+      {
+        "id": 41414,
+        "title": "For All Mankind",
+        "subtitle": "2019",
+        "premiered": "2019-11-01",
+        "duration": "59m",
+        "rating": 7.4,
+        "genres": [
+          "Drama",
+          "Science-Fiction"
+        ],
+        "status": "Running",
+        "artwork": "41414.jpg"
+      },
+      {
+        "id": 53277,
+        "title": "3 Body Problem",
+        "subtitle": "2024",
+        "premiered": "2024-03-21",
+        "duration": "55m",
+        "rating": 7.6,
+        "genres": [
+          "Drama",
+          "Science-Fiction",
+          "Thriller"
+        ],
+        "status": "Running",
+        "artwork": "53277.jpg"
+      },
+      {
+        "id": 36947,
+        "title": "Resident Alien",
+        "subtitle": "2021",
+        "premiered": "2021-01-27",
+        "duration": "1h 0m",
+        "rating": 7.8,
+        "genres": [
+          "Drama",
+          "Comedy",
+          "Science-Fiction"
+        ],
+        "status": "Ended",
+        "artwork": "36947.jpg"
+      },
+      {
+        "id": 1825,
+        "title": "The Expanse",
+        "subtitle": "2015",
+        "premiered": "2015-12-14",
+        "duration": "55m",
+        "rating": 8.7,
+        "genres": [
+          "Science-Fiction",
+          "Thriller",
+          "Mystery"
+        ],
+        "status": "Ended",
+        "artwork": "1825.jpg"
+      }
+    ],
+    "Action": [
+      {
+        "id": 43031,
+        "title": "Reacher",
+        "subtitle": "2022",
+        "premiered": "2022-02-04",
+        "duration": "48m",
+        "rating": 8.1,
+        "genres": [
+          "Drama",
+          "Action",
+          "Thriller"
+        ],
+        "status": "Running",
+        "artwork": "43031.jpg"
+      },
+      {
+        "id": 15299,
+        "title": "The Boys",
+        "subtitle": "2019",
+        "premiered": "2019-07-26",
+        "duration": "1h 3m",
+        "rating": 8.3,
+        "genres": [
+          "Action",
+          "Fantasy",
+          "Adult"
+        ],
+        "status": "Ended",
+        "artwork": "15299.jpg"
+      },
+      {
+        "id": 5079,
+        "title": "Tom Clancy's Jack Ryan",
+        "subtitle": "2018",
+        "premiered": "2018-08-31",
+        "duration": "51m",
+        "rating": 7.9,
+        "genres": [
+          "Drama",
+          "Action",
+          "Espionage"
+        ],
+        "status": "Ended",
+        "artwork": "5079.jpg"
+      },
+      {
+        "id": 45039,
+        "title": "Slow Horses",
+        "subtitle": "2022",
+        "premiered": "2022-04-01",
+        "duration": "46m",
+        "rating": 8.1,
+        "genres": [
+          "Drama",
+          "Thriller",
+          "Espionage"
+        ],
+        "status": "Running",
+        "artwork": "45039.jpg"
+      },
+      {
+        "id": 60522,
+        "title": "The Recruit",
+        "subtitle": "2022",
+        "premiered": "2022-12-16",
+        "duration": "54m",
+        "rating": 7.7,
+        "genres": [
+          "Action",
+          "Thriller",
+          "Espionage"
+        ],
+        "status": "Ended",
+        "artwork": "60522.jpg"
+      },
+      {
+        "id": 30960,
+        "title": "Cobra Kai",
+        "subtitle": "2018",
+        "premiered": "2018-05-02",
+        "duration": "35m",
+        "rating": 7.2,
+        "genres": [
+          "Drama",
+          "Comedy",
+          "Action"
+        ],
+        "status": "Ended",
+        "artwork": "30960.jpg"
+      },
+      {
+        "id": 20651,
+        "title": "Warrior",
+        "subtitle": "2019",
+        "premiered": "2019-04-05",
+        "duration": "55m",
+        "rating": 8,
+        "genres": [
+          "Drama",
+          "Action",
+          "Crime"
+        ],
+        "status": "Ended",
+        "artwork": "20651.jpg"
+      },
+      {
+        "id": 63234,
+        "title": "Daredevil: Born Again",
+        "subtitle": "2025",
+        "premiered": "2025-03-04",
+        "duration": "48m",
+        "rating": 7.5,
+        "genres": [
+          "Drama",
+          "Action",
+          "Science-Fiction"
+        ],
+        "status": "Running",
+        "artwork": "63234.jpg"
+      }
+    ],
+    "Horror": [
+      {
+        "id": 29191,
+        "title": "The Haunting of Hill House",
+        "subtitle": "2018",
+        "premiered": "2018-10-12",
+        "duration": "58m",
+        "rating": 8.3,
+        "genres": [
+          "Drama",
+          "Horror",
+          "Mystery"
+        ],
+        "status": "Ended",
+        "artwork": "29191.jpg"
+      },
+      {
+        "id": 53647,
+        "title": "Wednesday",
+        "subtitle": "2022",
+        "premiered": "2022-11-23",
+        "duration": "54m",
+        "rating": 7.9,
+        "genres": [
+          "Comedy",
+          "Mystery",
+          "Supernatural"
+        ],
+        "status": "Running",
+        "artwork": "53647.jpg"
+      },
+      {
+        "id": 36672,
+        "title": "Yellowjackets",
+        "subtitle": "2021",
+        "premiered": "2021-11-14",
+        "duration": "58m",
+        "rating": 6.9,
+        "genres": [
+          "Drama",
+          "Horror",
+          "Supernatural"
+        ],
+        "status": "Running",
+        "artwork": "36672.jpg"
+      },
+      {
+        "id": 54723,
+        "title": "FROM",
+        "subtitle": "2022",
+        "premiered": "2022-02-20",
+        "duration": "51m",
+        "rating": 7.8,
+        "genres": [
+          "Drama",
+          "Horror",
+          "Science-Fiction"
+        ],
+        "status": "Running",
+        "artwork": "54723.jpg"
+      },
+      {
+        "id": 40357,
+        "title": "Evil",
+        "subtitle": "2019",
+        "premiered": "2019-09-26",
+        "duration": "54m",
+        "rating": 7.3,
+        "genres": [
+          "Drama",
+          "Thriller",
+          "Supernatural"
+        ],
+        "status": "Ended",
+        "artwork": "40357.jpg"
+      },
+      {
+        "id": 73,
+        "title": "The Walking Dead",
+        "subtitle": "2010",
+        "premiered": "2010-10-31",
+        "duration": "1h 2m",
+        "rating": 7.9,
+        "genres": [
+          "Drama",
+          "Action",
+          "Horror"
+        ],
+        "status": "Ended",
+        "artwork": "73.jpg"
+      },
+      {
+        "id": 30,
+        "title": "American Horror Story",
+        "subtitle": "2011",
+        "premiered": "2011-10-05",
+        "duration": "59m",
+        "rating": 7.4,
+        "genres": [
+          "Drama",
+          "Horror",
+          "Thriller"
+        ],
+        "status": "Running",
+        "artwork": "30.jpg"
+      },
+      {
+        "id": 37883,
+        "title": "Locke & Key",
+        "subtitle": "2020",
+        "premiered": "2020-02-07",
+        "duration": "46m",
+        "rating": 7.3,
+        "genres": [
+          "Drama",
+          "Fantasy",
+          "Mystery"
+        ],
+        "status": "Ended",
+        "artwork": "37883.jpg"
+      }
+    ]
+  }
+}

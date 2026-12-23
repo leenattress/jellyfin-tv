@@ -33,75 +33,76 @@ const RAIL: RailItem[] = [
   { key: 'settings', label: 'Settings', icon: <Icon><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></Icon> },
 ];
 
-interface FilmEntry {
+// Example data: real TVmaze shows fetched into packages/tenfoot/media/
+// by scripts/fetch-media.mjs (shows.json + local posters). TVmaze data
+// is CC BY-SA 4.0 - attribution in the demo footer below.
+import mediaData from '../../media/shows.json';
+
+interface ShowEntry {
+  id: number;
   title: string;
-  subtitle: string;
-  seed?: string;
+  subtitle?: string;
   duration?: string;
-  badge?: string;
-  artwork?: string;
+  rating?: number;
+  artwork: string;
 }
 
-// Example data. The Expanse entry is real TVmaze data (show 1825,
-// fetched from api.tvmaze.com): name/title, premiered year as subtitle,
-// medium_portrait artwork, averageRuntime as duration chip. TVmaze data
-// is CC BY-SA 4.0 - attribution in the demo footer below.
-const FILMS: FilmEntry[] = [
-  { title: 'The Long Voyage', subtitle: '2024', seed: 'voyage', duration: '2h 08m', badge: 'NEW' },
-  {
-    title: 'The Expanse',
-    subtitle: '2015',
-    duration: '55m',
-    artwork: 'https://static.tvmaze.com/uploads/images/medium_portrait/445/1114081.jpg',
-  },
-  { title: 'The Absolutely Tremendous Voyage of the Cartographer Who Charted the Unchartable Coast', subtitle: '2024', seed: 'longvoyage' },
-  { title: 'Harbour Lights', subtitle: '2025', seed: 'harbour', duration: '1h 42m' },
-  { title: 'Iron Meadow', subtitle: '2022', seed: 'meadow' },
-  { title: 'Paper Moon Diner', subtitle: '2024', seed: 'diner', duration: '1h 35m' },
-  { title: 'Glass Orchard', subtitle: '2023', seed: 'orchard' },
-  { title: 'Winter Signal', subtitle: '2025', seed: 'signal' },
-  { title: 'Copper Canyon', subtitle: '2021', seed: 'canyon' },
-];
+const posterUrls = import.meta.glob<string>('../../media/posters/*.jpg', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
 
-const poster = (seed: string) => `https://picsum.photos/seed/${seed}/400/600`;
+function posterFor(id: number): string | undefined {
+  const key = Object.keys(posterUrls).find(k => k.endsWith(`/${id}.jpg`));
+  return key ? posterUrls[key] : undefined;
+}
+
+function toCard(show: ShowEntry, focusKey: string, log: (msg: string) => void, extra?: { progress?: number }) {
+  return {
+    focusKey,
+    title: show.title,
+    subtitle: show.subtitle,
+    duration: show.duration,
+    badge: show.subtitle && Number(show.subtitle) >= 2024 ? 'NEW' : undefined,
+    progress: extra?.progress,
+    artworkSrc: posterFor(show.id),
+    style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' },
+    onActivate: () => log(`Playing ${show.title}`),
+  };
+}
+
+function shelfShows(genre: string): ShowEntry[] {
+  return (mediaData.shelves as Record<string, ShowEntry[]>)[genre] ?? [];
+}
+
+function findShow(id: number): ShowEntry | undefined {
+  const all = Object.values(mediaData.shelves).flat() as ShowEntry[];
+  return all.find(s => s.id === id);
+}
 
 function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
+  const continueIds = [49041, 44933, 1825, 54723, 43031]; // Fallout, Severance, Expanse, FROM, Reacher
+  const progress = [0.7, 0.35, 0.85, 0.5, 0.2];
   return [
     {
-      title: 'Recently added',
-      cards: FILMS.slice(0, 6).map((f, i) => ({
-        focusKey: `new-${i}`,
-        title: f.title,
-        subtitle: f.subtitle,
-        badge: f.badge,
-        duration: f.duration,
-        artworkSrc: f.artwork ?? poster(f.seed ?? ''),
-        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' },
-        onActivate: () => log(`Playing ${f.title}`),
-      })),
-    },
-    {
       title: 'Continue watching',
-      cards: FILMS.slice(0, 4).map((f, i) => ({
-        focusKey: `cont-${i}`,
-        title: f.title,
-        subtitle: f.subtitle,
-        progress: (i + 2) / 5,
-        artworkSrc: f.artwork ?? poster(f.seed ?? ''),
-        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' },
-        onActivate: () => log(`Resuming ${f.title}`),
-      })),
+      cards: continueIds.flatMap((id, i) => {
+        const show = findShow(id);
+        return show ? [toCard(show, `cont-${i}`, log, { progress: progress[i] })] : [];
+      }),
     },
     {
-      title: 'Because you watched',
-      cards: FILMS.slice(2).map((f, i) => ({
-        focusKey: `bec-${i}`,
-        title: f.title,
-        subtitle: f.subtitle,
-        artworkSrc: f.artwork ?? poster(f.seed ?? ''),
-        style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' },
-        onActivate: () => log(`Opening ${f.title}`),
-      })),
+      title: 'Sci-Fi',
+      cards: shelfShows('Sci-Fi').map((s, i) => toCard(s, `scifi-${i}`, log)),
+    },
+    {
+      title: 'Action',
+      cards: shelfShows('Action').map((s, i) => toCard(s, `action-${i}`, log)),
+    },
+    {
+      title: 'Horror',
+      cards: shelfShows('Horror').map((s, i) => toCard(s, `horror-${i}`, log)),
     },
   ];
 }
@@ -145,9 +146,9 @@ function BrowseDemo({ withHero = true, animate = true }: { withHero?: boolean; a
         {log.length ? log.join(' · ') : 'Everything here is keyboard driven: rail expands on focus, arrows move, Enter activates.'}
       </p>
       <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', fontSize: 'var(--tf-font-meta)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)' }}>
-        The Expanse tile: show data and artwork from{' '}
+        Show data and posters from{' '}
         <a href="https://www.tvmaze.com" target="_blank" rel="noreferrer">TVmaze</a>{' '}
-        (CC BY-SA 4.0), mapped name/premiered-year/portrait-art/average-runtime onto the tile.
+        (CC BY-SA 4.0), fetched locally by scripts/fetch-media.mjs into media/.
       </p>
     </div>
   );
