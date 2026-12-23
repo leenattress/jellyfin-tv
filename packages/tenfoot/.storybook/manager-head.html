@@ -1,0 +1,9 @@
+<style>
+  /* Make the stage's parent a query container so the fluid TV viewport
+     (100% wide, height 56.25cqw = 16:9) resolves against stage width,
+     not the browser window. Only the fluid preset uses cqw units;
+     exact-size presets and the responsive default are unaffected. */
+  #storybook-preview-wrapper > div {
+    container-type: size;
+  }
+</style>

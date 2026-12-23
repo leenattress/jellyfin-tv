@@ -135,16 +135,22 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
     const el = registryRef.current.get(focusedKey)?.el;
     if (!el || typeof ResizeObserver === 'undefined') return;
     let last = '';
+    let raf = 0;
     const ro = new ResizeObserver(() => {
-      const rect = measureEl(el);
-      if (!rect) return;
-      const key = `${rect.x}|${rect.y}|${rect.w}|${rect.h}`;
-      if (key === last) return; // unchanged: avoid render/observer loops
-      last = key;
-      setRingRect(rect);
+      // Coalesce through rAF: setState directly in an RO callback loops
+      // ("ResizeObserver loop completed...") during size transitions.
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const rect = measureEl(el);
+        if (!rect) return;
+        const key = `${rect.x}|${rect.y}|${rect.w}|${rect.h}`;
+        if (key === last) return; // unchanged: avoid render churn
+        last = key;
+        setRingRect(rect);
+      });
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [animateFocus, focusedKey, measureEl]);
 
   const applyFocus = useCallback((key: string | null) => {
