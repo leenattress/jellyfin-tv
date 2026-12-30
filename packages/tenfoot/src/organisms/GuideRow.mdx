@@ -1,0 +1,91 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as GuideRowStories from './GuideRow.stories.tsx';
+
+<Meta of={GuideRowStories} />
+
+# GuideRow (organism)
+
+One channel row of the EPG: the channel's identity cell on the passive
+channel axis plus its relative time track of `ProgrammeTile` molecules.
+The Guide organism computes schedule geometry, gap filling, focus neighbours,
+and temporal state; GuideRow composes the row from those inputs.
+
+## When to use it
+
+- Inside the `Guide` EPG organism to render one channel's track.
+- Any custom time-grid layout that needs one channel row with the system's
+  channel cell and programme tile geometry.
+
+## When not to use it
+
+- As the whole EPG: use `Guide`, which owns the ruler, rows, now line, paging,
+  focus anchoring, and time window ([doc 12](../../../../docs/12-epg-design.md)).
+- Browse shelves: use `Shelf` with `Card` children instead
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- A navigation list of channels: that is `Rail`, not a guide row
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+
+## Usage
+
+```tsx
+import { FocusProvider, GuideRow } from 'tenfoot';
+
+<FocusProvider initialFocusKey="row-now">
+  <GuideRow
+    channel={{ id: 'scifi', number: 1, name: 'Sci-Fi', programmes: [] }}
+    tiles={[
+      { focusKey: 'row-now', title: 'Severance', phase: 'now', leftPct: 20, widthPct: 40 },
+      { focusKey: 'row-off-air', state: 'off-air', leftPct: 60, widthPct: 40 },
+    ]}
+  />
+</FocusProvider>
+```
+
+## Examples
+
+<Canvas of={GuideRowStories.Default} />
+
+<Canvas of={GuideRowStories.NoDataChannel} />
+
+## Do
+
+- Keep the channel cell passive and text-identified; logos only when supplied
+  ([doc 12](../../../../docs/12-epg-design.md)).
+- Pass positioned tiles with duration-proportional widths; do not hardcode
+  pixel widths ([doc 12](../../../../docs/12-epg-design.md)).
+- Keep placeholder tiles distinct: off-air hollow, no-data dashed, repaired
+  overlap labelled; never a silent blank track
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Let the Guide organism own focus keys, neighbours, and time anchoring; the
+  row just renders the tiles it receives
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+
+## Don't
+
+- Don't add navigation chrome, rail items, or a focused-programme panel inside
+  a row; those compose at organism/template level.
+- Don't put times, artwork, or metadata inside row tiles; details belong to
+  `FocusedProgramme` ([doc 12](../../../../docs/12-epg-design.md)).
+- Don't mix off-air with no-data styling
+  ([doc 03](../../../../docs/03-epg-patterns.md)).
+- Don't make the channel cell focusable here; if a channel focus zone is
+  needed later it needs its own explicit zone contract
+  ([doc 12](../../../../docs/12-epg-design.md)).
+
+## Accessibility
+
+- The row is presentational composition; each `ProgrammeTile` remains a
+  focusable with its full accessible label. Channel identity is text read in
+  document order before the row's tiles.
+- Off-air, no-data, past/now states remain shape and label cues from the tile.
+
+## Theming
+
+Channel cell and track styling inherit the guide tokens; no colours or sizes
+are hardcoded in the row.
+
+## Limits
+
+- No schedule computation, gap filling, or focus navigation in this component;
+  the Guide organism supplies tiles and neighbours.

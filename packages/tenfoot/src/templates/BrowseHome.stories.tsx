@@ -2,7 +2,10 @@ import { useState, type ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Focusable } from '../focus/Focusable.js';
 import { BrowseHome, type BrowseShelfData } from './BrowseHome.js';
+import type { CardAspect } from '../molecules/Card.js';
+import { ThemeBar } from '../molecules/ThemeBar.js';
 import type { RailItem } from '../organisms/Rail.js';
+import { tenfootTheme, themeStyleVars, type TenfootTheme } from '../tokens.js';
 
 const meta = {
   title: 'Templates/BrowseHome',
@@ -71,16 +74,22 @@ function backdropFor(id: number): string | undefined {
   return key ? backdropUrls[key] : undefined;
 }
 
-function toCard(show: ShowEntry, focusKey: string, log: (msg: string) => void, extra?: { progress?: number }) {
+function toCard(show: ShowEntry, focusKey: string, log: (msg: string) => void, extra?: { progress?: number; aspect?: CardAspect }) {
+  const aspect: CardAspect = extra?.aspect ?? 'poster';
   return {
     focusKey,
+    aspect,
     title: show.title,
     subtitle: show.subtitle,
     duration: show.duration,
     badge: show.subtitle && Number(show.subtitle) >= 2024 ? 'NEW' : undefined,
     progress: extra?.progress,
-    artworkSrc: posterFor(show.id),
-    style: { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' },
+    artworkSrc: aspect === 'banner'
+      ? backdropFor(show.id) ?? posterFor(show.id)
+      : posterFor(show.id),
+    style: aspect === 'banner'
+      ? undefined
+      : { width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' },
     onActivate: () => log(`Playing ${show.title}`),
   };
 }
@@ -100,21 +109,25 @@ function buildShelves(log: (msg: string) => void): BrowseShelfData[] {
   return [
     {
       title: 'Continue watching',
+      aspect: 'banner',
       cards: continueIds.flatMap((id, i) => {
         const show = findShow(id);
-        return show ? [toCard(show, `cont-${i}`, log, { progress: progress[i] })] : [];
+        return show ? [toCard(show, `cont-${i}`, log, { progress: progress[i], aspect: 'banner' })] : [];
       }),
     },
     {
       title: 'Sci-Fi',
+      aspect: 'poster',
       cards: shelfShows('Sci-Fi').map((s, i) => toCard(s, `scifi-${i}`, log)),
     },
     {
       title: 'Action',
+      aspect: 'poster',
       cards: shelfShows('Action').map((s, i) => toCard(s, `action-${i}`, log)),
     },
     {
       title: 'Horror',
+      aspect: 'poster',
       cards: shelfShows('Horror').map((s, i) => toCard(s, `horror-${i}`, log)),
     },
   ];
@@ -133,38 +146,57 @@ function HeroActions({ onAction }: { onAction?: (msg: string) => void }) {
   );
 }
 
+function TemplateShell({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<TenfootTheme>(tenfootTheme);
+  return (
+    <div
+      className="tf-root"
+      style={{
+        ...themeStyleVars(theme),
+        background: 'var(--tf-bg)',
+        color: 'var(--tf-text)',
+      }}
+    >
+      <ThemeBar theme={theme} onThemeChange={setTheme} />
+      {children}
+    </div>
+  );
+}
+
 function BrowseDemo({ withHero = true, animate = true }: { withHero?: boolean; animate?: boolean }) {
   const [log, setLog] = useState<string[]>([]);
   const note = (msg: string) => setLog(prev => [...prev.slice(-2), msg]);
   const heroShow = findShow(49041); // Fallout (TVmaze) - hero from the same local fixture
   return (
-    <div>
-      <BrowseHome
-        railItems={RAIL}
-        onRailSelect={key => note(`Rail: ${key}`)}
-        initialFocusKey="hero-play"
-        animateFocus={animate}
-        hero={withHero && heroShow ? {
-          title: heroShow.title,
-          meta: [heroShow.subtitle, ...(heroShow.genres ?? []).slice(0, 2), heroShow.duration].filter(Boolean) as string[],
-          description: heroShow.summary,
-          badge: 'NEW',
-          artworkSrc: backdropFor(heroShow.id) ?? posterFor(heroShow.id),
-          actions: <HeroActions onAction={note} />,
-          pages: 4,
-          activePage: 0,
-        } : undefined}
-        shelves={buildShelves(note)}
-      />
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
-        {log.length ? log.join(' · ') : 'Everything here is keyboard driven: rail expands on focus, arrows move, Enter activates.'}
-      </p>
-      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', fontSize: 'var(--tf-font-meta)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)' }}>
-        Show data and posters from{' '}
-        <a href="https://www.tvmaze.com" target="_blank" rel="noreferrer">TVmaze</a>{' '}
-        (CC BY-SA 4.0), fetched locally by scripts/fetch-media.mjs into media/.
-      </p>
-    </div>
+    <TemplateShell>
+      <div>
+        <BrowseHome
+          railItems={RAIL}
+          onRailSelect={key => note(`Rail: ${key}`)}
+          initialFocusKey="hero-play"
+          animateFocus={animate}
+          hero={withHero && heroShow ? {
+            title: heroShow.title,
+            meta: [heroShow.subtitle, ...(heroShow.genres ?? []).slice(0, 2), heroShow.duration].filter(Boolean) as string[],
+            description: heroShow.summary,
+            badge: 'NEW',
+            artworkSrc: backdropFor(heroShow.id) ?? posterFor(heroShow.id),
+            actions: <HeroActions onAction={note} />,
+            pages: 4,
+            activePage: 0,
+          } : undefined}
+          shelves={buildShelves(note)}
+        />
+        <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
+          {log.length ? log.join(' · ') : 'Everything here is keyboard driven: rail expands on focus, arrows move, Enter activates.'}
+        </p>
+        <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', fontSize: 'var(--tf-font-meta)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)' }}>
+          Show data and posters from{' '}
+          <a href="https://www.tvmaze.com" target="_blank" rel="noreferrer">TVmaze</a>{' '}
+          (CC BY-SA 4.0), fetched locally by scripts/fetch-media.mjs into media/.
+        </p>
+      </div>
+    </TemplateShell>
   );
 }
 
@@ -181,24 +213,28 @@ export const StaticFocusRings: Story = {
 
 export const ShelvesOnly: Story = {
   render: () => (
-    <BrowseHome
-      railItems={RAIL}
-      initialFocusKey="new-0"
-      hero={undefined}
-      shelves={buildShelves(() => undefined)}
-    />
+    <TemplateShell>
+      <BrowseHome
+        railItems={RAIL}
+        initialFocusKey="new-0"
+        hero={undefined}
+        shelves={buildShelves(() => undefined)}
+      />
+    </TemplateShell>
   ),
 };
 
 export const EmptyShelves: Story = {
   render: () => (
-    <BrowseHome
-      railItems={RAIL}
-      initialFocusKey="rail-home"
-      shelves={[
-        { title: 'Your list', cards: [], emptyLabel: 'Nothing saved yet. Press OK on any title to add it here.' },
-        { title: 'Recently added', cards: buildShelves(() => undefined)[0].cards },
-      ]}
-    />
+    <TemplateShell>
+      <BrowseHome
+        railItems={RAIL}
+        initialFocusKey="rail-home"
+        shelves={[
+          { title: 'Your list', cards: [], emptyLabel: 'Nothing saved yet. Press OK on any title to add it here.' },
+          { title: 'Recently added', aspect: 'poster', cards: buildShelves(() => undefined)[1].cards },
+        ]}
+      />
+    </TemplateShell>
   ),
 };

@@ -1,11 +1,11 @@
-export { tenfootTheme, tenfootWarmTheme, themeStyleVars, fontStacks } from './tokens.js';
-export type { TenfootTheme, TenfootFontName } from './tokens.js';
-export { SafeArea } from './components/SafeArea.js';
-export type { SafeAreaProps } from './components/SafeArea.js';
-export { Button } from './components/Button.js';
-export type { ButtonProps } from './components/Button.js';
+export { tenfootTheme, tenfootWarmTheme, tenfootThemePresets, themeStyleVars, fontStacks } from './tokens.js';
+export type { TenfootTheme, TenfootFontName, TenfootThemePreset } from './tokens.js';
+export { SafeArea } from './atoms/SafeArea.js';
+export type { SafeAreaProps } from './atoms/SafeArea.js';
+export { Button } from './atoms/Button.js';
+export type { ButtonProps } from './atoms/Button.js';
 export { Card } from './molecules/Card.js';
-export type { CardProps, CardTitlePlacement } from './molecules/Card.js';
+export type { CardProps, CardAspect, CardTitlePlacement } from './molecules/Card.js';
 export { Shelf } from './organisms/Shelf.js';
 export type { ShelfProps } from './organisms/Shelf.js';
 export { Rail } from './organisms/Rail.js';
@@ -14,6 +14,34 @@ export { Hero } from './organisms/Hero.js';
 export type { HeroProps } from './organisms/Hero.js';
 export { BrowseHome } from './templates/BrowseHome.js';
 export type { BrowseHomeProps, BrowseShelfData } from './templates/BrowseHome.js';
+export { ProgrammeTile } from './molecules/ProgrammeTile.js';
+export type { ProgrammeTileProps } from './molecules/ProgrammeTile.js';
+export { FocusedProgramme } from './organisms/FocusedProgramme.js';
+export type { FocusedProgrammeProps } from './organisms/FocusedProgramme.js';
+export { Guide } from './organisms/Guide.js';
+export type { GuideProps } from './organisms/Guide.js';
+export { GuideRow } from './organisms/GuideRow.js';
+export type { GuideRowProps, GuideRowTileData } from './organisms/GuideRow.js';
+export { GuidePage } from './templates/GuidePage.js';
+export type { GuidePageProps } from './templates/GuidePage.js';
+export { TimeRuler } from './molecules/TimeRuler.js';
+export type { TimeRulerProps, TimeRulerSlot } from './molecules/TimeRuler.js';
+export { ChannelInfo } from './molecules/ChannelInfo.js';
+export type { ChannelInfoProps } from './molecules/ChannelInfo.js';
+export { NowLine } from './molecules/NowLine.js';
+export type { NowLineProps } from './molecules/NowLine.js';
+export { StatusNotice } from './molecules/StatusNotice.js';
+export type { StatusNoticeProps } from './molecules/StatusNotice.js';
+export { ThemeBar } from './molecules/ThemeBar.js';
+export type { ThemeBarProps } from './molecules/ThemeBar.js';
+export type {
+  GuideChannel,
+  GuideFocusedItem,
+  GuideProgramme,
+  ProgrammePhase,
+  ProgrammeState,
+  ChannelScheduleState,
+} from './epg/types.js';
 export { FocusProvider } from './focus/FocusProvider.js';
 export type { FocusProviderProps } from './focus/FocusProvider.js';
 export { useFocusContext, useZoneId } from './focus/context.js';

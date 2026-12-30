@@ -1,0 +1,308 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as GuideStories from './Guide.stories.tsx';
+
+<Meta of={GuideStories} />
+
+# Guide (organism)
+
+The reusable EPG grid: a paging/date toolbar, time scale, passive channel
+column, one `GuideRow` per channel with `ProgrammeTile` cells, and the now
+line, all driven by one focus context
+([doc 12](../../../../docs/12-epg-design.md)). It owns only guide-grid
+behaviour: bounded time window, time-anchored focus, gap building, now-line
+auto-paging, and schedule state notices.
+
+It deliberately does **not** contain page chrome or surrounding composition:
+no navigation rail, no focused-programme panel, no `FocusProvider`, no
+safe-area wrapper. Compose those around it at template/page level, for
+example in the `GuidePage` template.
+
+## When to use it
+
+- Inside a page/template as the channels x time EPG surface, with a
+  consumer-owned `FocusProvider` and separate `FocusedProgramme` /
+  `Rail` organisms composed around it.
+- Embedded in another surface where the reusable schedule matrix is needed
+  without page chrome ([doc 12](../../../../docs/12-epg-design.md)).
+- When viewers need to inspect a schedule around now and move between
+  channels without losing their time anchor
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+
+## When not to use it
+
+- As a complete guide page: wire `GuidePage` or compose `Rail` + `Guide` +
+  `FocusedProgramme` inside one `FocusProvider` and `SafeArea` yourself.
+- On-demand catalogues without schedules: use browse shelves / `BrowseHome`
+  instead ([doc 09](../../../../docs/09-content-organisation-and-discovery.md)).
+- Playback: fullscreen chrome is a separate surface
+  ([doc 04](../../../../docs/04-playback-controls.md)).
+- Settings/dialogs: vertical lists and trapped zones, not a time grid
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
+
+## Usage
+
+```tsx
+import { FocusProvider, Guide } from 'tenfoot';
+
+<FocusProvider initialFocusKey="prog:scifi:0">
+  <Guide
+    channels={channels}
+    nowMs={nowMs}
+    initialWindowStartMs={windowStartMs}
+    locale="en-GB"
+    timeZone="Europe/London"
+    loading={isFetchingWindow}
+    stale={dataIsStale}
+    showTileTimes
+    currentChannelId={currentChannelId}
+    onWindowChange={setWindowStartMs}
+    onProgrammeActivate={(programme, channel, phase) => {
+      if (phase === 'now') play(channel, programme);
+      else openDetails(channel, programme);
+    }}
+    onFocusedItemChange={item => syncPreview(item)}
+  />
+</FocusProvider>
+```
+
+The grid consumes focus context from a consumer-owned `FocusProvider`; the
+consumer supplies a valid `initialFocusKey` (helper `pickInitialFocusKey` in
+`epg/schedule` can derive it for page templates). `FocusedProgramme` is a
+separate organism fed by `onFocusedItemChange`; activation semantics are the
+consumer's, with `phase` reported on `onProgrammeActivate`.
+
+## Decisions made
+
+- **EPG only, composition left to templates/pages.** Rail, focused-programme
+  panel, safe-area/main chrome, and the focus provider are composed outside
+  this organism. `Guide` remains reusable in other layouts and cannot create a
+  second competing focus surface
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Subcomponents at the right level.** `TimeRuler`, `ChannelInfo`, `NowLine`,
+  and `StatusNotice` are molecules; `GuideRow` composes row identity with
+  `ProgrammeTile`s; `Guide` is the section organism. The channel column is a
+  passive labelled axis, not a focus zone
+  ([doc 12](../../../../docs/12-epg-design.md)).
+- **Focus is time-anchored.** Up/down resolves the neighbouring channel's
+  programme at the current anchor time; left/right step row items and
+  re-anchor at the new programme's start. Initial focus on a left-clipped
+  programme anchors at the visible window edge so vertical movement stays on
+  screen ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Window-follows-focus is the one scrolling doctrine.** Horizontal focus
+  moves page the window to keep the focused programme visible; vertical moves
+  do not yank it. Prev day, Now, and Next day target a programme in the new
+  window and skip the follow effect for that move
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Auto-follow-now is on by default.** When a ticking `nowMs` reaches the
+  right 80% of the visible window while now is inside that window, the window
+  pages forward with now near the left edge and focus moves to the programme
+  airing at now on the same channel ([doc 12](../../../../docs/12-epg-design.md)).
+- **Bounded data with explicit loading/stale notices.** The consumer pages or
+  fetches a bounded window; `loading`/`stale` render `StatusNotice` banners so
+  unloaded or old time never masquerades as off-air
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- **Every slot is an epoch slot, locale-formatted, fold-labelled.** Local day
+  paging preserves wall-clock time with a two-pass `Intl` offset solve; DST
+  fold slots carry zone suffixes ([doc 13](../../../../docs/13-localisation-and-rtl.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- **Gaps are deliberate and labelled.** Quiet off-air tiles fill uncovered
+  scheduled time; empty/no-data channels render hatched no-data rows labelled
+  "No data available"; partial overlaps are trimmed and carry a visible
+  repaired state
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- **Per-tile times are optional, not forced.** `showTileTimes` adds a light,
+  slightly smaller locale-formatted start - end line under each title
+  (3SS/competitor compact guide pattern) and grows rows to keep the second
+  line legible; the default
+  stays title-only for density, with full timing in the focused surface
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 19](../../../../docs/19-competitor-epg-teardowns.md)).
+- **Legibility floors are encoded in the component.** Tile, ruler, and channel
+  labels use the meta token at the doc 02/24 floor; icons replace tiny text
+  badges ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 24](../../../../docs/24-typography-of-tv.md)).
+- **One selected channel, one playing show, independent of focus.**
+  `currentChannelId` marks exactly one channel cell with primary fill and
+  opposite text, and its currently airing scheduled tile is filled the same
+  way. Other rows' now-programmes use weight only; the focus cursor moves
+  freely to browse or activate another channel
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Fat-finger spacing tokens set the rhythm.** Guide cells, channel info,
+  and toolbar controls use the theme's `touchPadY`, `touchPadX`, and `touchGap`
+  tokens (cadence multiples), with taller rows in tile-times mode so targets
+  stay comfortable on touch/remote remotes at 10 feet
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- **Surface steps carry structure; borders are reserved for state and focus.**
+  The guide frame, header, row tracks, and default tiles no longer draw
+  decorative grid borders; panel/bg luminance steps and a half-cadence tile gap
+  separate zones instead. The passive channel column keeps one subtle divider
+  between channel rows so each channel identity maps clearly to its track.
+  Borders and outlines otherwise remain only where the research needs them:
+  the thick focus ring, loading/stale notices, empty-state boxes, repaired
+  warnings, button affordances, and hero chips over variable artwork;
+  off-air/no-data use surface/hatch treatment and explicit labels rather than
+  box borders
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 07](../../../../docs/07-philosophy-and-cognitive-load.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+
+## Examples
+
+<Canvas of={GuideStories.Default} />
+
+<Canvas of={GuideStories.CurrentChannel} />
+
+<Canvas of={GuideStories.WithTileTimes} />
+
+<Canvas of={GuideStories.AnimatedFocus} />
+
+<Canvas of={GuideStories.AutoFollowNow} />
+
+<Canvas of={GuideStories.LoadingAndStale} />
+
+<Canvas of={GuideStories.NoDataAndGaps} />
+
+<Canvas of={GuideStories.OverlappingSchedule} />
+
+<Canvas of={GuideStories.DstFallBack} />
+
+For the full page composition (Rail + Guide + FocusedProgramme), see
+`Templates/GuidePage`.
+
+## Do
+
+- Model the guide as channels x time with width proportional to duration,
+  and pass one bounded schedule window rather than an unbounded future
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 03](../../../../docs/03-epg-patterns.md)).
+- Keep cells title-led via `ProgrammeTile`; put metadata, description, and
+  artwork in the separate `FocusedProgramme` organism
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Own a single `FocusProvider` in the page/template around `Guide` (and any
+  sibling focusable organisms), with a valid initial focus key
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Keep the now line visible, demote past cells, auto-page when now approaches
+  the right edge, and leave manual past/future paging alone. Pass one
+  `currentChannelId` for the playing channel/show so there is a single primary
+  highlight separate from the focus cursor
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Use Prev day / Now / Next day for long-range travel and page the window
+  deliberately instead of auto-loading across days
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Set `loading` while a paged window is fetching and `stale` when data may be
+  old, so unloaded time never masquerades as off-air
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Use `showTileTimes` when viewers need start - end times under each title
+  (3SS/YouTube TV compact guide pattern) and leave it off for denser
+  title-only guides ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 19](../../../../docs/19-competitor-epg-teardowns.md)).
+- Supply channel logos when real assets exist and let them keep their native
+  aspect ratio (wide, tall, and square logos all fit
+  `ChannelInfo`'s box); keep text identity present
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Pass `locale` and `timeZone` so dates, slot labels, zone context, and folded
+  hours are explicit and locale-aware
+  ([doc 13](../../../../docs/13-localisation-and-rtl.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Label repaired overlaps in both cell and label, and keep missing source data
+  distinct from scheduled dead air
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- Use `onFocusedItemChange` to feed the separate focused-programme panel and
+  sync any preview/fullscreen ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- Keep text on the doc 02/24 floors: tile, ruler, and channel labels use the
+  meta token, not smaller dense-grid tokens
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 24](../../../../docs/24-typography-of-tv.md)).
+
+## Don't
+
+- Don't put a `Rail`, `FocusedProgramme`, page title/hero chrome, or a second
+  `FocusProvider` inside the EPG organism; compose them in a template/page.
+- Don't pass unbounded schedules or auto-load future days while scrolling; the
+  data contract is a bounded window plus look-ahead
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 03](../../../../docs/03-epg-patterns.md)).
+- Don't let unloaded or stale time render as confident off-air; show loading
+  feedback or a stale notice instead
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Don't conflate missing source data with scheduled dead air: no-data uses a
+  hatched full-row placeholder, off-air uses quiet hollow gap tiles
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Don't silently trim contradictory overlaps or hide duplicates; repaired data
+  gets a visible state ([doc 14](../../../../docs/14-time-dst-and-data-quality.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- Don't shrink text or rows below legibility floors to show more channels;
+  trim visible channels/hours or let focus scroll
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Don't put metadata-stuffed cells in the grid or artwork in the tiles
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Don't render duplicate fall-back slot labels without a suffix
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Don't enable per-tile times and shrink the type or squeeze rows to keep
+  density; the optional mode uses taller rows on purpose
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Don't rely on colour alone for past/now/off-air/no-data/locked/repaired
+  states; each has a shape or label cue
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 03](../../../../docs/03-epg-patterns.md)).
+
+## Accessibility
+
+- The root is a labelled `section` (`aria-label` from `title`), tracks are
+  row groups, and each tile carries an accessible label with title, channel,
+  status, times, locked, and repaired-overlap facts
+  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+- `TimeRuler` and `NowLine` are `aria-hidden`; times live on tiles and in the
+  separate focused-programme live region.
+- Loading and stale banners are `role="status"`; the grid is `aria-busy` while
+  loading.
+- Focus is thick and visible at every step; animated focus respects reduced
+  motion ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+
+## Theming
+
+Every visual decision is a token: surfaces, accent/danger, type scale, font
+family, gaps, radius, focus ring, and cadence-derived sizes.
+
+## Limits
+
+- `nowMs` is a prop, not an internal clock: the consumer ticks it. Focus
+  initialisation and focus-ring animation belong to the surrounding
+  `FocusProvider`.
+- Day paging preserves local wall-clock time through `Intl`/tz data with a
+  two-pass offset resolution; repeated fall-back local times get zone-suffixed
+  ruler labels. The host tzdata version still deserves dedicated DST vectors
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Fully covered duplicate entries are skipped; richer duplicate identity repair
+  remains a data-layer concern
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- The template renders the bounded schedule array passed in; cull or fetch away
+  data in the consumer so the passed window stays bounded
+  ([doc 05](../../../../docs/05-performance-low-end-devices.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Loading and stale are props, not automatic fetching or retry state.

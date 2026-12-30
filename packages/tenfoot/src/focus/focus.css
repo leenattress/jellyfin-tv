@@ -29,7 +29,8 @@
    otherwise win on source order, since this file is imported first. */
 [data-tf-animated-focus='true'] .tf-card[data-focused='true'],
 [data-tf-animated-focus='true'] .tf-button[data-focused='true'],
-[data-tf-animated-focus='true'] .tf-focusable[data-focused='true'] {
+[data-tf-animated-focus='true'] .tf-focusable[data-focused='true'],
+[data-tf-animated-focus='true'] .tf-guide-tile[data-focused='true'] {
   outline: none;
 }
 

@@ -1,0 +1,77 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as StatusNoticeStories from './StatusNotice.stories.tsx';
+
+<Meta of={StatusNoticeStories} />
+
+# StatusNotice (molecule)
+
+A one-line visible state notice for loading, stale, or otherwise qualified
+schedule data, announced via `role="status"`. The Guide organism uses it so
+unloaded or old time never silently masquerades as live or off-air
+([doc 12](../../../../docs/12-epg-design.md)).
+
+## When to use it
+
+- Above a guide grid while a paged window is loading (`kind="loading"`).
+- Above a guide grid when schedule data may be stale (`kind="stale"`).
+- Any surface that needs a non-blocking, announced honesty notice
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+
+## When not to use it
+
+- As a blocking error dialog with retry actions: that is a shared error state
+  organism, not an inline notice.
+- As a loading skeleton for content rows; skeleton rows are a separate states
+  component.
+
+## Usage
+
+```tsx
+import { StatusNotice } from 'tenfoot';
+
+<StatusNotice kind="loading">Loading guide data...</StatusNotice>
+```
+
+## Examples
+
+<Canvas of={StatusNoticeStories.Neutral} />
+
+<Canvas of={StatusNoticeStories.Loading} />
+
+<Canvas of={StatusNoticeStories.Stale} />
+
+## Do
+
+- Use `role="status"` and plain language; never silently show stale or
+  unloaded data as confident schedule
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Pair loading notices with `aria-busy` on the region being refreshed.
+- Use the `loading` kind for in-progress fetches and `stale` for old data
+  ([doc 12](../../../../docs/12-epg-design.md)).
+
+## Don't
+
+- Don't use a notice to make an unloaded window's tiles look like off-air
+  schedule ([doc 12](../../../../docs/12-epg-design.md)).
+- Don't rely on colour alone for kind; loading gets a solid accent border,
+  stale/neutral dashed borders plus the text itself
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Don't generate fake progress percentages without actual progress data
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
+
+## Accessibility
+
+- `role="status"` announces the notice politely when it appears; text is at
+  the meta legibility floor ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+
+## Theming
+
+Surface, border, accent, type, padding, and radius come from theme tokens.
+
+## Limits
+
+- Does not own retry actions, timeouts, or dismissal; consumers manage data
+  lifecycle and choose the message.

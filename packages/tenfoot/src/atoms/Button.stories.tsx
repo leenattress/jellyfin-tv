@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Button } from './Button.js';
 
 const meta = {
-  title: 'Controls/Button',
+  title: 'Atoms/Button',
   component: Button,
   args: { children: 'Watch now' },
   argTypes: {

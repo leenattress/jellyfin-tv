@@ -6,24 +6,27 @@ import * as ShelfStories from './Shelf.stories.tsx';
 # Shelf (organism)
 
 A labelled horizontal row of Cards: the workhorse organism of TV browse
-surfaces. The track scrolls horizontally and follows focus, so arrowing
-right keeps the focused card in view and the next card peeks at the edge.
-That peek is the scroll affordance: it signals "more this way" without
-any instructions ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+surfaces. The track scrolls horizontally and follows focus, so arrowing right
+keeps the focused card in view and the next card peeks at the edge. That peek
+is the scroll affordance: it signals "more this way" without any instructions
+([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 
 ## When to use it
 
-- Any horizontally browsable collection: Recently added, Continue
-  watching, genre rows, cast rows.
+- Any horizontally browsable collection: Recently added, Continue watching,
+  genre rows, cast rows.
 - Stacked rows on a browse/home surface, one shelf per collection.
+- Poster shelves (2:3) for libraries and banner shelves (16:9 landscape
+  thumbnails) for video-centric rows; the two row types can sit in one page
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 
 ## When not to use it
 
 - Time-ordered programme data: that is a guide grid, not a shelf. See
   [doc 12, EPG design](../../../../docs/12-epg-design.md).
-- Collections the user scans all at once (settings lists, filters):
-  those are vertical lists; a horizontal shelf hides most of them
-  behind scrolling.
+- Collections the user scans all at once (settings lists, filters): those are
+  vertical lists; a horizontal shelf hides most of them behind scrolling.
 - Single items: one Card alone is not a shelf and needs no label/track.
 
 ## Usage
@@ -32,29 +35,60 @@ any instructions ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.m
 import { FocusProvider, Shelf, Card } from 'tenfoot';
 
 <FocusProvider initialFocusKey="row-film-0">
-  <Shelf title="Recently added">
+  <Shelf title="Recently added" aspect="poster">
     {films.map((f, i) => (
       <Card
         key={f.id}
         focusKey={`row-film-${i}`}
         title={f.title}
         subtitle={f.year}
-        artworkSrc={f.artwork}
-        style={{ width: 'calc(var(--cadence) * 64)' }}
+        artworkSrc={f.poster}
         onActivate={() => play(f.id)}
+      />
+    ))}
+  </Shelf>
+  <Shelf title="Continue watching" aspect="banner">
+    {recent.map((r, i) => (
+      <Card
+        key={r.id}
+        focusKey={`row-continue-${i}`}
+        title={r.title}
+        subtitle={r.subtitle}
+        progress={r.progress}
+        artworkSrc={r.still}
+        onActivate={() => resume(r.id)}
       />
     ))}
   </Shelf>
 </FocusProvider>
 ```
 
-A Shelf must sit inside a `FocusProvider`: it reads the focused key and
-scrolls the focused card into view. An empty shelf (no children) renders
-`emptyLabel` instead of a blank track.
+A Shelf must sit inside a `FocusProvider`: it reads the focused key and scrolls
+the focused card into view. An empty shelf (no children) renders `emptyLabel`
+instead of a blank track.
+
+## Row geometry: posters vs banners
+
+`aspect` sets the row's geometry: `"poster"` for 2:3 vertical cards,
+`"banner"` for 16:9 horizontal cards (streaming-style wide thumbnails). When set,
+the Shelf applies that aspect to direct `Card` children, so a row cannot
+accidentally mix vertical and horizontal cards. Banner cards default to 112
+cadence width and 16:9 artwork; poster cards default to 64 cadence width and 2:3
+artwork. The page can mix row types deliberately (poster library row plus
+banner Continue watching row), but each row uses one geometry and one title
+model ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+[doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+
+The same applies to titles: within a row, either every title is baked into the
+artwork (`titlePlacement="in-art"`) or every title sits below the thumb
+(`titlePlacement="below"`). Never both in one row
+([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 
 ## Examples
 
 <Canvas of={ShelfStories.TitleShelf} />
+
+<Canvas of={ShelfStories.BannerShelf} />
 
 <Canvas of={ShelfStories.MixedBrowse} />
 
@@ -62,70 +96,85 @@ scrolls the focused card into view. An empty shelf (no children) renders
 
 ## Do
 
-- Give every shelf a section label ("Recently added", "Continue
-  watching"); labels are how users re-find rows by memory
+- Give every shelf a section label ("Recently added", "Continue watching");
+  labels are how users re-find rows by memory
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
   [doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
-- Every card uses the one tile-ratio geometry (`--tf-tile-ratio`
-  token); shelves differ by content and label, never by shape
+- Choose one row geometry with `aspect`: `poster` (2:3) for library posters,
+  `banner` (16:9) for video-centric rows such as Continue watching, episodes,
+  or clips ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Keep one title model per row: text below the thumb for most 16:9 banner
+  cards, or baked titles for poster art; never mix inside a shelf
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
-- Let the last card peek/clip at the right edge; do not add scroll arrows
-  or paging chrome
-  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Mix poster and banner shelves across a page when it helps break monotony;
+  keep each shelf internally consistent
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Let the last card peek/clip at the right edge; do not add scroll arrows or
+  paging chrome ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 - Stack shelves with a clear vertical rhythm; Up/Down should move to the
   nearest card in the row above/below, which the focus engine handles by
   geometry ([doc 01](../../../../docs/01-focus-and-navigation.md)).
-- Handle the empty case with an honest label (`emptyLabel`), not a
-  blank gap ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
+- Handle the empty case with an honest label (`emptyLabel`), not a blank gap
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
 
 ## Don't
 
-- Don't mix title placements or badge corners inside a shelf, and
-  don't override the tile ratio per shelf or card (token only)
-  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't mix poster and banner cards inside one shelf, don't mix title
+  placements, and don't use arbitrary ratios beyond the token-backed aspect
+  variants ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
+  [doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Don't force a single shape across the whole app when a row's content is
+  video-centric: a horizontal banner row is the right geometry for Continue
+  watching/landscape stills, while a library poster row stays 2:3
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
 - Don't put per-shelf pagination, dot indicators, or "see all" buttons
-  competing with the row itself unless the collection needs a full page;
-  rows are browsed by focus, not paged
+  competing with the row itself unless the collection needs a full page; rows
+  are browsed by focus, not paged
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
-- Don't nest shelves inside shelves, and don't let a shelf scroll
-  vertically: one axis per container
+- Don't nest shelves inside shelves, and don't let a shelf scroll vertically:
+  one axis per container
   ([doc 01](../../../../docs/01-focus-and-navigation.md)).
-- Don't render a shelf with data still loading as if it were empty:
-  show a skeleton row instead (states layer), and reserve `emptyLabel`
-  for genuinely empty collections
+- Don't render a shelf with data still loading as if it were empty: show a
+  skeleton row instead (states layer), and reserve `emptyLabel` for genuinely
+  empty collections
   ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
-- Don't force RTL/LTR assumptions: the track uses normal document flow,
-  so direction follows the page; verify in RTL locales
+- Don't force RTL/LTR assumptions: the track uses normal document flow, so
+  direction follows the page; verify in RTL locales
   ([doc 13](../../../../docs/13-localisation-and-rtl.md)).
 
 ## Accessibility
 
-- The shelf is a labelled region (`section` with `aria-labelledby`
-  pointing at its heading), so screen-reader users hear the row name
-  before its cards.
-- Focus scrolling scrolls only the shelf track (centred on the focused
-  card), never the page sideways; the window scrolls vertically only
-  when the card is off-screen. Reduced-motion users get instant
-  scrolling.
+- The shelf is a labelled region (`section` with `aria-labelledby` pointing at
+  its heading), so screen-reader users hear the row name before its cards.
+- Focus scrolling scrolls only the shelf track (centred on the focused card),
+  never the page sideways; the window scrolls vertically only when the card is
+  off-screen. Reduced-motion users get instant scrolling.
+- Banner and poster cards share the same `role="button"` focusable card
+  semantics; the aspect changes only artwork geometry, not labels or focus.
 - Empty state is a `role="status"` message, not silent nothing.
 
 ## Theming
 
-Row gap, heading type, empty-state surface, and focus ring all come from
-tokens (`--tf-space-gap`, `--tf-font-heading`, `--tf-border`,
-`--tf-focus-ring-*` via `themeStyleVars`). Card sizing is the consumer's
-`style` (width), by design: templates compose, shelves organise.
+Row gap, heading type, empty-state surface, focus ring, and both media ratio
+tokens (`--tf-tile-ratio`, `--tf-banner-ratio`) come from tokens
+(`--tf-space-gap`, `--tf-font-heading`, `--tf-border`, `--tf-focus-ring-*` via
+`themeStyleVars`). Card sizing defaults come from the card aspect classes; pass
+`style.width` only when the row needs a different rhythm.
 
 ## Limits
 
-- Scroll-following is nearest-edge only: no snapping, no virtualised
-  rendering for very long rows. Hundreds of cards will scroll natively
-  but still mount all DOM nodes; virtualise at the consumer level if a
-  catalogue row can exceed a few hundred items
+- `aspect` propagates only to direct `Card` children. If a consumer wraps cards
+  in fragments or custom components, set `aspect` on those cards explicitly;
+  the shelf cannot inspect arbitrary wrappers.
+- Scroll-following is nearest-edge only: no snapping, no virtualised rendering
+  for very long rows. Hundreds of cards will scroll natively but still mount
+  all DOM nodes; virtualise at the consumer level if a catalogue row can exceed
+  a few hundred items
   ([doc 05](../../../../docs/05-performance-low-end-devices.md)).
 - Cross-row focus memory is geometric (nearest card above/below), not
   per-shelf remembered position; see
-  [doc 01](../../../../docs/01-focus-and-navigation.md) on focus memory
-  for the stronger pattern, planned for a later focus-engine revision.
+  [doc 01](../../../../docs/01-focus-and-navigation.md) on focus memory for
+  the stronger pattern, planned for a later focus-engine revision.
 - No loading/skeleton state yet: that arrives with the shared States
   components.

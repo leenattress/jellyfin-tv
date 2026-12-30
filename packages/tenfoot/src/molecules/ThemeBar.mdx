@@ -1,0 +1,89 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ThemeBarStories from './ThemeBar.stories.tsx';
+
+<Meta of={ThemeBarStories} />
+
+# ThemeBar (molecule)
+
+A compact header bar for configuring a template example's theme: a preset
+selector plus native colour inputs for the **primary** and **secondary** brand
+colours. Primary maps to `color.accent` (focus ring, current channel/playing
+show, selected accents); secondary maps to `color.secondary` (now-line/live
+marker and companion accents).
+
+## When to use it
+
+- Injected at the top of template/page examples (`BrowseHome`, `GuidePage`) so
+  designers can try themes and primary/secondary pairings live.
+- Storybook demos or design-system config surfaces that need a theme picker.
+
+## When not to use it
+
+- In production TV UI chrome: theme selection belongs in Settings, and the
+  native form controls are not part of the TV spatial-focus path
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
+- As a replacement for `themeStyleVars` on the app root; it only edits a
+  controlled theme object.
+
+## Usage
+
+```tsx
+import { ThemeBar, tenfootTheme, themeStyleVars, type TenfootTheme } from 'tenfoot';
+
+function TemplatePreview() {
+  const [theme, setTheme] = useState<TenfootTheme>(tenfootTheme);
+  return (
+    <div style={themeStyleVars(theme)}>
+      <ThemeBar theme={theme} onThemeChange={setTheme} />
+      <BrowseHome /* ... */ />
+    </div>
+  );
+}
+```
+
+Presets live in `tenfootThemePresets`: Midnight Blue, Warm Ember, Ocean Teal,
+Forest, Berry, and Mono, each pairing a primary and secondary accent.
+
+## Examples
+
+<Canvas of={ThemeBarStories.Default} />
+
+## Do
+
+- Keep primary high-chroma enough for focus rings and active-state contrast
+  (docs 02, 11).
+- Pair colour changes with non-colour cues in the themed components; the bar
+  only changes tokens, the components preserve focus/state shapes
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Use the shared `tenfootThemePresets` list so examples stay consistent.
+
+## Don't
+
+- Don't hardcode preset colours in templates; read tokens through
+  `themeStyleVars` ([MANIFESTO](../../../../MANIFESTO.md)).
+- Don't use ThemeBar as the only way to theme an app; pass a `TenfootTheme`
+  to `themeStyleVars` at the root.
+- Don't rely on low-contrast primary/secondary choices; check against
+  `--tf-bg`/`--tf-text` contrast rules
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 24](../../../../docs/24-typography-of-tv.md)).
+
+## Accessibility
+
+- Each control is a labelled native `select`/`input type="color"`; labels are
+  visible and keyboard focus outlines use the theme focus ring.
+- Swatches are decorative (`aria-hidden`) because the colour inputs and preset
+  label carry the values.
+
+## Theming
+
+The bar itself uses theme tokens (`panel`, text, border, focus ring) and changes
+the controlled `TenfootTheme`; the parent applies `themeStyleVars(theme)` so the
+whole template updates.
+
+## Limits
+
+- Native colour inputs vary by browser; this is a demo/config affordance, not
+  a TV remote-friendly control.
+- It configures primary/secondary accents only; surfaces, typography, and
+  spacing tokens stay from the base theme.

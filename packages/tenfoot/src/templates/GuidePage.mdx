@@ -1,0 +1,173 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as GuidePageStories from './GuidePage.stories.tsx';
+
+<Meta of={GuidePageStories} />
+
+# GuidePage (template)
+
+An example page-level composition for a TV guide screen: persistent `Rail`
+navigation, the reusable `Guide` EPG organism, and the separate
+`FocusedProgramme` organism inside one `FocusProvider` and `SafeArea`
+([doc 12](../../../../docs/12-epg-design.md),
+[doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)). Pure
+composition: data, locale/zone, loading/stale flags, and callbacks arrive via
+props.
+
+This is how the guide page uses the components, not a final EPG component.
+The reusable grid lives in `Organisms/Guide`; the focused-programme panel lives
+in `Organisms/FocusedProgramme`; the rail lives in `Organisms/Rail`.
+
+## When to use it
+
+- As the starting layout for a linear TV product's guide screen.
+- As a reference for composing `FocusProvider` + `Rail` + `Guide` +
+  `FocusedProgramme` around one shared focus owner
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- When the page owns window initial focus, preview sync via
+  `onFocusedItemChange`, and selection behaviour
+  ([doc 12](../../../../docs/12-epg-design.md)).
+
+## When not to use it
+
+- When a product needs custom page chrome or a different navigation pattern:
+  compose `FocusProvider`, `Rail`/other nav, `Guide`, and `FocusedProgramme`
+  directly.
+- On-demand catalogues without schedules: use browse shelves /
+  `BrowseHome` ([doc 09](../../../../docs/09-content-organisation-and-discovery.md)).
+- Playback or settings: separate surfaces
+  ([doc 04](../../../../docs/04-playback-controls.md),
+  [doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
+
+## Usage
+
+```tsx
+import { GuidePage } from 'tenfoot';
+
+<GuidePage
+  railItems={railItems}
+  onRailSelect={go}
+  channels={channels}
+  nowMs={Date.now()}
+  initialWindowStartMs={windowStartMs}
+  initialFocusKey="prog:scifi:0"
+  locale="en-GB"
+  timeZone="Europe/London"
+  loading={isFetchingWindow}
+  stale={dataIsStale}
+  showTileTimes
+  currentChannelId={currentChannelId}
+  onWindowChange={setWindowStartMs}
+  onProgrammeActivate={(programme, channel, phase) => {
+    if (phase === 'now') play(channel, programme);
+    else openDetails(channel, programme);
+  }}
+  onFocusedItemChange={syncPreview}
+/>
+```
+
+## Decisions made
+
+- **Composition, not monolith.** The page template adds the persistent rail,
+  the focused-programme panel, safe-area content insets, and the single
+  `FocusProvider`; none of these are baked into the EPG organism
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- **One focus owner.** `GuidePage` resolves the initial focus key from the
+  rows at mount (falling back to the first rail item when the guide is empty)
+  and gives that one provider to rail, EPG, and focused panel
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- **Focused panel from callback state.** `GuidePage` listens to
+  `onFocusedItemChange` and renders the separate `FocusedProgramme` organism
+  with the focused item's full metadata, artwork, phase, and repaired note
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- **Selection semantics stay a consumer choice.** `GuidePage` passes `phase`
+  through; the documented default model plays current and opens details for
+  past/future. Activation is wired only for scheduled programmes; placeholders
+  are inspectable, not playable ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Guide, preview, and fullscreen stay aligned.** The template forwards
+  `onFocusedItemChange` so the app can sync preview/fullscreen and avoids
+  disagreeing about what is on
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- **Paging leaves the rail/pager chrome visible.** Prev day / Now / Next day
+  live inside the EPG organism because they drive its bounded window; the
+  template keeps the rail as navigation chrome, not a second guide control
+  area ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- **Example fixtures use real UK channel logos.** The stories pull BBC One,
+  ITV1, Channel 4, Sky Atlantic, BBC News, Film4, and 4Seven logos from
+  `github.com/tv-logo/tv-logos` into `media/logos/` to demonstrate varied
+  non-square logo shapes alongside live schedule data; the component keeps
+  logos contained and text identity always present
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+
+## Examples
+
+<Canvas of={GuidePageStories.FullGuide} />
+
+<Canvas of={GuidePageStories.SelectedChannel} />
+
+<Canvas of={GuidePageStories.WithTileTimes} />
+
+<Canvas of={GuidePageStories.AnimatedFocus} />
+
+<Canvas of={GuidePageStories.EmptyGuide} />
+
+## Do
+
+- Compose `FocusProvider` once at the page/template level around `Rail`,
+  `Guide`, and `FocusedProgramme`
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Keep `GuidePage` layout-only: data, locale/zone, loading/stale flags, and
+  callbacks come from the consumer
+  ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
+- Use `Guide`/`FocusedProgramme`'s callbacks to keep rail selection,
+  focused details, preview, and fullscreen consistent
+  ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- Provide `locale` and `timeZone` and hub data through props
+  ([doc 13](../../../../docs/13-localisation-and-rtl.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Let rail + focused panel stay outside the EPG so other layouts can reuse
+  the EPG ([doc 12](../../../../docs/12-epg-design.md)).
+
+## Don't
+
+- Don't move rail, focused panel, or provider back inside the EPG organism.
+- Don't create a second focus provider for the focused panel or rail
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Don't hide the rail or duplicate its destinations inside the EPG toolbar
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't fetch, route, or persist inside the template
+  ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
+- Don't let the focused panel or preview disagree with the EPG's current
+  programme ([doc 08](../../../../docs/08-errors-loading-sign-in-settings.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+
+## Accessibility
+
+- Landmarks compose: rail is a labelled nav, page main is `main`, the EPG
+  organism is a labelled region, focused panel is a polite live region.
+- Screen-reader order follows the visual scan: rail, EPG toolbar/ruler/rows,
+  then focused-programme details.
+- Focus is visible at every step; the tweened ring respects reduced motion.
+
+## Theming
+
+All visuals come from tokens via the composed organisms; the template adds
+only layout classes (`tf-guide-page`, `tf-guide-page-main`) and inherits
+theme variables.
+
+## Limits
+
+- The focused item starts empty until the provider applies initial focus;
+  `FocusedProgramme` renders its explicit "No programme focused." state during
+  that moment.
+- Initial focus resolution runs once at mount; if channels arrive
+  asynchronously after an empty mount, remount with loaded data or keep the
+  rail focused.
+- Loading/stale props are passed through; fetching/retry lifecycle remains the
+  app's job.

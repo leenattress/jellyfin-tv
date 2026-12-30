@@ -4,6 +4,15 @@ import type { FocusNeighbourOverrides } from '../focus/context.js';
 
 export type CardTitlePlacement = 'below' | 'in-art' | 'none';
 
+/**
+ * Artwork orientation. Deliberately two token-backed row types (docs/06):
+ * - `poster`: 2:3 vertical artwork, title usually baked in (in-art) or below.
+ * - `banner`: 16:9 horizontal still/thumbnail, video-centric rows such as
+ *   Continue watching, title below or baked in.
+ * One aspect per shelf row, never mixed (docs/11).
+ */
+export type CardAspect = 'poster' | 'banner';
+
 export interface CardProps {
   /** Stable focus identity within the focus path (unique among focusables). */
   focusKey: string;
@@ -17,6 +26,11 @@ export interface CardProps {
   artworkAlt?: string;
   /** Where the title lives. Never both baked-in and below. Default 'below'. */
   titlePlacement?: CardTitlePlacement;
+  /**
+   * Token-backed artwork orientation: 'poster' (2:3, default) or
+   * 'banner' (16:9 horizontal). Keep one aspect per shelf row (docs/11).
+   */
+  aspect?: CardAspect;
   /** Small badge in the fixed top-left corner, e.g. 'NEW'. */
   badge?: string;
   /** Duration chip in the fixed bottom-right corner, e.g. '1h 42m'. */
@@ -38,13 +52,14 @@ export interface CardProps {
 /**
  * Card (molecule) - the artwork cell every browse surface is built from.
  *
- * One geometry everywhere: the artwork box uses the single
- * `--tf-tile-ratio` token (2:3 DVD case by default) - there is deliberately no
- * per-card ratio override. Title is either baked into the artwork
- * (`in-art`) or consistently below it ('below') - never both. Title and
- * subtitle are single-line ellipsis-truncated so long strings can never
- * change card height; the full text lives in the accessible label.
- * Focus arrives from
+ * Two deliberate token-backed geometries, never arbitrary per-card ratios
+ * (docs/06, docs/11): `poster` uses `--tf-tile-ratio` (2:3 vertical case,
+ * default width 64 cadence) and `banner` uses `--tf-banner-ratio` (16:9
+ * horizontal thumbnail, default width 112 cadence). Keep one aspect per
+ * shelf row. Title is either baked into the artwork (`in-art`) or
+ * consistently below it ('below') - never both. Title and subtitle are
+ * single-line ellipsis-truncated so long strings can never change card
+ * height; the full text lives in the accessible label. Focus arrives from
  * the focus engine: thick token ring plus a modest scale, never colour
  * alone. Badges sit in fixed corners (badge top-left, duration
  * bottom-right, selected top-right, progress along the bottom edge).
@@ -56,6 +71,7 @@ export function Card({
   artworkSrc,
   artworkAlt,
   titlePlacement = 'below',
+  aspect = 'poster',
   badge,
   duration,
   progress,
@@ -115,7 +131,7 @@ export function Card({
 
   if (disabled) {
     return (
-      <div className={classes} style={style} aria-disabled="true" aria-label={label || undefined}>
+      <div className={classes} style={style} data-aspect={aspect} aria-disabled="true" aria-label={label || undefined}>
         {inner}
       </div>
     );
@@ -126,6 +142,7 @@ export function Card({
       focusKey={focusKey}
       className={classes}
       style={style}
+      data-aspect={aspect}
       role="button"
       aria-label={label || undefined}
       onActivate={onActivate}

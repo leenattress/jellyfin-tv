@@ -13,6 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const poster = (seed: string) => `https://picsum.photos/seed/${seed}/400/600`;
+const banner = (seed: string) => `https://picsum.photos/seed/${seed}-wide/800/450`;
 
 const FILMS = [
   { title: 'The Long Voyage', subtitle: '2024', seed: 'voyage', duration: '2h 08m' },
@@ -76,6 +77,68 @@ export const LongTitles: Story = {
       <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
         Long titles and genres ellipsise to one line: card height never changes.
         The full text stays in the card accessible label (hover a card on desktop to see it).
+      </p>
+    </FocusProvider>
+  ),
+};
+
+export const BannerRow: Story = {
+  render: () => (
+    <FocusProvider initialFocusKey="banner-0">
+      <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
+        <Card
+          focusKey="banner-0"
+          aspect="banner"
+          title="The Long Voyage"
+          subtitle="Continue watching"
+          duration="2h 08m"
+          progress={0.65}
+          artworkSrc={banner('voyage')}
+        />
+        <Card
+          focusKey="banner-1"
+          aspect="banner"
+          title="Static Bloom"
+          subtitle="2023"
+          badge="NEW"
+          artworkSrc={banner('bloom')}
+        />
+        <Card
+          focusKey="banner-2"
+          aspect="banner"
+          title="Harbour Lights"
+          subtitle="2025"
+          progress={0.2}
+          artworkSrc={banner('harbour')}
+        />
+      </div>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
+        Horizontal 16:9 banner cards for video-centric rows (Continue watching, episodes, clips). Default width is 112 cadence units.
+      </p>
+    </FocusProvider>
+  ),
+  parameters: {
+    docs: { description: { story: '16:9 horizontal banner cards with text below, fixed-corner badges and progress; focus ring wraps the whole cell.' } },
+  },
+};
+
+export const BannerTitleInArt: Story = {
+  render: () => (
+    <FocusProvider initialFocusKey="banner-art-0">
+      <div style={{ display: 'flex', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
+        {FILMS.slice(0, 2).map((f, i) => (
+          <Card
+            key={f.seed}
+            focusKey={`banner-art-${i}`}
+            aspect="banner"
+            title={f.title}
+            titlePlacement="in-art"
+            artworkSrc={banner(f.seed)}
+          />
+        ))}
+      </div>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
+        Banner with title baked into the artwork (Fire TV style). Pick one title model per row and keep it consistent.
       </p>
     </FocusProvider>
   ),

@@ -114,6 +114,31 @@ Foundations     Tokens: colour · type · space · safe-area · motion · focus 
 - Reduced motion and low-power variants are theme-level switches, designed in
   from the start (docs 02, 05).
 
+## Visual restraint: fewer lines, quieter surfaces
+
+Keep interfaces visually quiet. The viewer should see content, focus, and
+state, not the chrome that draws boxes around them.
+
+- Separate regions with surface luminance steps, spacing, and alignment first.
+  Borders are not decoration.
+- Reserve borders and outlines for jobs the research gives them: the thick
+  focus ring; colour-independent state cues such as off-air/no-data patterns,
+  loading/stale notices, empty states, and repaired-data warnings; a control
+  affordance where fill alone is not enough; and chips over variable artwork
+  for legibility (docs 01, 02, 11, 12).
+- Never frame every cell, row, column, panel, and card with lines. Stacked
+  decorative borders read as grid noise and compete with the one focus ring
+  ([doc 07](docs/07-philosophy-and-cognitive-load.md),
+  [doc 11](docs/11-layout-anatomy-across-platforms.md),
+  [doc 12](docs/12-epg-design.md)).
+- When removing a border, replace its job with spacing, surface contrast,
+  pattern, or an explicit label; do not substitute another line
+  ([doc 02](docs/02-legibility-layout-colour.md),
+  [doc 12](docs/12-epg-design.md)).
+- A single divider is acceptable where an axis genuinely needs it, such as
+  between passive channel identities; it should stay scoped to that axis
+  rather than sweeping across the whole grid.
+
 ## Quality gates (how we know it's working)
 
 - **Stopwatch test:** first-time user, remote only, home → playing a specific item

@@ -25,9 +25,11 @@ export interface TenfootTheme {
     text: string;
     /** Secondary text. */
     muted: string;
-    /** Brand accent: focus ring, live edge, selection. */
+    /** Brand accent used as primary: focus ring, current channel/show, selection. */
     accent: string;
-    /** Destructive/now-line accent. */
+    /** Brand secondary: now-line/live marker and companion accent. */
+    secondary: string;
+    /** Destructive/error/repaired-data warning accent. */
     danger: string;
   };
   font: {
@@ -68,6 +70,14 @@ export interface TenfootTheme {
     /** Control padding. */
     controlPadY: string;
     controlPadX: string;
+    /**
+     * Fat-finger friendly padding and gap for dense interactive cells and
+     * controls (guide tiles, channel cells, toolbar buttons). Cadence
+     * multiples so the hit target scales with viewport (docs 02, docs 01).
+     */
+    touchPadY: string;
+    touchPadX: string;
+    touchGap: string;
     /** Gap between cards in a row/shelf. */
     gap: string;
   };
@@ -77,12 +87,16 @@ export interface TenfootTheme {
   };
   media: {
     /**
-     * Aspect ratio for every title tile/card in the system - one ratio
-     * everywhere (2:3, the vertical DVD case), changed in exactly one
-     * place. Per-card ratio
-     * overrides do not exist by design.
+     * Aspect ratio for vertical poster cards in shelf rows - 2:3, the
+     * vertical DVD case, changed in one place. Use the banner ratio for
+     * landscape rows; keep one orientation per shelf (docs/06, docs/11).
      */
     tileRatio: string;
+    /**
+     * Aspect ratio for horizontal banner cards (16:9 streaming-style
+     * thumbnails) used by `Card aspect="banner"` and banner shelves.
+     */
+    bannerRatio: string;
   };
   focus: {
     /** Focus ring width - thick enough to find at 3 m (4px+ class)). */
@@ -127,6 +141,7 @@ export const tenfootTheme: TenfootTheme = {
     text: '#f2f4f7',
     muted: '#a7b0bd',
     accent: '#5ea8ff',
+    secondary: '#ff7070',
     danger: '#ff7070',
   },
   font: {
@@ -147,8 +162,11 @@ export const tenfootTheme: TenfootTheme = {
     cadence: 'clamp(2px, 0.21vw, 6px)',
     safeInline: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 24)',
     safeBlock: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 13)',
-    controlPadY: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 3)',
+    controlPadY: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)',
     controlPadX: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 6)',
+    touchPadY: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)',
+    touchPadX: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 5)',
+    touchGap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 2)',
     gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 5)',
   },
   radius: {
@@ -156,6 +174,7 @@ export const tenfootTheme: TenfootTheme = {
   },
   media: {
     tileRatio: '2 / 3',
+    bannerRatio: '16 / 9',
   },
   focus: {
     ringWidth: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
@@ -172,12 +191,78 @@ export const tenfootWarmTheme: TenfootTheme = {
   color: {
     ...tenfootTheme.color,
     accent: '#ffb454',
+    secondary: '#ff6b6b',
+    danger: '#ff7070',
   },
   focus: {
     ...tenfootTheme.focus,
     ringColor: '#ffb454',
   },
 };
+
+export interface TenfootThemePreset {
+  id: string;
+  label: string;
+  /** Short description of the mood for pickers/docs. */
+  description: string;
+  theme: TenfootTheme;
+}
+
+function presetTheme(primary: string, secondary: string, danger: string = '#ff7070'): TenfootTheme {
+  return {
+    ...tenfootTheme,
+    color: {
+      ...tenfootTheme.color,
+      accent: primary,
+      secondary,
+      danger,
+    },
+    focus: {
+      ...tenfootTheme.focus,
+      ringColor: primary,
+    },
+  };
+}
+
+/** Common colour themes for the primary and secondary brand accents. */
+export const tenfootThemePresets: TenfootThemePreset[] = [
+  {
+    id: 'midnight',
+    label: 'Midnight Blue',
+    description: 'Neutral dark surfaces with blue primary and coral secondary.',
+    theme: tenfootTheme,
+  },
+  {
+    id: 'ember',
+    label: 'Warm Ember',
+    description: 'Warm amber primary with coral secondary.',
+    theme: tenfootWarmTheme,
+  },
+  {
+    id: 'ocean',
+    label: 'Ocean Teal',
+    description: 'Teal primary with orange secondary for cool, bright guides.',
+    theme: presetTheme('#2dd4bf', '#fb923c'),
+  },
+  {
+    id: 'forest',
+    label: 'Forest',
+    description: 'Leaf green primary with gold secondary.',
+    theme: presetTheme('#7ed957', '#facc15'),
+  },
+  {
+    id: 'berry',
+    label: 'Berry',
+    description: 'Berry pink primary with sky blue secondary.',
+    theme: presetTheme('#f472b6', '#60a5fa'),
+  },
+  {
+    id: 'mono',
+    label: 'Mono',
+    description: 'High-contrast neutral primary with muted secondary.',
+    theme: presetTheme('#f2f4f7', '#a7b0bd'),
+  },
+];
 
 /** Flatten a theme to CSS custom properties for `style` or a stylesheet. */
 export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<string, string> {
@@ -190,6 +275,7 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-text': theme.color.text,
     '--tf-muted': theme.color.muted,
     '--tf-accent': theme.color.accent,
+    '--tf-secondary': theme.color.secondary,
     '--tf-danger': theme.color.danger,
     '--tf-cadence': theme.space.cadence,
     '--cadence': theme.space.cadence,
@@ -204,6 +290,9 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-safe-block': theme.space.safeBlock,
     '--tf-control-pad-y': theme.space.controlPadY,
     '--tf-control-pad-x': theme.space.controlPadX,
+    '--tf-touch-pad-y': theme.space.touchPadY,
+    '--tf-touch-pad-x': theme.space.touchPadX,
+    '--tf-touch-gap': theme.space.touchGap,
     '--tf-space-gap': theme.space.gap,
     '--tf-radius-corner': theme.radius.corner,
     // Legacy aliases: all three names resolve to the one corner token.
@@ -211,6 +300,7 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-radius-card': theme.radius.corner,
     '--tf-radius-panel': theme.radius.corner,
     '--tf-tile-ratio': theme.media.tileRatio,
+    '--tf-banner-ratio': theme.media.bannerRatio,
     '--tf-focus-ring-width': theme.focus.ringWidth,
     '--tf-focus-ring-color': theme.focus.ringColor,
     '--tf-motion-fast': theme.motion.fast,

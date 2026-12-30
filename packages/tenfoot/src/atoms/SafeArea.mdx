@@ -1,0 +1,71 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as SafeAreaStories from './SafeArea.stories.tsx';
+
+<Meta of={SafeAreaStories} />
+
+# SafeArea (atom)
+
+The overscan-safe content inset every TenFoot surface sits inside:
+interactive controls and text stay inside the safe region while backgrounds
+and artwork may bleed to the screen edge
+([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+
+## When to use it
+
+- Around page content, guide grids, focusable controls, and text regions.
+- As the content wrapper inside a template/page, outside bleeding artwork or
+  hero backgrounds.
+
+## When not to use it
+
+- Around full-bleed artwork or hero backgrounds that are meant to reach the
+  screen edge; place the SafeArea inside or after the art layer instead.
+- As a generic spacing helper for arbitrary gaps; use theme space tokens or
+  layout CSS for local rhythm.
+
+## Usage
+
+```tsx
+import { SafeArea } from 'tenfoot';
+
+<SafeArea>
+  <Guide channels={channels} nowMs={nowMs} />
+</SafeArea>
+```
+
+## Examples
+
+<Canvas of={SafeAreaStories.Default} />
+
+## Do
+
+- Keep all interactive controls and text inside SafeArea so overscan on older
+  panels never clips them ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Let artwork/chrome backgrounds bleed outside it when the design calls for
+  edge-to-edge visuals ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Read insets from the theme tokens so different panel safe areas can be
+  themed ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+
+## Don't
+
+- Don't hardcode pixel safe insets in page components; use this atom or the
+  theme tokens ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Don't double-nest SafeArea around already insetted content without
+  accounting for the extra padding ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+
+## Accessibility
+
+- SafeArea is layout-only and adds no semantics; it keeps focus rings and
+  controls inside the visible overscan-safe region for remote users
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 02](../../../../docs/02-legibility-layout-colour.md)).
+
+## Theming
+
+Insets come from `--tf-safe-inline` / `--tf-safe-block` via the `theme` prop
+(defaults to the default theme); pass a custom theme to override them.
+
+## Limits
+
+- Text scaling can require additional breathing room; verify large text sizes
+  at the target panel distance.

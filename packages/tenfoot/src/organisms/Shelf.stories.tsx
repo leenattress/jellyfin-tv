@@ -12,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const poster = (seed: string) => `https://picsum.photos/seed/${seed}/400/600`;
+const banner = (seed: string) => `https://picsum.photos/seed/${seed}-wide/800/450`;
 
 const FILMS = [
   { title: 'The Long Voyage', subtitle: '2024', seed: 'voyage' },
@@ -87,7 +88,7 @@ export const MixedBrowse: Story = {
             />
           ))}
         </Shelf>
-        <Shelf title="Continue watching">
+        <Shelf title="Continue watching" aspect="banner">
           {FILMS.slice(0, 4).map((f, i) => (
             <Card
               key={f.seed}
@@ -95,14 +96,37 @@ export const MixedBrowse: Story = {
               title={f.title}
               subtitle={f.subtitle}
               progress={(i + 1) / 5}
-              artworkSrc={poster(f.seed)}
-              style={{ width: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 64)' }}
+              artworkSrc={banner(f.seed)}
             />
           ))}
         </Shelf>
       </div>
       <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
-        One geometry per shelf. Down/Up moves between rows to the nearest card.
+        Two row types can coexist: 2:3 posters above, 16:9 banners below. One geometry per shelf; Down/Up moves between rows.
+      </p>
+    </FocusProvider>
+  ),
+};
+
+export const BannerShelf: Story = {
+  render: () => (
+    <FocusProvider initialFocusKey="banner-shelf-0">
+      <Shelf title="Continue watching" aspect="banner">
+        {FILMS.slice(0, 6).map((f, i) => (
+          <Card
+            key={f.seed}
+            focusKey={`banner-shelf-${i}`}
+            title={f.title}
+            subtitle={f.subtitle}
+            badge={f.badge}
+            duration={i === 0 ? '2h 08m' : undefined}
+            progress={i < 3 ? (i + 1) / 4 : undefined}
+            artworkSrc={banner(f.seed)}
+          />
+        ))}
+      </Shelf>
+      <p style={{ color: 'var(--tf-muted)', fontFamily: 'var(--tf-font-family)', marginTop: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 4)' }}>
+        A banner shelf sets the row geometry once; Card children inherit the 16:9 banner aspect and the row scrolls to follow focus.
       </p>
     </FocusProvider>
   ),

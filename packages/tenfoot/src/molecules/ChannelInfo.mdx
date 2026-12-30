@@ -1,0 +1,154 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ChannelInfoStories from './ChannelInfo.stories.tsx';
+
+<Meta of={ChannelInfoStories} />
+
+# ChannelInfo (molecule)
+
+One channel's identity cell in the guide's passive channel axis. It displays
+the channel number on the left (left-aligned tabular figures that support
+hundreds and thousands) and a centred brand area on the right: a contained
+logo when the data model supplies one, or the channel name as text fallback
+when it doesn't ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+[doc 12](../../../../docs/12-epg-design.md)).
+
+## When to use it
+
+- In the channel column of the `GuideRow` organism.
+- Any custom schedule layout that needs a reusable channel identity cell.
+
+## When not to use it
+
+- As navigation: channel destinations belong to a `Rail` or list, not a guide
+  row header ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- For arbitrary labels inside tiles or cards; use text in that component.
+
+## Usage
+
+```tsx
+import { ChannelInfo } from 'tenfoot';
+
+// logo-only cell (auto when logoUrl is given)
+<ChannelInfo number={101} name="BBC One" logoUrl="/logos/bbc-one.png" />
+
+// text fallback when no logo exists
+<ChannelInfo number={103} name="ITV1" />
+
+// explicit logo plus visible name
+<ChannelInfo number={104} name="Channel 4" logoUrl="/logos/channel-4.png" showName />
+
+// mark the single currently playing/tuned channel
+<ChannelInfo number={101} name="BBC One" logoUrl="/logos/bbc-one.png" current />
+```
+
+## Decisions made
+
+- **Number and brand are separate zones.** The number sits left in a tabular
+  slot (min-width sized for hundreds) and the logo/name sits centred in the
+  remaining brand area, matching streaming-guide channel strips and keeping
+  rows aligned when numbers vary in length
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
+  [doc 24](../../../../docs/24-typography-of-tv.md)).
+- **Logos where data has them, text where it doesn't.** With `logoUrl` the
+  visible identity is the logo; the channel name moves to the accessibility
+  tree and tooltip instead of crowding the cell. Without a logo the name is
+  the visible text fallback. `showName` can force both visible when a brand is
+  unfamiliar ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Logos keep their native shape.** Real UK channel logos are wide, tall,
+  and square; a contained box with `object-fit: contain` fits them all
+  without stretching or forcing square thumbnails
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Fat-finger spacing.** Padding and gaps use the `touchPadY`, `touchPadX`,
+  and `touchGap` tokens so the channel cell remains comfortable next to
+  touch/remote targets ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- **One current channel, independent of focus.** `current` fills the cell with
+  the primary accent and opposite text, marks `aria-current`, and leaves the
+  focus ring free to move to another channel without changing the playing
+  channel ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+
+## Examples
+
+<Canvas of={ChannelInfoStories.Default} />
+
+<Canvas of={ChannelInfoStories.Current} />
+
+<Canvas of={ChannelInfoStories.TextOnly} />
+
+<Canvas of={ChannelInfoStories.LogoOnly} />
+
+<Canvas of={ChannelInfoStories.LogosOnly} />
+
+<Canvas of={ChannelInfoStories.WithLogos} />
+
+<Canvas of={ChannelInfoStories.Hundreds} />
+
+<Canvas of={ChannelInfoStories.LongName} />
+
+<Canvas of={ChannelInfoStories.NoNumber} />
+
+## Do
+
+- Show logos only when the data model supplies them; inventing channel
+  branding is decoration pretending to be data
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Keep the channel name available to assistive tech even in logo-only mode;
+  the component renders a screen-reader name when the visible name is hidden.
+- Fit wide, tall, and square logos inside the same box with contained aspect
+  ratio (`object-fit: contain`), never stretching them to a square
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Keep a left-aligned tabular number slot sized for hundreds/thousands so
+  channel rows line up and names/logos do not jump horizontally
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md),
+  [doc 24](../../../../docs/24-typography-of-tv.md)).
+- Use `showName` when a logo is unfamiliar and needs its name beside it.
+- Ellipsis long names instead of wrapping and changing row height
+  ([doc 24](../../../../docs/24-typography-of-tv.md)).
+
+## Don't
+
+- Don't make the channel cell a focusable control here; the guide's channel
+  column is a passive axis by design
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Don't drop the channel name from the accessibility tree in logo-only mode;
+  assistive tech must still hear which channel a row belongs to
+  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+- Don't force non-square logos into a square crop or distort them
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Don't shrink text below the legibility floor
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Don't mark more than one channel current; the Guide organism takes a single
+  `currentChannelId` so only one channel can carry the playing highlight
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+
+## Accessibility
+
+- The name is always real text in the accessibility tree before the row's
+  programme tiles: visibly when there is no logo or `showName` is set, as a
+  visually hidden text span when logo-only. Logo images are decorative
+  (`alt=""`).
+- Number and name use text, not colour alone; the logo-only name keeps the
+  cell's accessible identity.
+
+## Theming
+
+All colours, type, spacing, logo bounds, and borders come from theme tokens,
+including the touch padding/gap tokens.
+
+## Limits
+
+- Purely presentational; no focus registration or click behaviour.
+- The channel column width is shared across rows; very long names ellipsise.
+  Extremely long numbers (5+ digits) should be abbreviated by the data
+  provider.
+- Logo-only cells rely on the supplied image carrying the channel identity; if
+  a logo is absent or fails to represent the channel, pass `showName` or the
+  name text fallback.

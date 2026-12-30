@@ -1,0 +1,209 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ProgrammeTileStories from './ProgrammeTile.stories.tsx';
+
+<Meta of={ProgrammeTileStories} />
+
+# ProgrammeTile (molecule)
+
+One title-led cell in a guide track. It is a `Focusable` with position and
+width expressed as percentages of the visible time window, so width stays
+proportional to programme duration and nothing hardcodes pixels. It carries
+title identity only; every other fact lives in the focused-programme surface
+([doc 12](../../../../docs/12-epg-design.md)).
+
+## When to use it
+
+- Inside a guide row for a scheduled, off-air, or no-data programme cell.
+- Any dense time grid where cells are text-led and artwork is reserved for a
+  separate details surface
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+
+## When not to use it
+
+- Browse shelves and home rows: use `Card` there; tiles with artwork belong to
+  browse surfaces, not the EPG
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Actions (Play, Settings): use `Button`.
+- Building the whole guide surface: compose the `Guide` template, which owns
+  the ruler, rows, now line, paging, and focused surface
+  ([doc 12](../../../../docs/12-epg-design.md)).
+
+## Usage
+
+```tsx
+import { FocusProvider, ProgrammeTile } from 'tenfoot';
+
+<FocusProvider initialFocusKey="prog-42">
+  <div className="tf-guide-track">
+    <ProgrammeTile
+      focusKey="prog-42"
+      title="Severance"
+      phase="now"
+      leftPct={10}
+      widthPct={35}
+      ariaLabel="Severance, Sci-Fi, on now, 20:30 to 21:15"
+      onActivate={() => watch(42)}
+    />
+  </div>
+</FocusProvider>
+```
+
+`state` is `scheduled` (default), `off-air`, or `no-data`; `phase` is `past`,
+`now`, or `future`; `playing` marks the one currently playing show on the
+selected channel with primary fill and opposite text. Gaps and missing data are distinct facts with distinct
+shapes and labels, never one generic blank tile
+([doc 03](../../../../docs/03-epg-patterns.md),
+[doc 12](../../../../docs/12-epg-design.md)).
+
+## Decisions made
+
+- **Position and width are percentages of the visible window.** Width is
+  proportional to true duration; the parent Guide clips boundary tiles to the
+  visible window before passing `leftPct` and `widthPct`, so a long programme
+  clipped on the left still starts its title at the visible edge and a short
+  programme cannot overflow its true duration slot
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **The cell is title-led.** No times, ratings, episode codes, descriptions,
+  or artwork live on the tile; those all move to the focused-programme surface
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **State is carried by shape and label, not colour alone.** Past cells get a
+  hatched muted surface, off-air cells are quiet hollow surfaces with their
+  label, no-data cells add a subtle hatch pattern plus their label, locked/
+  repaired-overlap cells add SVG icons, and `playing` fills the selected
+  channel's current show with primary accent and opposite text (focused playing
+  tiles switch the ring to the opposite colour so it stays visible)
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- **Locked and repaired indicators use icons, not tiny text.** A tiny word
+  badge would fall below the TV type floor; an icon gives a shape cue while
+  the accessible label and focused surface carry the words
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 24](../../../../docs/24-typography-of-tv.md)).
+- **Focus uses outline plus fill, never scale.** Dense EPG grids cannot absorb
+  scaled tiles crowding neighbours, so the thick token ring and raised
+  stacking carry focus
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- **The tile is a `Focusable` and keeps full text in its accessible label.**
+  Title-only cells rely on the parent-provided `ariaLabel` for channel, state,
+  time, locked, and repaired facts
+  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+
+## Examples
+
+<Canvas of={ProgrammeTileStories.Default} />
+
+<Canvas of={ProgrammeTileStories.Focused} />
+
+<Canvas of={ProgrammeTileStories.States} />
+
+<Canvas of={ProgrammeTileStories.ShortAndLong} />
+
+<Canvas of={ProgrammeTileStories.Playing} />
+
+<Canvas of={ProgrammeTileStories.PlayingFocused} />
+
+<Canvas of={ProgrammeTileStories.WithTimeLabel} />
+
+<Canvas of={ProgrammeTileStories.MissingTitle} />
+
+## Do
+
+- Model the cell as title-led and keep times, year, rating, episode code,
+  genres, description, and artwork in the focused-programme surface
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Default scheduled tiles are borderless and separated by a cadence-derived
+  gap and surface steps; off-air and no-data also avoid box borders, using
+  surface/hatch and explicit labels instead, leaving the focus ring as the
+  only box outline ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 07](../../../../docs/07-philosophy-and-cognitive-load.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Keep width proportional to true duration: short programmes must not overflow
+  their slot, and long programmes keep their title on the visible clipped
+  portion ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Demote past cells with a hatch plus muted surface, mark the live cell with a
+  shaped edge plus weight, and label off-air versus no-data differently
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Use an outline/fill focus treatment, not scale, inside dense grids
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Use `playing` only for the single currently playing show on the selected
+  channel; let the focus ring and focus key move independently
+  ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Use icons plus accessible labels for locked and repaired states, and let the
+  focused surface spell the words
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Optionally pass `timeLabel` (a locale-formatted start - end range) when a
+  guide wants schedule times under each title in a lighter weight and
+  slightly smaller type; this
+  follows the 3SS/YouTube TV compact-guide pattern but is opt-in so dense
+  title-only rows stay available ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 19](../../../../docs/19-competitor-epg-teardowns.md)).
+- Pass a complete `ariaLabel` from the guide (title, channel, status, time,
+  locked, repaired) because clipped titles are not announced by sight alone
+  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+
+## Don't
+
+- Don't put times, ratings, episode codes, descriptions, or artwork inside
+  every cell ([doc 12](../../../../docs/12-epg-design.md)).
+- Don't shrink text or targets below the legibility floors to fit more
+  schedule; reduce visible rows or hours instead
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 03](../../../../docs/03-epg-patterns.md)).
+- Don't use hover to reveal cell identity; the focused-programme surface is
+  the identity owner ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Don't render off-air as no-data or collapse either into a blank track
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Don't scale the tile on focus: dense guide grids cannot absorb overflow
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Don't rely on a tiny text badge for locked or repaired data; the icon is a
+  shape cue and the focused surface carries the full label
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Don't set a minimum width that lets a very short programme overflow its true
+  duration or overlap its neighbour
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Don't add `timeLabel` by shrinking text below the legibility floor or
+  cramming a second line into a row too short for it; use `Guide`'s
+  `showTileTimes` mode so rows grow to fit
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 24](../../../../docs/24-typography-of-tv.md)).
+
+## Accessibility
+
+- `Focusable` registers the cell with the focus engine and syncs DOM focus,
+  so arrows reach it and Enter/Space activates it.
+- The accessible label carries the full identity and state even when the
+  visible title is ellipsised or narrower than the label. Placeholders are
+  labelled "Off air" or "No data available" and are not activatable by the
+  guide; locked and repaired-overlap cells include that fact in the label.
+- State is never colour alone: past has a hatch, off-air is a quiet hollow
+  surface with its label, no-data has a subtle hatch pattern plus its label,
+  locked/repaired-overlap cells add labelled SVG icons, and playing uses a
+  full fill/luminance inversion plus an accessible "currently playing" label.
+
+## Theming
+
+All colours, type, padding, borders, radius, and focus ring come from theme
+tokens (`--tf-*`); layout uses percentages of the visible window. Swap the
+theme to re-skin without touching cells.
+
+## Limits
+
+- Position and width are controlled by the parent; the tile does not compute
+  schedule layout or gap filling itself.
+- Only one-line title text fits; short tiles hide the label and rely on the
+  focused surface ([doc 12](../../../../docs/12-epg-design.md)).
+- The tile does not choose play-versus-details semantics; the guide/consumer
+  owns activation by phase. See
+  [doc 12, Selection semantics](../../../../docs/12-epg-design.md).

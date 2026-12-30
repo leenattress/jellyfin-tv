@@ -1,5 +1,5 @@
 import { Meta, Canvas } from '@storybook/addon-docs/blocks';
-import * as TokensStories from '../tokens.stories.js';
+import * as TokensStories from '../tokens.stories.tsx';
 
 <Meta title="Foundations/Cadence" />
 
@@ -23,7 +23,9 @@ Every length in TenFoot is a multiple of one unit: **cadence**.
 | Hairline border | 0.25 | 1px |
 | Focus ring | 1 | 4px |
 | Corner radius (all elements) | 1 | 4px |
-| Button padding Y / X | 3 / 6 | 12px / 24px |
+| Button padding Y / X | 4 / 6 | 16px / 24px |
+| Touch pad Y / X (fat-finger cells/controls) | 4 / 5 | 16px / 20px |
+| Touch gap (cell/control margin) | 2 | 8px |
 | Row gap | 5 | 20px |
 | Meta text | 7 | 28px (doc 02 floor) |
 | Body text | 8 | 32px |
@@ -32,7 +34,12 @@ Every length in TenFoot is a multiple of one unit: **cadence**.
 | Card title / subtitle | 5 / 4 | 20px / 16px |
 | Safe inset inline / block | 24 / 13 | 96px / 52px |
 | Rail collapsed / expanded | 19 / 66 | 76px / 264px |
-| Tile width (default) | 64 | 256px |
+| Poster tile width (default) | 64 | 256px |
+| Banner tile width (default) | 112 | 448px |
+
+Poster (2:3, `--tf-tile-ratio`) and horizontal banner (16:9,
+`--tf-banner-ratio`) artwork boxes are ratio tokens, not static lengths;
+cards pick one orientation per shelf row.
 
 Theme tokens in `tokens.ts` are already written this way; component
 styles in `tenfoot.css` / `focus/focus.css` contain no static lengths

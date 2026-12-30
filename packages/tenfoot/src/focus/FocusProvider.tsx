@@ -113,7 +113,7 @@ export function FocusProvider({ children, initialFocusKey, wrap = false, enabled
   // focusables) is revealed here. Margin derives from the ring
   // expansion (1.5 cadence) x4 = 6 cadence breathing room.
   const revealInWindow = useCallback((el: HTMLElement) => {
-    if (el.closest('.tf-shelf-viewport')) return;
+    if (el.closest('.tf-shelf-viewport, .tf-guide-rows')) return;
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) return;
     const expanded = measureEl(el);

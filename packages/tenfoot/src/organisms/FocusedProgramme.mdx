@@ -1,0 +1,203 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as FocusedProgrammeStories from './FocusedProgramme.stories.tsx';
+
+<Meta of={FocusedProgrammeStories} />
+
+# FocusedProgramme (organism)
+
+The focused-programme surface of a guide. Grid cells stay title-only; this
+surface carries the full title, channel identity, locale-aware times, the
+status/consequence line, description, artwork, and the metadata chips that do
+not fit in a tile ([doc 12](../../../../docs/12-epg-design.md)).
+
+## When to use it
+
+- Below or beside a guide grid as the focused-programme details surface.
+- Any TV surface that needs to explain a focused scheduled/off-air/no-data
+  item with honest status and timing
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+
+## When not to use it
+
+- Inside programme tiles or shelves: it is intentionally too detailed for a
+  dense cell ([doc 12](../../../../docs/12-epg-design.md)).
+- As a full details page with actions, episode lists, or richer artwork
+  treatments: that is a distinct details surface; this is the guide's focused-
+  programme panel.
+- To invent missing metadata: omit unknown fields rather than filling defaults
+  ([doc 21](../../../../docs/21-metadata-quality.md)).
+
+## Usage
+
+```tsx
+import { FocusedProgramme } from 'tenfoot';
+
+<FocusedProgramme
+  channelNumber={1}
+  channelName="Sci-Fi"
+  title="Severance"
+  state="scheduled"
+  phase="now"
+  startMs={startUtcMs}
+  endMs={endUtcMs}
+  description="Mark Scout leads a team at Lumon Industries..."
+  artworkSrc="/art/severance-still.jpg"
+  year={2022}
+  rating="7.7"
+  episodeCode="S1 E1"
+  genre="Science-Fiction"
+  runtime="45m"
+  locale="en-GB"
+  timeZone="Europe/London"
+/>
+```
+
+Times are formatted with `Intl.DateTimeFormat` from the supplied locale and
+time zone, never hardcoded patterns
+([doc 13](../../../../docs/13-localisation-and-rtl.md),
+[doc 14](../../../../docs/14-time-dst-and-data-quality.md)). Tabular figures
+keep the status and range readouts steady
+([doc 24](../../../../docs/24-typography-of-tv.md)).
+
+## Decisions made
+
+- **Cells stay title-only; this panel owns the metadata.** The full title,
+  channel, timing, description, year/rating/episode code, genre, runtime, and
+  artwork all live here because doc 12 moves detail out of dense cells into
+  the focused-programme surface
+  ([doc 12](../../../../docs/12-epg-design.md),
+  [doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- **Status wording states the consequence of activation.** A current programme
+  reads "On now / Ends 21:44", a future one "Upcoming / Starts 21:00", a past
+  one "Ended / 19:30 - 20:15", and off-air/no-data announce their own state.
+  This is the label half of the selection-semantics contract; the consumer's
+  activation handler decides play versus details
+  ([doc 12](../../../../docs/12-epg-design.md)).
+- **Three states stay three distinct shapes.** Scheduled status uses a filled
+  accent chip for now and outlined chips for future/past; off-air and no-data
+  use dashed/hollow treatments with their own labels, never one generic empty
+  state ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Artwork is a single still box beside the copy, and omission is clean.**
+  When `artworkSrc` is present it renders in a token-sized box
+  (`40` cadence wide, `--tf-banner-ratio` 16:9, corner token); when absent
+  there is no invented placeholder or channel branding. Richer backdrop/gallery
+  treatment belongs on a details surface
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- **Data-quality notes are visible chips, not silent repairs.** A trimmed
+  overlap passes `dataQualityNote` and renders a dashed warning chip so the
+  user can see that the schedule was contradictory
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- **Missing metadata is omitted.** Unknown year, rating, episode code, genre,
+  runtime, description, or artwork simply do not render; nothing is guessed or
+  defaulted ([doc 21](../../../../docs/21-metadata-quality.md)).
+- **The panel is a live region.** Focus moves announce the focused programme's
+  identity and status to assistive tech without requiring the viewer to find a
+  second status area ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+
+## Examples
+
+<Canvas of={FocusedProgrammeStories.OnNow} />
+
+<Canvas of={FocusedProgrammeStories.Upcoming} />
+
+<Canvas of={FocusedProgrammeStories.Ended} />
+
+<Canvas of={FocusedProgrammeStories.Locked} />
+
+<Canvas of={FocusedProgrammeStories.OffAir} />
+
+<Canvas of={FocusedProgrammeStories.NoData} />
+
+<Canvas of={FocusedProgrammeStories.MissingMetadata} />
+
+<Canvas of={FocusedProgrammeStories.RepairedOverlap} />
+
+<Canvas of={FocusedProgrammeStories.NoArtwork} />
+
+<Canvas of={FocusedProgrammeStories.NoFocus} />
+
+## Do
+
+- State the consequence of activation in the status/timing line: "On now /
+  Ends 21:44", "Starts 21:00", or "Ended 20:30"
+  ([doc 12](../../../../docs/12-epg-design.md)).
+- Keep missing data, off-air, and scheduled programmes as three distinct
+  labelled states ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Show channel identity and enough metadata to disambiguate same-titled
+  programmes: year, episode code, rating, runtime
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- Use the `locale` and `timeZone` props whenever the guide crosses days or
+  zones so wall-clock context is explicit
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Keep the title as the single heading of the panel; metadata is chips, not
+  competing headings ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Show artwork when the schedule data supplies it; omit it cleanly when absent
+  rather than inventing placeholder branding
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Surface repaired data-quality notes such as trimmed overlaps in a visible
+  chip, never silently
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- Keep metadata clear and untruncated by type; full descriptive copy may clamp
+  to protect the guide grid's height, and the full synopsis belongs on a
+  details surface ([doc 24](../../../../docs/24-typography-of-tv.md)).
+
+## Don't
+
+- Don't invent a rating, year, genre, artwork, or description when the data is
+  missing; omit the field or image
+  ([doc 21](../../../../docs/21-metadata-quality.md)).
+- Don't conflate "no data" with "off air"
+  ([doc 03](../../../../docs/03-epg-patterns.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Don't hide temporal status behind colour alone; the status chip carries text
+  and a shape/fill distinction too
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Don't treat a future programme as playing by default in the guide without a
+  stated selection policy
+  ([doc 12](../../../../docs/12-epg-design.md)).
+- Don't hardcode date/time formats or assume a 24-hour local day
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Don't add action buttons, episode lists, or full-bleed hero artwork here;
+  those belong to playback chrome or a details page
+  ([doc 10](../../../../docs/10-conflicts-and-recommendations.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't use the panel as an excuse to stuff metadata back into grid tiles
+  ([doc 12](../../../../docs/12-epg-design.md)).
+
+## Accessibility
+
+- The panel is a live region (`aria-live="polite"`) so focus moves in the
+  grid are announced with the new programme identity and status
+  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+- `phase` and `state` are conveyed in text, not colour alone; locked and
+  repaired-overlap are visible chips and part of the identity.
+- The artwork image is decorative by default because the title is adjacent;
+  pass `artworkAlt` only when the image carries information not in the text.
+- Empty focus renders an explicit "No programme focused." message rather than
+  an empty box.
+
+## Theming
+
+All colours, type sizes, spacing, borders, radius, and numeric styling use
+theme tokens; the panel inherits the surrounding theme and re-skins with it.
+
+## Limits
+
+- No action buttons: playback/details actions belong to the consumer
+  ([doc 10](../../../../docs/10-conflicts-and-recommendations.md)).
+- Artwork is a single still box, not a full-bleed backdrop or gallery; richer
+  artwork treatment belongs on a details surface
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Descriptions clamp to three lines to protect the guide grid's height; full
+  synopses belong on a details surface.
+- The component does not compute phase from a clock; the parent passes
+  `phase` (the Guide template derives it from `nowMs`).

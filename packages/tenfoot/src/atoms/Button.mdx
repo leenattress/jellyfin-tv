@@ -1,0 +1,93 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as ButtonStories from './Button.stories.tsx';
+
+<Meta of={ButtonStories} />
+
+# Button (atom)
+
+The system's single button atom: a labelled action control with default and
+primary variants, disabled support, and a thick token focus ring that is never
+colour alone. Television interaction needs one obvious action language, so
+action targets compose from this atom instead of ad-hoc styled divs
+([doc 01](../../../../docs/01-focus-and-navigation.md),
+[doc 02](../../../../docs/02-legibility-layout-colour.md)).
+
+## When to use it
+
+- For actions: Play, More info, Watch now, Settings, dialog confirmation.
+- Inside hero action rows, dialogs, forms, and playback chrome.
+
+## When not to use it
+
+- For tabular D-pad focus inside a custom TV focus engine, wrap a `Focusable`
+  around the action class or put the button inside your focus region. Button's
+  native control does not register itself as a spatial-navigation entry.
+- For content items, channels, or programmes: use `Card`, `ProgrammeTile`, or
+  `GuideRow` cells, not a button.
+- For destructive actions without confirmation: the system Button only styles
+  the control; confirmation belongs to a dialog pattern.
+
+## Usage
+
+```tsx
+import { Button } from 'tenfoot';
+
+<Button onClick={play}>Play</Button>
+<Button variant="primary" onClick={play}>Watch now</Button>
+```
+
+## Examples
+
+<Canvas of={ButtonStories.Default} />
+
+<Canvas of={ButtonStories.Primary} />
+
+<Canvas of={ButtonStories.Focused} />
+
+<Canvas of={ButtonStories.Disabled} />
+
+<Canvas of={ButtonStories.Row} />
+
+## Do
+
+- Use one primary button per surface and default buttons for alternatives
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Keep the label a short verb phrase; the focused target must be readable from
+  the couch ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Let focus show a thick ring and visible state, never colour alone
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md),
+  [doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+- Use `disabled` for visibly unavailable actions, and keep a working path
+  forward ([doc 01](../../../../docs/01-focus-and-navigation.md),
+  [doc 08](../../../../docs/08-errors-loading-sign-in-settings.md)).
+
+## Don't
+
+- Don't hide the only way forward behind an unlabelled icon-only button; label
+  actions at the point of focus
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't rely on hover for essential state on TV
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Don't put buttons inside dense guide tiles or card art
+  ([doc 12](../../../../docs/12-epg-design.md)).
+- Don't shrink button padding below comfortable remote targets
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+
+## Accessibility
+
+- Uses a native `<button type="button">`; `disabled` is native; focus ring is
+  visible for `:focus-visible` and forced `focused`.
+- Button text is the accessible name; keep it present and descriptive.
+
+## Theming
+
+Surface, border, text, accent, padding, radius, type size, and focus ring all
+come from theme tokens (`--tf-*`).
+
+## Limits
+
+- It is a native button atom, not a spatial-focus control; TV focus-engine
+  composition uses `Focusable` until a dedicated focusable button molecule is
+  added.
+- Only default and primary visual variants exist; destructive/ghost variants
+  are not exposed yet.

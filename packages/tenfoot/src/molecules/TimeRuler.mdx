@@ -1,0 +1,86 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as TimeRulerStories from './TimeRuler.stories.tsx';
+
+<Meta of={TimeRulerStories} />
+
+# TimeRuler (molecule)
+
+The horizontal time scale above guide programme tracks. It renders every
+slot label and tick at percentage positions across the visible window; it
+does not decide window bounds or formatting rules
+([doc 12](../../../../docs/12-epg-design.md)).
+
+## When to use it
+
+- At the top of a guide grid or any time-based schedule matrix.
+- Any surface that needs regularly spaced time markers tied to a time scale.
+
+## When not to use it
+
+- As a standalone navigation control: slot labels are scale, not focusable
+  controls; day/time travel uses explicit controls
+  ([doc 12](../../../../docs/12-epg-design.md)).
+- Inside dense programme tiles: tiles stay title-led; times live in the
+  ruler and focused-programme surface
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+
+## Usage
+
+```tsx
+import { TimeRuler } from 'tenfoot';
+
+<TimeRuler
+  slots={[
+    { ms: slot0Ms, label: '20:00', leftPct: 0 },
+    { ms: slot1Ms, label: '20:30', leftPct: 16.67 },
+  ]}
+/>
+```
+
+## Examples
+
+<Canvas of={TimeRulerStories.ThirtyMinuteSlots} />
+
+<Canvas of={TimeRulerStories.FoldSlots} />
+
+## Do
+
+- Label every slot at a regular time-scale interval, not at programme
+  boundaries ([doc 12](../../../../docs/12-epg-design.md)).
+- Compute slot labels with locale-aware formatters and add a zone suffix at
+  DST fold slots so repeated wall times are distinguishable
+  ([doc 13](../../../../docs/13-localisation-and-rtl.md),
+  [doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Use tabular figures for time readouts
+  ([doc 24](../../../../docs/24-typography-of-tv.md)).
+- Keep labels inside the safe content inset and at the meta legibility floor
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+
+## Don't
+
+- Don't render duplicate fall-back labels without a distinguishing suffix
+  ([doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Don't shrink labels below legibility floors to fit more slots; reduce visible
+  hours/slots instead ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Don't make ruler labels focusable or a second cursor; focus lives on
+  programme cells ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Don't hardcode `HH:mm` patterns in the component; pass locale-formatted
+  labels ([doc 13](../../../../docs/13-localisation-and-rtl.md)).
+
+## Accessibility
+
+- The ruler is `aria-hidden="true"` because it is a visual scale; each
+  programme tile's accessible label and the focused-programme surface carry
+  the same times for assistive tech
+  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+
+## Theming
+
+Labels, ticks, and surface inherit guide tokens; sizes come from type/space
+tokens.
+
+## Limits
+
+- Slot generation and fold detection live in the guide's schedule/time
+  helpers, not in this presentational component.

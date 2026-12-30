@@ -20,7 +20,7 @@
   font: inherit;
   font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
   font-weight: 600;
-  padding: var(--tf-control-pad-y, calc(var(--cadence, var(--tf-cadence, 4px)) * 3)) var(--tf-control-pad-x, calc(var(--cadence, var(--tf-cadence, 4px)) * 6));
+  padding: var(--tf-control-pad-y, calc(var(--cadence, var(--tf-cadence, 4px)) * 4)) var(--tf-control-pad-x, calc(var(--cadence, var(--tf-cadence, 4px)) * 6));
   cursor: pointer;
   transition: outline-color var(--tf-motion-fast, 120ms) ease, background-color var(--tf-motion-fast, 120ms) ease;
 }
@@ -71,6 +71,10 @@
   z-index: 1;
 }
 
+.tf-card[data-aspect='banner'] {
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 112);
+}
+
 .tf-card--disabled {
   opacity: 0.45;
   cursor: default;
@@ -79,10 +83,13 @@
 .tf-card-art {
   position: relative;
   overflow: hidden;
-  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
   border-radius: inherit;
   background: var(--tf-cell, #1d232e);
   aspect-ratio: var(--tf-tile-ratio, 2 / 3);
+}
+
+.tf-card[data-aspect='banner'] .tf-card-art {
+  aspect-ratio: var(--tf-banner-ratio, 16 / 9);
 }
 
 .tf-card-img {
@@ -121,7 +128,6 @@
   right: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
   bottom: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
-  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
   border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
   background: var(--tf-panel, #14181f);
   color: var(--tf-text, #f2f4f7);
@@ -460,3 +466,671 @@
 }
 
 .tf-browse-shelves > * { min-width: 0; }
+
+/* ProgrammeTile (molecule): title-led EPG cell. Position/size are
+   percentages of the visible window; shape and labels carry state. */
+.tf-guide-tile {
+  position: absolute;
+  top: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
+  bottom: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--tf-touch-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
+  overflow: hidden;
+  padding: var(--tf-touch-pad-x, calc(var(--cadence, var(--tf-cadence, 4px)) * 5));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-cell, #1d232e);
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--tf-motion-fast, 120ms) ease;
+}
+
+.tf-guide-tile-body {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
+}
+
+.tf-guide-tile-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tf-guide-tile-times {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--tf-muted, #a7b0bd);
+  font-size: calc(var(--cadence, var(--tf-cadence, 4px)) * 6);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.tf-guide[data-show-times='true'] .tf-guide-row,
+.tf-guide[data-show-times='true'] .tf-guide-track {
+  min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 29);
+}
+
+.tf-guide-tile-badge {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
+  height: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
+  color: var(--tf-muted, #a7b0bd);
+}
+
+.tf-guide-tile-badge svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tf-guide-tile-repaired {
+  color: var(--tf-danger, #ff7070);
+}
+
+/* Past: demoted surface plus a hatch, never colour alone. */
+.tf-guide-tile[data-state='scheduled'][data-phase='past'] {
+  background-color: var(--tf-panel, #14181f);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0,
+    transparent calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5),
+    color-mix(in srgb, var(--tf-border, #39424f) 45%, transparent) calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5),
+    color-mix(in srgb, var(--tf-border, #39424f) 45%, transparent) calc(var(--cadence, var(--tf-cadence, 4px)) * 1.75)
+  );
+  color: var(--tf-muted, #a7b0bd);
+}
+
+/* On now: stronger title weight only. There is one current channel highlight,
+   not an accent border on every currently airing tile. */
+.tf-guide-tile[data-state='scheduled'][data-phase='now'] {
+  font-weight: 700;
+}
+
+/* Scheduled dead air: quiet hollow tile, labelled in the cell; no box border. */
+.tf-guide-tile[data-state='off-air'] {
+  background: var(--tf-bg, #0b0e13);
+  color: var(--tf-muted, #a7b0bd);
+  font-weight: 500;
+}
+
+/* Source missing: subtle hatch pattern plus explicit placeholder label, no box border. */
+.tf-guide-tile[data-state='no-data'] {
+  background-color: var(--tf-panel, #14181f);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0,
+    transparent calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5),
+    color-mix(in srgb, var(--tf-border, #39424f) 35%, transparent) calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5),
+    color-mix(in srgb, var(--tf-border, #39424f) 35%, transparent) calc(var(--cadence, var(--tf-cadence, 4px)) * 1.75)
+  );
+  color: var(--tf-muted, #a7b0bd);
+  font-weight: 500;
+  cursor: default;
+}
+
+/* Currently playing programme on the selected channel: primary fill with
+   opposite text, never a decorative border. */
+.tf-guide-tile[data-playing='true'] {
+  background: var(--tf-accent, #5ea8ff);
+  color: var(--tf-bg, #0b0e13);
+  font-weight: 700;
+}
+
+.tf-guide-tile[data-playing='true'] .tf-guide-tile-times {
+  color: var(--tf-bg, #0b0e13);
+}
+
+.tf-guide-tile[data-playing='true'] .tf-guide-tile-badge {
+  color: var(--tf-bg, #0b0e13);
+}
+
+/* Dense guide focus: thick ring inside the tile plus raised stacking, no scale. */
+.tf-guide-tile[data-focused='true'] {
+  outline: var(--tf-focus-ring-width, calc(var(--cadence, var(--tf-cadence, 4px)) * 1)) solid var(--tf-focus-ring-color, #5ea8ff);
+  outline-offset: calc(var(--cadence, var(--tf-cadence, 4px)) * -0.25);
+  z-index: 4;
+  background-color: var(--tf-cell, #1d232e);
+  color: var(--tf-text, #f2f4f7);
+}
+
+/* Focused playing tile keeps its primary fill; focus ring switches to the
+   opposite background colour so the ring still contrasts inside the tile. */
+.tf-guide-tile[data-playing='true'][data-focused='true'] {
+  background-color: var(--tf-accent, #5ea8ff);
+  color: var(--tf-bg, #0b0e13);
+  outline-color: var(--tf-bg, #0b0e13);
+}
+
+.tf-guide-tile[data-playing='true'][data-focused='true'] .tf-guide-tile-times,
+.tf-guide-tile[data-playing='true'][data-focused='true'] .tf-guide-tile-badge {
+  color: var(--tf-bg, #0b0e13);
+}
+
+/* FocusedProgramme (organism): details for the focused cell. */
+.tf-focused-programme {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5);
+  min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 30);
+  margin-top: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-panel, #14181f);
+}
+
+.tf-focused-programme--empty {
+  justify-content: center;
+}
+
+.tf-fp-empty {
+  margin: 0;
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
+}
+
+.tf-fp-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5);
+}
+
+.tf-fp-channel {
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-fp-status {
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-cell, #1d232e);
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tf-fp-status[data-phase='now'] {
+  background: var(--tf-accent, #5ea8ff);
+  color: var(--tf-bg, #0b0e13);
+}
+
+.tf-fp-status[data-state='off-air'] {
+  background: var(--tf-bg, #0b0e13);
+  color: var(--tf-muted, #a7b0bd);
+}
+
+.tf-fp-status[data-state='no-data'] {
+  background: var(--tf-bg, #0b0e13);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) dashed var(--tf-border, #39424f);
+  color: var(--tf-muted, #a7b0bd);
+}
+
+.tf-fp-range {
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-fp-body {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
+}
+
+.tf-fp-art {
+  flex: 0 0 auto;
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 40);
+  aspect-ratio: var(--tf-banner-ratio, 16 / 9);
+  overflow: hidden;
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-cell, #1d232e);
+}
+
+.tf-fp-art-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tf-fp-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+}
+
+.tf-fp-title {
+  margin: 0;
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-heading, calc(var(--cadence, var(--tf-cadence, 4px)) * 10));
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.tf-fp-timing {
+  margin: 0;
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-fp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+}
+
+.tf-fp-chip {
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-cell, #1d232e);
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tf-fp-chip[data-kind='warning'] {
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) dashed var(--tf-danger, #ff7070);
+}
+
+.tf-fp-desc {
+  margin: 0;
+  max-width: 80ch;
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Guide (organism): reusable EPG grid. GuidePage (template) adds the
+   surrounding rail/main/safe-area composition. */
+.tf-guide {
+  --tf-guide-channel-width: calc(var(--cadence, var(--tf-cadence, 4px)) * 60);
+  min-width: 0;
+}
+
+.tf-guide-page {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tf-space-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
+  min-height: 100%;
+}
+
+.tf-guide-page .tf-rail {
+  position: sticky;
+  top: 0;
+  flex: 0 0 auto;
+}
+
+.tf-guide-page-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ThemeBar (molecule): demo/configuration header injected into template
+   examples. Native form controls, token-styled; not part of TV focus path. */
+.tf-theme-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 3) calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
+  margin-bottom: calc(var(--tf-space-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 4)));
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-panel, #14181f);
+  color: var(--tf-text, #f2f4f7);
+  font-family: var(--tf-font-family, system-ui, sans-serif);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+}
+
+.tf-theme-bar-title {
+  font-weight: 700;
+}
+
+.tf-theme-bar-field {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  color: var(--tf-muted, #a7b0bd);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tf-theme-bar-field select,
+.tf-theme-bar-field input[type='color'] {
+  box-sizing: border-box;
+  min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 8);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-cell, #1d232e);
+  color: var(--tf-text, #f2f4f7);
+  font: inherit;
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  color-scheme: dark;
+}
+
+.tf-theme-bar-field input[type='color'] {
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 10);
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1);
+}
+
+.tf-theme-bar-field select:focus-visible,
+.tf-theme-bar-field input:focus-visible {
+  outline: var(--tf-focus-ring-width, calc(var(--cadence, var(--tf-cadence, 4px)) * 1)) solid var(--tf-focus-ring-color, #5ea8ff);
+  outline-offset: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
+}
+
+.tf-theme-bar-swatches {
+  display: inline-flex;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 1);
+}
+
+.tf-theme-bar-swatch {
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
+  height: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+}
+
+.tf-theme-bar-note {
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 500;
+}
+
+.tf-guide-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tf-space-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
+  margin-bottom: var(--tf-space-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
+}
+
+.tf-guide-heading-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
+}
+
+.tf-guide-title {
+  margin: 0;
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-heading, calc(var(--cadence, var(--tf-cadence, 4px)) * 10));
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.tf-guide-date {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+}
+
+.tf-guide-date-label {
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+}
+
+.tf-guide-date-zone {
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-variant-numeric: tabular-nums;
+}
+
+.tf-guide-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-touch-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
+}
+
+.tf-guide-button {
+  padding: var(--tf-touch-pad-y, calc(var(--cadence, var(--tf-cadence, 4px)) * 4)) var(--tf-touch-pad-x, calc(var(--cadence, var(--tf-cadence, 4px)) * 5));
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+}
+
+.tf-guide-banners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  margin-bottom: calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
+}
+
+.tf-guide-banner,
+.tf-guide-loading {
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 2) calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) dashed var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-panel, #14181f);
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+}
+
+.tf-guide-banner[data-kind='loading'],
+.tf-guide-loading {
+  border-style: solid;
+  border-color: var(--tf-accent, #5ea8ff);
+}
+
+.tf-guide-loading {
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 8);
+}
+
+.tf-guide-frame[data-loading='true'] {
+  opacity: 0.65;
+}
+
+.tf-guide-empty {
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 8);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) dashed var(--tf-border, #39424f);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-body, calc(var(--cadence, var(--tf-cadence, 4px)) * 8));
+}
+
+.tf-guide-frame {
+  overflow: hidden;
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-bg, #0b0e13);
+}
+
+.tf-guide-head {
+  display: flex;
+  align-items: stretch;
+  background: var(--tf-panel, #14181f);
+}
+
+.tf-guide-channel-head {
+  box-sizing: border-box;
+  flex: 0 0 var(--tf-guide-channel-width);
+  display: flex;
+  align-items: center;
+  padding: var(--tf-touch-pad-y, calc(var(--cadence, var(--tf-cadence, 4px)) * 4)) var(--tf-touch-pad-x, calc(var(--cadence, var(--tf-cadence, 4px)) * 5));
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+}
+
+.tf-guide-ruler {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 14);
+}
+
+.tf-guide-ruler-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding-inline: calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5);
+  color: var(--tf-muted, #a7b0bd);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tf-guide-ruler-tick {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25);
+  height: calc(var(--cadence, var(--tf-cadence, 4px)) * 2.5);
+  background: var(--tf-border, #39424f);
+}
+
+.tf-guide-rows {
+  position: relative;
+}
+
+.tf-guide-row {
+  display: flex;
+  min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 21);
+}
+
+.tf-guide-row + .tf-guide-row .tf-guide-channel {
+  border-top: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
+}
+
+.tf-guide-channel[data-current='true'] {
+  background: var(--tf-accent, #5ea8ff);
+  color: var(--tf-bg, #0b0e13);
+}
+
+.tf-guide-channel[data-current='true'] .tf-guide-channel-number,
+.tf-guide-channel[data-current='true'] .tf-guide-channel-name {
+  color: var(--tf-bg, #0b0e13);
+}
+
+.tf-guide-channel[data-current='true'] .tf-guide-channel-logo {
+  box-sizing: border-box;
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.5);
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  background: var(--tf-bg, #0b0e13);
+}
+
+.tf-guide-channel {
+  box-sizing: border-box;
+  flex: 0 0 var(--tf-guide-channel-width);
+  display: flex;
+  align-items: center;
+  gap: var(--tf-touch-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--tf-touch-pad-y, calc(var(--cadence, var(--tf-cadence, 4px)) * 4)) var(--tf-touch-pad-x, calc(var(--cadence, var(--tf-cadence, 4px)) * 5));
+  background: var(--tf-panel, #14181f);
+}
+
+.tf-guide-channel-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tf-touch-gap, calc(var(--cadence, var(--tf-cadence, 4px)) * 2));
+}
+
+.tf-guide-channel-logo {
+  flex: 0 1 auto;
+  width: auto;
+  height: auto;
+  max-width: calc(var(--cadence, var(--tf-cadence, 4px)) * 16);
+  max-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 10);
+  min-width: 0;
+  object-fit: contain;
+}
+
+.tf-guide-channel-number {
+  flex: 0 0 auto;
+  min-width: calc(var(--cadence, var(--tf-cadence, 4px)) * 11);
+  text-align: left;
+  color: var(--tf-accent, #5ea8ff);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tf-guide-channel-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--tf-text, #f2f4f7);
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 600;
+}
+
+.tf-guide-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: calc(var(--cadence, var(--tf-cadence, 4px)) * 21);
+  overflow: hidden;
+}
+
+.tf-guide-now-layer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--tf-guide-channel-width);
+  right: 0;
+  /* Continuous landmark above all tiles and focus rings (docs/07, docs/12);
+     pointer-events none keeps it non-interactive so focus/activation pass through. */
+  z-index: 6;
+  pointer-events: none;
+}
+
+.tf-guide-now-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.75);
+  transform: translateX(-50%);
+  background: var(--tf-secondary, var(--tf-danger, #ff7070));
+}
+
+.tf-guide-now-marker::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5) solid transparent;
+  border-right: calc(var(--cadence, var(--tf-cadence, 4px)) * 1.5) solid transparent;
+  border-top: calc(var(--cadence, var(--tf-cadence, 4px)) * 2) solid var(--tf-secondary, var(--tf-danger, #ff7070));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tf-guide-tile { transition: none; }
+}

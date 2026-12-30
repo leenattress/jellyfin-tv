@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SafeArea } from './SafeArea.js';
 
 const meta = {
-  title: 'Layout/SafeArea',
+  title: 'Atoms/SafeArea',
   component: SafeArea,
 } satisfies Meta<typeof SafeArea>;
 

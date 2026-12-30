@@ -1,0 +1,76 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as NowLineStories from './NowLine.stories.tsx';
+
+<Meta of={NowLineStories} />
+
+# NowLine (molecule)
+
+The single current-time marker across all guide rows, with a caret at the
+top. The Guide organism renders it only while `nowMs` lies inside the visible
+window ([doc 12](../../../../docs/12-epg-design.md)).
+
+## When to use it
+
+- Across a guide grid's programme tracks to show the current instant.
+- Any time-based schedule surface that needs one shared now marker.
+
+## When not to use it
+
+- As an interactive scrubber or seeker: the guide's now line is a read-only
+  temporal reference ([doc 12](../../../../docs/12-epg-design.md)).
+- Multiple markers per row or per tile: one shared marker across all rows
+  ([doc 12](../../../../docs/12-epg-design.md)).
+
+## Usage
+
+```tsx
+import { NowLine } from 'tenfoot';
+
+<NowLine leftPct={33.3} />
+```
+
+## Examples
+
+<Canvas of={NowLineStories.Default} />
+
+<Canvas of={NowLineStories.AtLeft} />
+
+<Canvas of={NowLineStories.AtRight} />
+
+## Do
+
+- Position it from epoch time as a percentage of the visible window, not from
+  wall-clock subtraction ([doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+- Hide it when now is outside the window; the guide paging/now controls handle
+  being elsewhere ([doc 12](../../../../docs/12-epg-design.md)).
+- Keep it above tiles and focus rings as a continuous landmark across all rows;
+  it is pointer-transparent so it never intercepts focus or activation
+  ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Keep the marker shape plus danger token, not a subtle colour-only line
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+
+## Don't
+
+- Don't let the line intercept pointer events or focus
+  ([doc 01](../../../../docs/01-focus-and-navigation.md)).
+- Don't bury it under tiles where the marker breaks into invisible segments;
+  the research describes one continuous vertical marker across all rows
+  ([doc 12](../../../../docs/12-epg-design.md)).
+- Don't calculate it with local wall-clock arithmetic that drifts across DST
+  transitions ([doc 14](../../../../docs/14-time-dst-and-data-quality.md)).
+
+## Accessibility
+
+- `aria-hidden="true"`: current status and times are announced through the
+  focused-programme live region and tile labels
+  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+
+## Theming
+
+Uses the danger token, cadence-derived width/offset, and inherits layout from
+its parent.
+
+## Limits
+
+- Purely presentational; the parent decides whether and where it renders.

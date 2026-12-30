@@ -1,14 +1,16 @@
 import type { CSSProperties } from 'react';
 import { FocusProvider } from '../focus/FocusProvider.js';
-import { SafeArea } from '../components/SafeArea.js';
+import { SafeArea } from '../atoms/SafeArea.js';
 import { Rail, type RailItem } from '../organisms/Rail.js';
 import { Hero, type HeroProps } from '../organisms/Hero.js';
 import { Shelf } from '../organisms/Shelf.js';
-import { Card, type CardProps } from '../molecules/Card.js';
+import { Card, type CardAspect, type CardProps } from '../molecules/Card.js';
 
 export interface BrowseShelfData {
   /** Section label above the row. */
   title: string;
+  /** Row artwork geometry (docs/06, docs/11): one aspect per shelf. */
+  aspect?: CardAspect;
   /** Cards in the row. One geometry per shelf (docs/11). */
   cards: CardProps[];
   /** Empty-state message when cards is empty. Default: 'Nothing here yet.' */
@@ -68,9 +70,9 @@ export function BrowseHome({
           <SafeArea style={{ paddingBlockStart: 0 }}>
             <div className="tf-browse-shelves">
               {shelves.map(shelf => (
-                <Shelf key={shelf.title} title={shelf.title} emptyLabel={shelf.emptyLabel}>
+                <Shelf key={shelf.title} title={shelf.title} aspect={shelf.aspect} emptyLabel={shelf.emptyLabel}>
                   {shelf.cards.map(card => (
-                    <Card key={card.focusKey} {...card} />
+                    <Card key={card.focusKey} {...card} aspect={shelf.aspect ?? card.aspect} />
                   ))}
                 </Shelf>
               ))}

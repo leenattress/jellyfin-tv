@@ -5,34 +5,40 @@ import * as CardStories from './Card.stories.tsx';
 
 # Card (molecule)
 
-The artwork cell every browse surface is built from: one title's image,
-its fixed-corner badges, and (usually) the title text under it. It is a
-`Focusable`, so it takes part in TenFoot focus: arrows land on it, Enter
-or click activates it, and the focused state is a thick token ring plus
-a modest scale.
+The artwork cell every browse surface is built from: one title's image in a
+token-backed orientation, its fixed-corner badges, and (usually) the title text
+under it. It is a `Focusable`, so it takes part in TenFoot focus: arrows land
+on it, Enter or click activates it, and the focused state is a thick token ring
+plus a modest scale.
 
 ## When to use it
 
-- Browse shelves of films, series, episodes, or channels where the image
-  is the decision evidence.
+- Browse shelves of films, series, episodes, or channels where the image is the
+  decision evidence.
 - Any horizontal row where each item is one selectable title.
+- Poster rows (`aspect="poster"`, 2:3) for libraries, and horizontal banner
+  rows (`aspect="banner"`, 16:9) for video-centric collections such as Continue
+  watching, episodes, clips, or featured stills
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 
 ## When not to use it
 
-- Dense programme grids (EPGs): cells there stay title-led text, and
-  artwork moves to the focused-details surface instead. See
+- Dense programme grids (EPGs): cells there stay title-led text, and artwork
+  moves to the focused-details surface instead. See
   [doc 06, The EPG exception](../../../../docs/06-artwork-and-content-presentation.md)
   and [doc 12, EPG design](../../../../docs/12-epg-design.md).
-- Items that are actions rather than titles (Play, Settings): use the
-  Button atom, not a Card.
-- Hero/spotlight treatments: a full-bleed billboard is a Hero, not a big
-  Card. See [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md).
+- Items that are actions rather than titles (Play, Settings): use the Button
+  atom, not a Card.
+- Hero/spotlight treatments: a full-bleed billboard is a Hero, not a big Card.
+  See [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md).
 
 ## Usage
 
 ```tsx
 import { Card } from 'tenfoot';
 
+// Poster row (2:3)
 <Card
   focusKey="film-42"
   title="The Long Voyage"
@@ -43,27 +49,62 @@ import { Card } from 'tenfoot';
   style={{ width: 'calc(var(--cadence) * 64)' }}
   onActivate={() => play('film-42')}
 />
+
+// Horizontal banner row (16:9)
+<Card
+  focusKey="continue-42"
+  aspect="banner"
+  title="The Long Voyage"
+  subtitle="Continue watching"
+  progress={0.65}
+  artworkSrc="/art/film-42-still.jpg"
+  onActivate={() => play('film-42')}
+/>
 ```
 
-Geometry is not a per-card choice. Every tile uses the one
-`--tf-tile-ratio` token (2:3, the vertical DVD case, in the default
-theme,
-`media.tileRatio`); to change the shape system-wide, change the token.
-The text block is exactly two lines: `title` and `subtitle`
-(free text - the year by convention, dimmer than the title). No
-genre or other metadata line exists on the tile; longer metadata
-belongs to the focused-details surface (docs 06, 11).
+## Artwork orientation
+
+Card ships two deliberate, token-backed orientations instead of one universal
+shape, reflecting the poster vs landscape formats observed on TV shelves
+([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+[doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)):
+
+- `aspect="poster"` (default): uses `--tf-tile-ratio` (`2 / 3`, the vertical
+  DVD case; default width 64 cadence). Library/poster rows, usually with
+  `titlePlacement="in-art"` or `"below"`.
+- `aspect="banner"`: uses `--tf-banner-ratio` (`16 / 9`, the horizontal
+  streaming thumbnail; default width 112 cadence). Video-centric rows such as
+  Continue watching, episodes, or clips, usually with text below the still or
+  a title baked into the artwork.
+
+Change the orientation token (`media.tileRatio` or `media.bannerRatio`) to
+re-shape that row type system-wide. Keep one orientation per shelf row; a page
+can deliberately mix poster and banner rows to break monotony, but never mix
+them inside one row
+([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+[doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+
+The text block is exactly two lines: `title` and `subtitle` (free text - the
+year by convention, dimmer than the title). No genre or other metadata line
+exists on the tile; longer metadata belongs to the focused-details surface
+(docs 06, 11).
 
 Title placement is the only remaining choice:
 
-- `titlePlacement="below"` (default): text consistently under the
-  thumb, single-line ellipsis ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
-- `titlePlacement="in-art"`: title already baked into the artwork
+- `titlePlacement="below"` (default): text consistently under the thumb,
+  single-line ellipsis, the video-centric 16:9 card convention
+  ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- `titlePlacement="in-art"`: title already baked into the artwork, typical for
+  poster rows and some platform banner art
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
 
 ## Examples
 
 <Canvas of={CardStories.TitleRow} />
+
+<Canvas of={CardStories.BannerRow} />
+
+<Canvas of={CardStories.BannerTitleInArt} />
 
 <Canvas of={CardStories.LongTitles} />
 
@@ -73,78 +114,101 @@ Title placement is the only remaining choice:
 
 ## Do
 
-- Keep one geometry everywhere: the single tile-ratio token, one title
-  placement per shelf, badges in the same corners on every card
+- Pick one artwork orientation per shelf row: `poster` for libraries, `banner`
+  for video-centric rows, and keep it consistent across the row
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Keep one title placement per shelf, badges in the same corners on every
+  card, and use the 16:9 banner token as the only landscape shape
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
-- Trust the single-line ellipsis for long titles and genre strings:
-  card height can never change (full text is in the accessible label),
-  so rows never reflow while browsing.
-- Keep one stable image per title across sessions; changing artwork
-  casually destroys recognisability
+- Let poster and banner shelves coexist across a page when it helps break
+  monotony without breaking row-level consistency
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
-- Size artwork requests to the display box and lazy-load off-screen
-  cards (the component already lazy-loads the `img`)
+- Trust the single-line ellipsis for long titles and genre strings: card
+  height can never change (full text is in the accessible label), so rows never
+  reflow while browsing.
+- Keep one stable image per title across sessions; changing artwork casually
+  destroys recognisability
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Size artwork requests to the display box (portrait crop for poster rows,
+  landscape still for banner rows) and lazy-load off-screen cards (the
+  component already lazy-loads the `img`)
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
   [doc 05](../../../../docs/05-performance-low-end-devices.md)).
-- Let the focus engine own the focused look: thick ring plus scale,
-  never colour alone
+- Let the focus engine own the focused look: thick ring plus scale, never
+  colour alone
   ([doc 01](../../../../docs/01-focus-and-navigation.md),
   [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
-- Use `progress` only in continue-watching style rows, where it answers
-  "how much is left" at a glance
+- Use `progress` only in continue-watching style rows, where it answers "how
+  much is left" at a glance
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 
 ## Don't
 
-- Don't mix title placements inside one shelf, and don't try to
-  override the tile ratio per card (there is no such prop by design;
-  change the `--tf-tile-ratio` token for the whole product)
+- Don't mix aspect orientations or title placements inside one shelf row;
+  changing the row type is a shelf-level decision, not a per-card whim
   ([doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
+- Don't add arbitrary per-card aspect ratios beyond the token-backed `poster`
+  and `banner` variants; change the corresponding media token for a
+  product-wide shape change instead
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
+  [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
 - Don't render the title both baked into art and below it
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
   [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
-- Don't put per-cell artwork in dense guides; density and legibility
-  collapse and image decode memory explodes
+- Don't put per-cell artwork in dense guides; density and legibility collapse
+  and image decode memory explodes
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Don't stretch a portrait poster into the 16:9 banner box; supply artwork
+  authored or cropped for the banner display box
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
 - Don't use misleading artwork (clickbait framing wins starts and loses
-  satisfaction) ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
-- Don't signal selected/disabled by colour alone: `selected` draws a
-  check and speaks "selected"; `disabled` also leaves the focus path so
-  arrows skip the card
-  ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
-- Don't disable the scale-up on sparse surfaces by overriding it away:
-  the ring must stay unmissable at 3 m
+  satisfaction)
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Don't signal selected/disabled by colour alone: `selected` draws a check and
+  speaks "selected"; `disabled` also leaves the focus path so arrows skip the
+  card ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+- Don't disable the scale-up on sparse surfaces by overriding it away: the
+  ring must stay unmissable at 3 m
   ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
 
 ## Accessibility
 
 - The card is a `role="button"` focusable with an `aria-label` built from
-  title and subtitle (plus "selected" when selected). Full long
-  strings stay in this label even when visually ellipsised.
-- With `titlePlacement="in-art"`, the image alt defaults to the title;
-  with `below`, the visible text carries the name and the image is
-  decorative (`alt=""` unless `artworkAlt` is given).
-- Tile text uses dedicated card title/subtitle tokens (5x/4x
-  cadence), deliberately below the full-screen body/meta roles:
-  dense tiles at body size crowd out the artwork (docs 02, 24).
+  title and subtitle (plus "selected" when selected). Full long strings stay in
+  this label even when visually ellipsised.
+- With `titlePlacement="in-art"`, the image alt defaults to the title; with
+  `below`, the visible text carries the name and the image is decorative
+  (`alt=""` unless `artworkAlt` is given).
+- Tile text uses dedicated card title/subtitle tokens (5x/4x cadence),
+  deliberately below the full-screen body/meta roles: dense tiles at body size
+  crowd out the artwork (docs 02, 24).
 - `prefers-reduced-motion` removes the scale transition and transform.
 
 ## Theming
 
-All visuals come from tokens: cell surface, border, radius, accent
-(badges, check, progress), focus ring, type sizes, motion duration.
-Restyle via a theme object (`themeStyleVars`), never per-card overrides.
+All visuals come from tokens: cell surface, border, radius, accent (badges,
+check, progress), focus ring, type sizes, motion duration, and the two media
+ratios (`--tf-tile-ratio`, `--tf-banner-ratio`). Restyle via a theme object
+(`themeStyleVars`), never per-card overrides.
 
 ## Limits
 
-- No built-in image fallback art direction: without `artworkSrc` the
-  card shows a monogram tile in the cell colour. That is deliberate
-  (degrade to text gracefully) but it is not a designed placeholder.
-- The scale cue is appropriate on sparse browse surfaces; do not reuse
-  Card as-is for dense grids (see When not to use it). With
-  `animateFocus` on the provider, the scale and static ring stand down
-  and the provider's tweened overlay ring takes over instead.
-- Live data (ratings, expiry, availability) is the consumer's job to
-  pass as `subtitle`/`badge`; see
-  [doc 21, metadata quality](../../../../docs/21-metadata-quality.md)
-  for labelling missing or stale data honestly.
+- No built-in image fallback art direction: without `artworkSrc` the card
+  shows a monogram tile in the cell colour. That is deliberate (degrade to text
+  gracefully) but it is not a designed placeholder.
+- Only the two tokenized orientations exist (2:3 poster, 16:9 banner). A 1:1
+  square tile mentioned in the research is not exposed yet; add a third token
+  and variant deliberately if a surface needs it
+  ([doc 06](../../../../docs/06-artwork-and-content-presentation.md)).
+- Default widths (64 cadence poster, 112 cadence banner) are starting points;
+  pass `style.width` when a row needs a different rhythm, but keep one width
+  convention per shelf.
+- The scale cue is appropriate on sparse browse surfaces; do not reuse Card
+  as-is for dense grids (see When not to use it). With `animateFocus` on the
+  provider, the scale and static ring stand down and the provider's tweened
+  overlay ring takes over instead.
+- Live data (ratings, expiry, availability) is the consumer's job to pass as
+  `subtitle`/`badge`; see
+  [doc 21, metadata quality](../../../../docs/21-metadata-quality.md) for
+  labelling missing or stale data honestly.
