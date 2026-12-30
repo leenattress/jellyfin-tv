@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export interface StatusNoticeProps {
-  /** `loading` uses accent outline and solid border; `stale` / `neutral` dashed. */
+  /** `loading` uses info solid border; `stale` uses warning dashed; `neutral` uses border dashed. */
   kind?: 'loading' | 'stale' | 'neutral';
   /** Message content. */
   children: ReactNode;

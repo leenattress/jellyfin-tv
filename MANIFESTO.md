@@ -105,8 +105,9 @@ Foundations     Tokens: colour · type · space · safe-area · motion · focus 
 
 ## Theming rules
 
-- Themes are token sets: brand colour, surface luminance steps, accent, type
-  family/scale, corner radius, card ratio defaults, focus treatment.
+- Themes are token sets: surface luminance steps, semantic colours (accent,
+  secondary, danger, warning, success, info), type family/scale, corner
+  radius, card ratio defaults, focus treatment.
 - Contrast is a themed invariant, not a hope: body text targets ≥7:1 at 10 feet;
   state always pairs colour with shape/border/fill change.
 - Dark-first: television is watched in dim rooms; light themes, if offered, are

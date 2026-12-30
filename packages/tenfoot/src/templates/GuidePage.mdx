@@ -6,8 +6,8 @@ import * as GuidePageStories from './GuidePage.stories.tsx';
 # GuidePage (template)
 
 An example page-level composition for a TV guide screen: persistent `Rail`
-navigation, the reusable `Guide` EPG organism, and the separate
-`FocusedProgramme` organism inside one `FocusProvider` and `SafeArea`
+navigation, the separate `FocusedProgramme` organism above the reusable `Guide`
+EPG grid, inside one `FocusProvider` and `SafeArea`
 ([doc 12](../../../../docs/12-epg-design.md),
 [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)). Pure
 composition: data, locale/zone, loading/stale flags, and callbacks arrive via
@@ -56,6 +56,7 @@ import { GuidePage } from 'tenfoot';
   stale={dataIsStale}
   showTileTimes
   currentChannelId={currentChannelId}
+  showFocusedProgramme
   onWindowChange={setWindowStartMs}
   onProgrammeActivate={(programme, channel, phase) => {
     if (phase === 'now') play(channel, programme);
@@ -68,7 +69,8 @@ import { GuidePage } from 'tenfoot';
 ## Decisions made
 
 - **Composition, not monolith.** The page template adds the persistent rail,
-  the focused-programme panel, safe-area content insets, and the single
+  the focused-programme panel above the grid (optional via
+  `showFocusedProgramme`), safe-area content insets, and the single
   `FocusProvider`; none of these are baked into the EPG organism
   ([doc 01](../../../../docs/01-focus-and-navigation.md),
   [doc 11](../../../../docs/11-layout-anatomy-across-platforms.md)).
@@ -114,6 +116,8 @@ import { GuidePage } from 'tenfoot';
 
 <Canvas of={GuidePageStories.AnimatedFocus} />
 
+<Canvas of={GuidePageStories.WithoutFocusedProgramme} />
+
 <Canvas of={GuidePageStories.EmptyGuide} />
 
 ## Do
@@ -121,8 +125,8 @@ import { GuidePage } from 'tenfoot';
 - Compose `FocusProvider` once at the page/template level around `Rail`,
   `Guide`, and `FocusedProgramme`
   ([doc 01](../../../../docs/01-focus-and-navigation.md)).
-- Keep `GuidePage` layout-only: data, locale/zone, loading/stale flags, and
-  callbacks come from the consumer
+- Keep `GuidePage` layout-only: focused details sit above the EPG grid, and
+  data, locale/zone, loading/stale flags, and callbacks come from the consumer
   ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md)).
 - Use `Guide`/`FocusedProgramme`'s callbacks to keep rail selection,
   focused details, preview, and fullscreen consistent

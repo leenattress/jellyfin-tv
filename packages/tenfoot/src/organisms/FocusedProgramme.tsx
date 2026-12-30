@@ -21,6 +21,10 @@ export interface FocusedProgrammeProps {
   artworkSrc?: string;
   /** Alt text override; decorative by default because the title sits beside it. */
   artworkAlt?: string;
+  /** Shape of the artwork box: poster (2:3, default) or horizontal banner (16:9). */
+  artworkAspect?: 'poster' | 'banner';
+  /** Artwork box size: sm, md (default), or lg. */
+  artworkSize?: 'sm' | 'md' | 'lg';
   /** Visible data-quality note, e.g. 'Schedule overlap trimmed' (docs/14, docs/21). */
   dataQualityNote?: string;
   year?: number;
@@ -62,6 +66,8 @@ export function FocusedProgramme({
   description,
   artworkSrc,
   artworkAlt = '',
+  artworkAspect = 'poster',
+  artworkSize = 'md',
   dataQualityNote,
   year,
   rating,
@@ -152,7 +158,7 @@ export function FocusedProgramme({
       </div>
       <div className="tf-fp-body">
         {artworkSrc && (
-          <div className="tf-fp-art">
+          <div className="tf-fp-art" data-artwork-aspect={artworkAspect} data-artwork-size={artworkSize}>
             <img
               className="tf-fp-art-img"
               src={artworkSrc}

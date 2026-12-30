@@ -17,6 +17,8 @@ export interface GuidePageProps extends GuideProps {
   initialFocusKey?: string;
   /** Tween the focus ring between rects (default false, see FocusProvider). */
   animateFocus?: boolean;
+  /** Render the focused-programme panel above the EPG (default true). */
+  showFocusedProgramme?: boolean;
   style?: CSSProperties;
 }
 
@@ -36,6 +38,7 @@ export function GuidePage({
   railLabel,
   initialFocusKey,
   animateFocus = false,
+  showFocusedProgramme = true,
   onFocusedItemChange,
   style,
   ...guideProps
@@ -76,28 +79,32 @@ export function GuidePage({
         <Rail items={railItems} onSelect={onRailSelect} expanded={railExpanded} label={railLabel} />
         <main className="tf-guide-page-main">
           <SafeArea>
+            {showFocusedProgramme && (
+              <FocusedProgramme
+                channelNumber={focusedItem?.channel.number}
+                channelName={focusedItem?.channel.name}
+                title={focusedItem?.programme?.title}
+                state={focusedItem?.state ?? 'scheduled'}
+                phase={focusedItem?.phase}
+                startMs={focusedItem?.startMs}
+                endMs={focusedItem?.endMs}
+                locked={focusedItem?.locked}
+                description={focusedItem?.programme?.description}
+                artworkSrc={focusedItem?.programme?.artworkSrc}
+                artworkAlt={focusedItem?.programme?.artworkAlt}
+                artworkAspect={focusedItem?.programme?.artworkAspect}
+                artworkSize={focusedItem?.programme?.artworkSize}
+                dataQualityNote={focusedItem?.repaired ? 'Schedule overlap trimmed' : undefined}
+                year={focusedItem?.programme?.year}
+                rating={focusedItem?.programme?.rating}
+                episodeCode={focusedItem?.programme?.episodeCode}
+                genre={focusedItem?.programme?.genre}
+                runtime={focusedItem?.programme?.runtime}
+                locale={guideProps.locale}
+                timeZone={guideProps.timeZone}
+              />
+            )}
             <Guide {...guideProps} onFocusedItemChange={handleFocusedItemChange} />
-            <FocusedProgramme
-              channelNumber={focusedItem?.channel.number}
-              channelName={focusedItem?.channel.name}
-              title={focusedItem?.programme?.title}
-              state={focusedItem?.state ?? 'scheduled'}
-              phase={focusedItem?.phase}
-              startMs={focusedItem?.startMs}
-              endMs={focusedItem?.endMs}
-              locked={focusedItem?.locked}
-              description={focusedItem?.programme?.description}
-              artworkSrc={focusedItem?.programme?.artworkSrc}
-              artworkAlt={focusedItem?.programme?.artworkAlt}
-              dataQualityNote={focusedItem?.repaired ? 'Schedule overlap trimmed' : undefined}
-              year={focusedItem?.programme?.year}
-              rating={focusedItem?.programme?.rating}
-              episodeCode={focusedItem?.programme?.episodeCode}
-              genre={focusedItem?.programme?.genre}
-              runtime={focusedItem?.programme?.runtime}
-              locale={guideProps.locale}
-              timeZone={guideProps.timeZone}
-            />
           </SafeArea>
         </main>
       </div>

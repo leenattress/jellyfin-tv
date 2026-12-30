@@ -1,5 +1,5 @@
-import type { TenfootTheme, TenfootFontName, TenfootPalette } from '../tokens.js';
-import { fontStacks, resolveThemeColor, tenfootThemePresets } from '../tokens.js';
+import type { TenfootTheme, TenfootFontName } from '../tokens.js';
+import { fontStacks, tenfootThemePresets } from '../tokens.js';
 
 export interface ThemeBarProps {
   /** Current theme; primary is `color.accent`, secondary is `color.secondary`. */
@@ -28,24 +28,21 @@ function cornerMultiplier(corner: string): number {
  * secondary maps to `color.secondary` (now-line/live marker).
  */
 function sameColors(a: TenfootTheme, b: TenfootTheme): boolean {
-  const paletteKeys = Object.keys(a.palette) as Array<keyof TenfootPalette>;
-  if (!paletteKeys.every(key => a.palette[key] === b.palette[key])) return false;
-  const roleKeys = Object.keys(a.color) as Array<keyof TenfootTheme['color']>;
-  return roleKeys.every(key => a.color[key] === b.color[key]);
+  const keys = Object.keys(a.color) as Array<keyof TenfootTheme['color']>;
+  return keys.every(key => a.color[key] === b.color[key]);
 }
 
 export function ThemeBar({ theme, onThemeChange }: ThemeBarProps) {
   const activePreset = tenfootThemePresets.find(preset => sameColors(preset.theme, theme));
-  const activeId = activePreset?.id ?? 'custom';
+  const activeId = activePreset?.id ?? tenfootThemePresets[0]?.id ?? '';
 
   const activeFont = FONT_OPTIONS.find(option => fontStacks[option.key] === theme.font.family)?.key;
   const corner = cornerMultiplier(theme.radius.corner);
 
   const updateColor = (key: 'accent' | 'secondary', value: string) => {
-    const paletteKey = theme.color[key];
     const next: TenfootTheme = {
       ...theme,
-      palette: { ...theme.palette, [paletteKey]: value },
+      color: { ...theme.color, [key]: value },
     };
     onThemeChange(next);
   };
@@ -82,14 +79,13 @@ export function ThemeBar({ theme, onThemeChange }: ThemeBarProps) {
           {tenfootThemePresets.map(preset => (
             <option key={preset.id} value={preset.id}>{preset.label}</option>
           ))}
-          <option value="custom">Custom</option>
         </select>
       </label>
       <label className="tf-theme-bar-field">
         <span>Primary</span>
         <input
           type="color"
-          value={resolveThemeColor(theme, 'accent')}
+          value={theme.color.accent}
           onChange={event => updateColor('accent', event.target.value)}
         />
       </label>
@@ -97,7 +93,7 @@ export function ThemeBar({ theme, onThemeChange }: ThemeBarProps) {
         <span>Secondary</span>
         <input
           type="color"
-          value={resolveThemeColor(theme, 'secondary')}
+          value={theme.color.secondary}
           onChange={event => updateColor('secondary', event.target.value)}
         />
       </label>
@@ -128,10 +124,6 @@ export function ThemeBar({ theme, onThemeChange }: ThemeBarProps) {
         />
         <span className="tf-theme-bar-value">{corner}x</span>
       </label>
-      <span className="tf-theme-bar-swatches" aria-hidden="true">
-        <span className="tf-theme-bar-swatch" style={{ background: resolveThemeColor(theme, 'accent') }} />
-        <span className="tf-theme-bar-swatch" style={{ background: resolveThemeColor(theme, 'secondary') }} />
-      </span>
     </header>
   );
 }

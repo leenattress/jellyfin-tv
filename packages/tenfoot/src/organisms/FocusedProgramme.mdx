@@ -42,7 +42,9 @@ import { FocusedProgramme } from 'tenfoot';
   startMs={startUtcMs}
   endMs={endUtcMs}
   description="Mark Scout leads a team at Lumon Industries..."
-  artworkSrc="/art/severance-still.jpg"
+  artworkSrc="/art/severance-poster.jpg"
+  artworkAspect="poster"
+  artworkSize="md"
   year={2022}
   rating="7.7"
   episodeCode="S1 E1"
@@ -80,8 +82,11 @@ keep the status and range readouts steady
   empty state ([doc 03](../../../../docs/03-epg-patterns.md),
   [doc 12](../../../../docs/12-epg-design.md)).
 - **Artwork is a single still box beside the copy, and omission is clean.**
+  `artworkAspect` picks the matching shape: `poster` (2:3, default)
+  or `banner` (16:9), so the supplied artwork is not cropped to the wrong
+  orientation; `artworkSize` picks `sm`/`md`/`lg` display size.
   When `artworkSrc` is present it renders in a token-sized box
-  (`40` cadence wide, `--tf-banner-ratio` 16:9, corner token); when absent
+  (`sm`/`md`/`lg` choose `24`/`32`/`40` cadence wide against `--tf-tile-ratio` 2:3 for poster, or `40`/`56`/`72` cadence wide against `--tf-banner-ratio` 16:9 for banner; `md` default); when absent
   there is no invented placeholder or channel branding. Richer backdrop/gallery
   treatment belongs on a details surface
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
@@ -115,6 +120,10 @@ keep the status and range readouts steady
 <Canvas of={FocusedProgrammeStories.MissingMetadata} />
 
 <Canvas of={FocusedProgrammeStories.RepairedOverlap} />
+
+<Canvas of={FocusedProgrammeStories.ArtworkSizes} />
+
+<Canvas of={FocusedProgrammeStories.BannerArtwork} />
 
 <Canvas of={FocusedProgrammeStories.NoArtwork} />
 

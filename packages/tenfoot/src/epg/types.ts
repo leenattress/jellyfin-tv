@@ -28,6 +28,10 @@ export interface GuideProgramme {
   /** Artwork URL shown in the focused-programme surface (docs/06, docs/12). */
   artworkSrc?: string;
   artworkAlt?: string;
+  /** Pick the artwork box shape that matches the supplied still: poster 2:3 or banner 16:9. */
+  artworkAspect?: 'poster' | 'banner';
+  /** Artwork box size: sm, md (default), or lg. */
+  artworkSize?: 'sm' | 'md' | 'lg';
   year?: number;
   rating?: string;
   episodeCode?: string;

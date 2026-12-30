@@ -65,12 +65,14 @@ function GuideChannelDemo({
   channels = DEMO_CHANNELS,
   animateFocus = false,
   showTileTimes = false,
+  showFocusedProgramme = true,
   initialFocusKey = 'prog:scifi:scifi-0',
   initialCurrentChannelId = 'scifi',
 }: {
   channels?: GuideChannel[];
   animateFocus?: boolean;
   showTileTimes?: boolean;
+  showFocusedProgramme?: boolean;
   initialFocusKey?: string;
   initialCurrentChannelId?: string;
 }) {
@@ -91,6 +93,7 @@ function GuideChannelDemo({
         timeZone="Europe/London"
         animateFocus={animateFocus}
         showTileTimes={showTileTimes}
+        showFocusedProgramme={showFocusedProgramme}
         onProgrammeActivate={(programme, channel, phase) => {
           setCurrentChannelId(channel.id);
           setLog(`Tuned ${channel.name}: ${programme.title ?? 'Untitled'} (${phase}).`);
@@ -121,7 +124,7 @@ function GuideChannelDemo({
 export const FullGuide: Story = {
   render: () => <GuideChannelDemo />,
   parameters: {
-    docs: { description: { story: 'Page-level example composing Rail + reusable Guide EPG organism + separate FocusedProgramme organism in one FocusProvider. Activating a programme on another channel retunes the current-channel/playing-show highlight.' } },
+    docs: { description: { story: 'Page-level example composing Rail + FocusedProgramme above the reusable Guide EPG grid in one FocusProvider. Activating a programme on another channel retunes the current-channel/playing-show highlight.' } },
   },
 };
 
@@ -143,6 +146,13 @@ export const AnimatedFocus: Story = {
   render: () => <GuideChannelDemo animateFocus />,
   parameters: {
     docs: { description: { story: 'Same guide page with the tweened overlay focus ring; window paging still follows the focused programme.' } },
+  },
+};
+
+export const WithoutFocusedProgramme: Story = {
+  render: () => <GuideChannelDemo showFocusedProgramme={false} />,
+  parameters: {
+    docs: { description: { story: 'Same guide page template without the focused-programme panel: Rail + Guide EPG only, for pages that show details elsewhere.' } },
   },
 };
 

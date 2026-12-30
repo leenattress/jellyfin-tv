@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import posterUrl from '../../media/posters/49041.jpg';
+import backdropUrl from '../../media/posters/49041-backdrop.jpg';
 import { FocusedProgramme, type FocusedProgrammeProps } from './FocusedProgramme.js';
 
 const meta = {
@@ -15,6 +16,8 @@ const meta = {
     endMs: Date.UTC(2026, 11, 30, 21, 15),
     description: 'Mark Scout leads a team at Lumon Industries, whose employees have undergone a severance procedure.',
     artworkSrc: posterUrl,
+    artworkAspect: 'poster',
+    artworkSize: 'md',
     year: 2022,
     rating: '7.7',
     episodeCode: 'S1 E1',
@@ -113,6 +116,30 @@ export const MissingMetadata: Story = {
   },
   parameters: {
     docs: { description: { story: 'Missing fields are omitted rather than invented; only the known identity and timing render (docs/21).' } },
+  },
+};
+
+export const BannerArtwork: Story = {
+  args: {
+    artworkSrc: backdropUrl,
+    artworkAspect: 'banner',
+    artworkSize: 'md',
+  },
+  parameters: {
+    docs: { description: { story: 'Same focused-programme organism with `artworkAspect="banner"`: a 16:9 landscape still sits in a wider box instead of cropping a poster.' } },
+  },
+};
+
+export const ArtworkSizes: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 5)' }}>
+      <Variant title="Small poster" artworkSrc={posterUrl} artworkAspect="poster" artworkSize="sm" channelNumber={1} channelName="BBC One" phase="now" description="Small poster artwork." />
+      <Variant title="Medium poster" artworkSrc={posterUrl} artworkAspect="poster" artworkSize="md" channelNumber={1} channelName="BBC One" phase="now" description="Default poster artwork." />
+      <Variant title="Large banner" artworkSrc={backdropUrl} artworkAspect="banner" artworkSize="lg" channelNumber={1} channelName="BBC One" phase="now" description="Large horizontal banner artwork." />
+    </div>
+  ),
+  parameters: {
+    docs: { description: { story: 'Artwork size options: `sm` (24 cadence poster / 40 banner), `md` default (32 / 56), and `lg` (40 / 72).' } },
   },
 };
 
