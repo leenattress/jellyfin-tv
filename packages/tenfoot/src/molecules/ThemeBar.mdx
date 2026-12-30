@@ -6,15 +6,18 @@ import * as ThemeBarStories from './ThemeBar.stories.tsx';
 # ThemeBar (molecule)
 
 A compact header bar for configuring a template example's theme: a preset
-selector plus native colour inputs for the **primary** and **secondary** brand
-colours. Primary maps to `color.accent` (focus ring, current channel/playing
-show, selected accents); secondary maps to `color.secondary` (now-line/live
-marker and companion accents).
+selector, native colour inputs for the **primary** and **secondary** brand
+colours, one of the three system font stacks (Inter, Roboto, Atkinson
+Hyperlegible), and a corner-roundedness multiplier. A theme is a colour
+palette plus semantic role choices (`bg`, `panel`, `cell`, `border`, `text`,
+`muted`, `accent`, `secondary`, `danger`, `warning`, `success`, `info`); the
+Primary input edits the palette swatch mapped to `color.accent` and Secondary
+edits the swatch mapped to `color.secondary`.
 
 ## When to use it
 
 - Injected at the top of template/page examples (`BrowseHome`, `GuidePage`) so
-  designers can try themes and primary/secondary pairings live.
+  designers can try themes, colour pairings, fonts, and corner radii live.
 - Storybook demos or design-system config surfaces that need a theme picker.
 
 ## When not to use it
@@ -51,7 +54,10 @@ Forest, Berry, and Mono, each pairing a primary and secondary accent.
 ## Do
 
 - Keep primary high-chroma enough for focus rings and active-state contrast
-  (docs 02, 11).
+  (docs 02, 11); keep secondary visually distinct from danger/warning so the
+  now-line is not mistaken for an error.
+- Pick one of the three system font stacks so the template keeps a coherent
+  typography system; corner multiplier composes with the cadence unit.
 - Pair colour changes with non-colour cues in the themed components; the bar
   only changes tokens, the components preserve focus/state shapes
   ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
@@ -85,5 +91,5 @@ whole template updates.
 
 - Native colour inputs vary by browser; this is a demo/config affordance, not
   a TV remote-friendly control.
-- It configures primary/secondary accents only; surfaces, typography, and
-  spacing tokens stay from the base theme.
+- It configures primary/secondary accents, font stack, and corner radius only;
+  surfaces, type scale, and spacing tokens stay from the base theme.

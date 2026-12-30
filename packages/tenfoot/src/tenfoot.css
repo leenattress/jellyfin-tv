@@ -51,6 +51,63 @@
   filter: brightness(1.08);
 }
 
+/* Card badge/duration positioning; visual styling comes from Badge atom. */
+.tf-card-badge {
+  position: absolute;
+  top: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  left: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+}
+
+.tf-card-duration {
+  position: absolute;
+  right: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+  bottom: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
+}
+
+/* Badge (atom): pill-like tags used for badges, chips, duration, and status. */
+.tf-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
+  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid transparent;
+  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
+  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tf-badge[data-size='sm'] {
+  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
+  font-size: var(--tf-font-card-subtitle, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
+}
+
+.tf-badge[data-tone='accent'][data-variant='solid'] {
+  background: var(--tf-accent, #5ea8ff);
+  border-color: var(--tf-accent, #5ea8ff);
+  color: var(--tf-bg, #0b0e13);
+}
+
+.tf-badge[data-tone='neutral'][data-variant='soft'] {
+  background: var(--tf-cell, #1d232e);
+  color: var(--tf-text, #f2f4f7);
+}
+
+.tf-badge[data-tone='neutral'][data-variant='outlined'] {
+  background: var(--tf-panel, #14181f);
+  border-color: var(--tf-border, #39424f);
+  color: var(--tf-text, #f2f4f7);
+}
+
+.tf-badge[data-tone='warning'][data-variant='outlined'] {
+  background: var(--tf-cell, #1d232e);
+  border-color: var(--tf-warning, #f5d76e);
+  color: var(--tf-text, #f2f4f7);
+}
+
 /* Card (molecule): artwork cell. Focus ring is thick and token-based;
    scale is a secondary cue only (docs/11: never on dense grids). */
 .tf-card {
@@ -108,33 +165,6 @@
   font-size: var(--tf-font-title, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
   font-weight: 700;
   color: var(--tf-muted, #a7b0bd);
-}
-
-.tf-card-badge {
-  position: absolute;
-  top: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
-  left: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
-  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
-  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
-  background: var(--tf-accent, #5ea8ff);
-  color: var(--tf-bg, #0b0e13);
-  font-size: var(--tf-font-card-subtitle, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.tf-card-duration {
-  position: absolute;
-  right: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
-  bottom: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
-  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
-  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
-  background: var(--tf-panel, #14181f);
-  color: var(--tf-text, #f2f4f7);
-  font-size: var(--tf-font-card-subtitle, calc(var(--cadence, var(--tf-cadence, 4px)) * 4));
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .tf-card-selected {
@@ -371,16 +401,6 @@
   padding: var(--tf-safe-block, calc(var(--cadence, var(--tf-cadence, 4px)) * 6)) var(--tf-safe-inline, calc(var(--cadence, var(--tf-cadence, 4px)) * 12));
 }
 
-.tf-hero-badge {
-  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
-  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
-  background: var(--tf-accent, #5ea8ff);
-  color: var(--tf-bg, #0b0e13);
-  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
-  font-weight: 700;
-  white-space: nowrap;
-}
-
 .tf-hero-title {
   margin: 0;
   max-width: 24ch;
@@ -391,18 +411,6 @@
 }
 
 .tf-hero-meta { display: flex; flex-wrap: wrap; gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 3); }
-
-.tf-hero-chip {
-  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 4);
-  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) solid var(--tf-border, #39424f);
-  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
-  background: var(--tf-panel, #14181f);
-  color: var(--tf-text, #f2f4f7);
-  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 
 .tf-hero-desc {
   margin: 0;
@@ -538,7 +546,7 @@
 }
 
 .tf-guide-tile-repaired {
-  color: var(--tf-danger, #ff7070);
+  color: var(--tf-warning, #f5d76e);
 }
 
 /* Past: demoted surface plus a hatch, never colour alone. */
@@ -657,32 +665,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.tf-fp-status {
-  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
-  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
-  background: var(--tf-cell, #1d232e);
-  color: var(--tf-text, #f2f4f7);
-  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.tf-fp-status[data-phase='now'] {
-  background: var(--tf-accent, #5ea8ff);
-  color: var(--tf-bg, #0b0e13);
-}
-
-.tf-fp-status[data-state='off-air'] {
-  background: var(--tf-bg, #0b0e13);
-  color: var(--tf-muted, #a7b0bd);
-}
-
-.tf-fp-status[data-state='no-data'] {
-  background: var(--tf-bg, #0b0e13);
-  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) dashed var(--tf-border, #39424f);
-  color: var(--tf-muted, #a7b0bd);
-}
-
 .tf-fp-range {
   color: var(--tf-muted, #a7b0bd);
   font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
@@ -741,20 +723,7 @@
   gap: calc(var(--cadence, var(--tf-cadence, 4px)) * 2);
 }
 
-.tf-fp-chip {
-  padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1) calc(var(--cadence, var(--tf-cadence, 4px)) * 3);
-  border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
-  background: var(--tf-cell, #1d232e);
-  color: var(--tf-text, #f2f4f7);
-  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 
-.tf-fp-chip[data-kind='warning'] {
-  border: calc(var(--cadence, var(--tf-cadence, 4px)) * 0.25) dashed var(--tf-danger, #ff7070);
-}
 
 .tf-fp-desc {
   margin: 0;
@@ -841,6 +810,16 @@
   padding: calc(var(--cadence, var(--tf-cadence, 4px)) * 1);
 }
 
+.tf-theme-bar-field input[type='range'] {
+  width: calc(var(--cadence, var(--tf-cadence, 4px)) * 24);
+  accent-color: var(--tf-accent, #5ea8ff);
+}
+
+.tf-theme-bar-value {
+  color: var(--tf-text, #f2f4f7);
+  font-variant-numeric: tabular-nums;
+}
+
 .tf-theme-bar-field select:focus-visible,
 .tf-theme-bar-field input:focus-visible {
   outline: var(--tf-focus-ring-width, calc(var(--cadence, var(--tf-cadence, 4px)) * 1)) solid var(--tf-focus-ring-color, #5ea8ff);
@@ -856,12 +835,6 @@
   width: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
   height: calc(var(--cadence, var(--tf-cadence, 4px)) * 5);
   border-radius: var(--tf-radius-corner, calc(var(--cadence, var(--tf-cadence, 4px)) * 1));
-}
-
-.tf-theme-bar-note {
-  color: var(--tf-muted, #a7b0bd);
-  font-size: var(--tf-font-meta, calc(var(--cadence, var(--tf-cadence, 4px)) * 7));
-  font-weight: 500;
 }
 
 .tf-guide-header {
@@ -938,7 +911,7 @@
 .tf-guide-banner[data-kind='loading'],
 .tf-guide-loading {
   border-style: solid;
-  border-color: var(--tf-accent, #5ea8ff);
+  border-color: var(--tf-info, #2dd4bf);
 }
 
 .tf-guide-loading {

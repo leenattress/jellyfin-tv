@@ -76,8 +76,8 @@ keep the status and range readouts steady
   ([doc 12](../../../../docs/12-epg-design.md)).
 - **Three states stay three distinct shapes.** Scheduled status uses a filled
   accent chip for now and outlined chips for future/past; off-air and no-data
-  use dashed/hollow treatments with their own labels, never one generic empty
-  state ([doc 03](../../../../docs/03-epg-patterns.md),
+  use distinct fill/outline treatments with their own labels, never one generic
+  empty state ([doc 03](../../../../docs/03-epg-patterns.md),
   [doc 12](../../../../docs/12-epg-design.md)).
 - **Artwork is a single still box beside the copy, and omission is clean.**
   When `artworkSrc` is present it renders in a token-sized box
@@ -87,7 +87,7 @@ keep the status and range readouts steady
   ([doc 06](../../../../docs/06-artwork-and-content-presentation.md),
   [doc 12](../../../../docs/12-epg-design.md)).
 - **Data-quality notes are visible chips, not silent repairs.** A trimmed
-  overlap passes `dataQualityNote` and renders a dashed warning chip so the
+  overlap passes `dataQualityNote` and renders an outlined warning chip so the
   user can see that the schedule was contradictory
   ([doc 14](../../../../docs/14-time-dst-and-data-quality.md),
   [doc 21](../../../../docs/21-metadata-quality.md)).

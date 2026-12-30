@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { ProgrammePhase, ProgrammeState } from '../epg/types.js';
 import { formatTime, formatTimeRange } from '../epg/time.js';
+import { Badge } from '../atoms/Badge.js';
 
 export interface FocusedProgrammeProps {
   /** Channel identity (number and/or name) for context. */
@@ -137,9 +138,14 @@ export function FocusedProgramme({
     >
       <div className="tf-fp-top">
         {channelLabel && <span className="tf-fp-channel">{channelLabel}</span>}
-        <span className="tf-fp-status" data-phase={state === 'scheduled' ? phase : undefined} data-state={state}>
+        <Badge
+          tone={state === 'scheduled' && phase === 'now' ? 'accent' : state === 'no-data' ? 'warning' : 'neutral'}
+          variant={state === 'scheduled' && phase === 'now' ? 'solid' : state === 'no-data' ? 'outlined' : 'soft'}
+          data-phase={state === 'scheduled' ? phase : undefined}
+          data-state={state}
+        >
           {statusChip}
-        </span>
+        </Badge>
         {hasTimes && phase === 'now' && state === 'scheduled' && (
           <span className="tf-fp-range">{formatTimeRange(startMs, endMs, formatOptions)}</span>
         )}
@@ -163,9 +169,13 @@ export function FocusedProgramme({
           {chips.length > 0 && (
             <div className="tf-fp-meta">
               {chips.map(chip => (
-                <span key={chip.text} className="tf-fp-chip" data-kind={chip.kind}>
+                <Badge
+                  key={chip.text}
+                  tone={chip.kind === 'warning' ? 'warning' : 'neutral'}
+                  variant={chip.kind === 'warning' ? 'outlined' : 'soft'}
+                >
                   {chip.text}
-                </span>
+                </Badge>
               ))}
             </div>
           )}

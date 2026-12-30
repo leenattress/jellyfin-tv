@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { Focusable } from '../focus/Focusable.js';
 import type { FocusNeighbourOverrides } from '../focus/context.js';
+import { Badge } from '../atoms/Badge.js';
 
 export type CardTitlePlacement = 'below' | 'in-art' | 'none';
 
@@ -104,8 +105,8 @@ export function Card({
         ) : (
           <span className="tf-card-placeholder" aria-hidden="true">{initial}</span>
         )}
-        {badge && <span className="tf-card-badge">{badge}</span>}
-        {duration && <span className="tf-card-duration">{duration}</span>}
+        {badge && <Badge tone="accent" variant="solid" size="sm" className="tf-card-badge">{badge}</Badge>}
+        {duration && <Badge tone="neutral" variant="soft" size="sm" className="tf-card-duration">{duration}</Badge>}
         {selected && (
           <span className="tf-card-selected" aria-hidden="true">{'\u2713'}</span>
         )}

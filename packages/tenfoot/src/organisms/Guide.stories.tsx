@@ -162,7 +162,7 @@ export const NoDataAndGaps: Story = {
     />
   ),
   parameters: {
-    docs: { description: { story: 'Missing source data (dashed, labelled no data) stays distinct from scheduled dead air (hollow off-air tiles) on both sides of a lone programme.' } },
+    docs: { description: { story: 'Missing source data (hatched, labelled no data) stays distinct from scheduled dead air (hollow off-air tiles) on both sides of a lone programme.' } },
   },
 };
 

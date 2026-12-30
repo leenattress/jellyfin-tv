@@ -49,6 +49,25 @@ docs/ document(s) first** and follow their attributed guidance
 (original combined report preserved in git history at `d39dbc5`;
 curated source list in `LINKS.md`).
 
+## Anti-creep rule: no speculative TV design additions
+
+Before adding a prop, variant, badge, pill, border, icon, spacing token, state,
+animation, or decorative treatment, answer three questions in the change
+description:
+
+1. **Quote the research.** Which `docs/` section or `MANIFESTO.md` rule
+   requires it? "Seen in a streaming/desktop/web app" is not evidence unless a
+   TV research doc attributes it to TV constraints.
+2. **Prove the gap.** Can an existing atom/molecule/token, label, fill,
+   pattern, or state already do the job? Prefer the smallest existing primitive.
+3. **Pass the deletion test.** What breaks if it is omitted? If the answer is
+   "nothing important", do not add it; delete it instead.
+
+Default answer is **no**. Extra variants and ornament pile up as visual noise
+(docs 02, 07, 11, 12); when challenged, remove invented things (for example
+dashed pills, accent bars on every now-tile, decorative grid borders) rather
+than defending them. Ask the user when a design addition is still uncertain.
+
 ## TenFoot design system standard (mandatory for every component)
 
 `packages/tenfoot` is built following atomic design (Brad Frost,

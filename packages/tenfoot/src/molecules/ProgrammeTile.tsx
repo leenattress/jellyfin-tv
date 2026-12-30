@@ -53,7 +53,7 @@ const STATE_LABEL: Record<ProgrammeState, string> = {
  * percentages of the visible time window so the grid never hardcodes pixels
  * (docs/12). Cells carry title identity only: times, year/rating/episode and
  * description live in the FocusedProgramme surface. State is never colour
- * alone - past carries a hatch, off-air and no-data are dashed/labelled,
+ * alone - past carries a hatch, off-air and no-data are surface/hatch and labelled,
  * and focus is the thick token ring plus fill (no scale in dense grids).
  */
 export function ProgrammeTile({

@@ -1,9 +1,19 @@
-export { tenfootTheme, tenfootWarmTheme, tenfootThemePresets, themeStyleVars, fontStacks } from './tokens.js';
-export type { TenfootTheme, TenfootFontName, TenfootThemePreset } from './tokens.js';
+export { tenfootTheme, tenfootWarmTheme, tenfootThemePresets, themeStyleVars, resolveThemeColor, fontStacks } from './tokens.js';
+export type {
+  TenfootTheme,
+  TenfootFontName,
+  TenfootThemePreset,
+  TenfootPalette,
+  TenfootPaletteKey,
+  TenfootColorRoles,
+  TenfootColorRole,
+} from './tokens.js';
 export { SafeArea } from './atoms/SafeArea.js';
 export type { SafeAreaProps } from './atoms/SafeArea.js';
 export { Button } from './atoms/Button.js';
 export type { ButtonProps } from './atoms/Button.js';
+export { Badge } from './atoms/Badge.js';
+export type { BadgeProps, BadgeTone, BadgeVariant, BadgeSize } from './atoms/Badge.js';
 export { Card } from './molecules/Card.js';
 export type { CardProps, CardAspect, CardTitlePlacement } from './molecules/Card.js';
 export { Shelf } from './organisms/Shelf.js';

@@ -3,35 +3,72 @@
  *
  * Tokens are plain typed values (no CSS-in-JS runtime). Components consume
  * them directly or via CSS custom properties (see tenfoot.css and
- * `themeStyleVars`). A theme is a token object with the same shape; swapping
- * themes never touches component code. See MANIFESTO.md in the host repo
+ * `themeStyleVars`). A theme is a colour palette plus semantic choices
+ * (which palette swatch is border, danger, accent, etc.) and non-colour
+ * tokens. Swapping themes never touches component code. See MANIFESTO.md
  * for the principles these values encode (10-foot legibility floors,
  * safe-area insets, luminance-step elevation, thick focus rings).
  */
 
+/**
+ * Bare-essentials TV palette: six neutral surface/text steps plus seven
+ * chromatic swatches covering primary, secondary, danger, warning, success,
+ * and information roles (one spare for alternate themes).
+ */
+export interface TenfootPalette {
+  /** Page background (near-black, never pure #000 - OLED banding/burn-in). */
+  ink: string;
+  /** Raised surface (panels, bars). */
+  slate: string;
+  /** Card/cell surface. */
+  charcoal: string;
+  /** Hairline borders/dividers. */
+  steel: string;
+  /** Primary text. */
+  paper: string;
+  /** Secondary/muted text. */
+  smoke: string;
+  blue: string;
+  teal: string;
+  green: string;
+  yellow: string;
+  orange: string;
+  red: string;
+  violet: string;
+}
+
+export type TenfootPaletteKey = keyof TenfootPalette;
+
+/**
+ * Semantic colour roles. Each role points at a palette swatch; components
+ * consume the role, never a raw palette hue or hex value.
+ */
+export interface TenfootColorRoles {
+  bg: TenfootPaletteKey;
+  panel: TenfootPaletteKey;
+  cell: TenfootPaletteKey;
+  border: TenfootPaletteKey;
+  text: TenfootPaletteKey;
+  muted: TenfootPaletteKey;
+  /** Primary interactive accent: focus ring, current channel/show, selection. */
+  accent: TenfootPaletteKey;
+  /** Secondary accent: now-line/live marker and companion highlight. */
+  secondary: TenfootPaletteKey;
+  /** Error/destructive state. */
+  danger: TenfootPaletteKey;
+  /** Warning/repaired/stale state. */
+  warning: TenfootPaletteKey;
+  /** Success/restored state. */
+  success: TenfootPaletteKey;
+  /** Non-fatal informational state. */
+  info: TenfootPaletteKey;
+}
+
+export type TenfootColorRole = keyof TenfootColorRoles;
+
 export interface TenfootTheme {
-  color: {
-    /** Page background (near-black, never pure #000 - OLED banding/burn-in). */
-    bg: string;
-    /** Raised surface (panels, bars). */
-    panel: string;
-    /** Card/cell surface. */
-    cell: string;
-    /** Live/selected cell surface (inverted). */
-    cellLive: string;
-    /** Hairline borders. */
-    border: string;
-    /** Primary text. */
-    text: string;
-    /** Secondary text. */
-    muted: string;
-    /** Brand accent used as primary: focus ring, current channel/show, selection. */
-    accent: string;
-    /** Brand secondary: now-line/live marker and companion accent. */
-    secondary: string;
-    /** Destructive/error/repaired-data warning accent. */
-    danger: string;
-  };
+  palette: TenfootPalette;
+  color: TenfootColorRoles;
   font: {
     /**
      * Font family stack (docs 24). The library never loads font files
@@ -101,8 +138,6 @@ export interface TenfootTheme {
   focus: {
     /** Focus ring width - thick enough to find at 3 m (4px+ class)). */
     ringWidth: string;
-    /** Focus ring colour token (usually the accent). */
-    ringColor: string;
   };
   motion: {
     /** Fast, non-blocking transitions only; never gate interaction on them. */
@@ -130,19 +165,52 @@ export const fontStacks = {
 
 export type TenfootFontName = keyof typeof fontStacks;
 
-/** Default theme: neutral near-black surfaces, blue accent, Inter (host app's current look). */
+/** Resolve a semantic colour role through the theme's palette. */
+export function resolveThemeColor(theme: TenfootTheme, role: TenfootColorRole): string {
+  return theme.palette[theme.color[role]];
+}
+
+function makeTheme(
+  paletteOverrides: Partial<TenfootPalette>,
+  colorOverrides: Partial<TenfootColorRoles>,
+): TenfootTheme {
+  return {
+    ...tenfootTheme,
+    palette: { ...tenfootTheme.palette, ...paletteOverrides },
+    color: { ...tenfootTheme.color, ...colorOverrides },
+  };
+}
+
+/** Midnight Blue: neutral dark surfaces, blue primary, orange secondary, red danger. */
 export const tenfootTheme: TenfootTheme = {
+  palette: {
+    ink: '#0b0e13',
+    slate: '#14181f',
+    charcoal: '#1d232e',
+    steel: '#39424f',
+    paper: '#f2f4f7',
+    smoke: '#a7b0bd',
+    blue: '#5ea8ff',
+    teal: '#2dd4bf',
+    green: '#7ee08a',
+    yellow: '#f5d76e',
+    orange: '#ffa657',
+    red: '#ff7070',
+    violet: '#b197fc',
+  },
   color: {
-    bg: '#0b0e13',
-    panel: '#14181f',
-    cell: '#1d232e',
-    cellLive: '#e8ecf1',
-    border: '#39424f',
-    text: '#f2f4f7',
-    muted: '#a7b0bd',
-    accent: '#5ea8ff',
-    secondary: '#ff7070',
-    danger: '#ff7070',
+    bg: 'ink',
+    panel: 'slate',
+    cell: 'charcoal',
+    border: 'steel',
+    text: 'paper',
+    muted: 'smoke',
+    accent: 'blue',
+    secondary: 'orange',
+    danger: 'red',
+    warning: 'yellow',
+    success: 'green',
+    info: 'teal',
   },
   font: {
     family: fontStacks.inter,
@@ -178,105 +246,97 @@ export const tenfootTheme: TenfootTheme = {
   },
   focus: {
     ringWidth: 'calc(var(--cadence, var(--tf-cadence, 4px)) * 1)',
-    ringColor: '#5ea8ff',
   },
   motion: {
     fast: '120ms',
   },
 };
 
-/** Example alternate theme (warm accent) proving theming is token-only. */
-export const tenfootWarmTheme: TenfootTheme = {
-  ...tenfootTheme,
-  color: {
-    ...tenfootTheme.color,
-    accent: '#ffb454',
-    secondary: '#ff6b6b',
-    danger: '#ff7070',
+/** Warm Ember: amber primary, violet secondary, red danger, yellow warning. */
+export const tenfootWarmTheme: TenfootTheme = makeTheme(
+  {
+    blue: '#7bb7ff',
+    teal: '#2dd4bf',
+    green: '#8ddc8d',
+    yellow: '#ffd166',
+    orange: '#ffb454',
+    red: '#ff6b6b',
+    violet: '#c4a5ff',
   },
-  focus: {
-    ...tenfootTheme.focus,
-    ringColor: '#ffb454',
+  {
+    accent: 'orange',
+    secondary: 'violet',
+    danger: 'red',
+    warning: 'yellow',
+    success: 'green',
+    info: 'blue',
   },
-};
+);
 
 export interface TenfootThemePreset {
   id: string;
   label: string;
-  /** Short description of the mood for pickers/docs. */
-  description: string;
   theme: TenfootTheme;
 }
 
-function presetTheme(primary: string, secondary: string, danger: string = '#ff7070'): TenfootTheme {
-  return {
-    ...tenfootTheme,
-    color: {
-      ...tenfootTheme.color,
-      accent: primary,
-      secondary,
-      danger,
-    },
-    focus: {
-      ...tenfootTheme.focus,
-      ringColor: primary,
-    },
-  };
-}
-
-/** Common colour themes for the primary and secondary brand accents. */
+/** Common colour themes built from palettes plus semantic colour choices. */
 export const tenfootThemePresets: TenfootThemePreset[] = [
-  {
-    id: 'midnight',
-    label: 'Midnight Blue',
-    description: 'Neutral dark surfaces with blue primary and coral secondary.',
-    theme: tenfootTheme,
-  },
-  {
-    id: 'ember',
-    label: 'Warm Ember',
-    description: 'Warm amber primary with coral secondary.',
-    theme: tenfootWarmTheme,
-  },
+  { id: 'midnight', label: 'Midnight Blue', theme: tenfootTheme },
+  { id: 'ember', label: 'Warm Ember', theme: tenfootWarmTheme },
   {
     id: 'ocean',
     label: 'Ocean Teal',
-    description: 'Teal primary with orange secondary for cool, bright guides.',
-    theme: presetTheme('#2dd4bf', '#fb923c'),
+    theme: makeTheme({ teal: '#2dd4bf', orange: '#fb923c' }, { accent: 'teal', info: 'blue' }),
   },
   {
     id: 'forest',
     label: 'Forest',
-    description: 'Leaf green primary with gold secondary.',
-    theme: presetTheme('#7ed957', '#facc15'),
+    theme: makeTheme(
+      { green: '#7ed957', yellow: '#facc15', orange: '#fb923c', teal: '#2dd4bf' },
+      { accent: 'green', secondary: 'yellow', warning: 'orange', success: 'teal', info: 'blue' },
+    ),
   },
   {
     id: 'berry',
     label: 'Berry',
-    description: 'Berry pink primary with sky blue secondary.',
-    theme: presetTheme('#f472b6', '#60a5fa'),
+    theme: makeTheme(
+      { violet: '#f472b6', blue: '#60a5fa', teal: '#2dd4bf' },
+      { accent: 'violet', secondary: 'blue', info: 'teal' },
+    ),
   },
   {
     id: 'mono',
     label: 'Mono',
-    description: 'High-contrast neutral primary with muted secondary.',
-    theme: presetTheme('#f2f4f7', '#a7b0bd'),
+    theme: makeTheme(
+      {
+        blue: '#f2f4f7',
+        violet: '#d6dbe1',
+        orange: '#a7b0bd',
+        yellow: '#e5e9ef',
+        green: '#c7d0da',
+        teal: '#b8c2ce',
+        red: '#ff7070',
+      },
+      { accent: 'blue', secondary: 'violet', danger: 'red', warning: 'yellow', success: 'green', info: 'teal' },
+    ),
   },
 ];
 
 /** Flatten a theme to CSS custom properties for `style` or a stylesheet. */
 export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<string, string> {
   return {
-    '--tf-bg': theme.color.bg,
-    '--tf-panel': theme.color.panel,
-    '--tf-cell': theme.color.cell,
-    '--tf-cell-live': theme.color.cellLive,
-    '--tf-border': theme.color.border,
-    '--tf-text': theme.color.text,
-    '--tf-muted': theme.color.muted,
-    '--tf-accent': theme.color.accent,
-    '--tf-secondary': theme.color.secondary,
-    '--tf-danger': theme.color.danger,
+    '--tf-bg': resolveThemeColor(theme, 'bg'),
+    '--tf-panel': resolveThemeColor(theme, 'panel'),
+    '--tf-cell': resolveThemeColor(theme, 'cell'),
+    '--tf-border': resolveThemeColor(theme, 'border'),
+    '--tf-text': resolveThemeColor(theme, 'text'),
+    '--tf-muted': resolveThemeColor(theme, 'muted'),
+    '--tf-accent': resolveThemeColor(theme, 'accent'),
+    '--tf-secondary': resolveThemeColor(theme, 'secondary'),
+    '--tf-danger': resolveThemeColor(theme, 'danger'),
+    '--tf-warning': resolveThemeColor(theme, 'warning'),
+    '--tf-success': resolveThemeColor(theme, 'success'),
+    '--tf-info': resolveThemeColor(theme, 'info'),
     '--tf-cadence': theme.space.cadence,
     '--cadence': theme.space.cadence,
     '--tf-font-family': theme.font.family,
@@ -302,7 +362,7 @@ export function themeStyleVars(theme: TenfootTheme = tenfootTheme): Record<strin
     '--tf-tile-ratio': theme.media.tileRatio,
     '--tf-banner-ratio': theme.media.bannerRatio,
     '--tf-focus-ring-width': theme.focus.ringWidth,
-    '--tf-focus-ring-color': theme.focus.ringColor,
+    '--tf-focus-ring-color': resolveThemeColor(theme, 'accent'),
     '--tf-motion-fast': theme.motion.fast,
   };
 }

@@ -38,6 +38,6 @@ function ThemeBarDemo() {
 export const Default: Story = {
   render: () => <ThemeBarDemo />,
   parameters: {
-    docs: { description: { story: 'Controlled theme header: choose a preset or set primary/secondary colours; the preview swatches and surfaces update live.' } },
+    docs: { description: { story: 'Controlled theme header: choose a preset, primary/secondary colours, font stack, and corner roundedness; preview updates live.' } },
   },
 };

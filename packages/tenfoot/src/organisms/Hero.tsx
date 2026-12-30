@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { Badge } from '../atoms/Badge.js';
 
 export interface HeroProps {
   /** Hero title (the one heading/CTA focus of the surface). */
@@ -57,12 +58,12 @@ export function Hero({
       )}
       <div className="tf-hero-scrim" aria-hidden="true" />
       <div className="tf-hero-content">
-        {badge && <span className="tf-hero-badge">{badge}</span>}
+        {badge && <Badge tone="accent" variant="solid">{badge}</Badge>}
         <TitleTag className="tf-hero-title">{title}</TitleTag>
         {meta && meta.length > 0 && (
           <div className="tf-hero-meta">
             {meta.map(m => (
-              <span key={m} className="tf-hero-chip">{m}</span>
+              <Badge key={m} tone="neutral" variant="outlined">{m}</Badge>
             ))}
           </div>
         )}

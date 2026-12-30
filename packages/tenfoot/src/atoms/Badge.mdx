@@ -1,0 +1,92 @@
+import { Meta, Canvas } from '@storybook/addon-docs/blocks';
+import * as BadgeStories from './Badge.stories.tsx';
+
+<Meta of={BadgeStories} />
+
+# Badge (atom)
+
+The system's one pill-like tag: small non-interactive labels used for badges
+(`NEW`), duration chips, metadata chips, status markers, and warning/state
+tags. Cards, Hero, and FocusedProgramme compose this atom instead of styling
+their own pill spans.
+
+## When to use it
+
+- Short status, metadata, duration, or novelty labels attached to a card,
+  tile, or detail surface.
+- Any tag that needs tokens-only tone plus a non-colour shape cue.
+
+## When not to use it
+
+- Interactive actions or filters: use `Button` or a `Focusable` control; Badge
+  is not focusable.
+- Multi-line descriptions or notices: use text, `StatusNotice`, or a panel.
+- Generic text labels: plain text already carries the content.
+
+## Usage
+
+```tsx
+import { Badge } from 'tenfoot';
+
+<Badge tone="accent" variant="solid">NEW</Badge>
+<Badge tone="neutral" variant="outlined">2024</Badge>
+<Badge tone="neutral" variant="soft" size="sm">1h 42m</Badge>
+<Badge tone="warning" variant="outlined">Locked</Badge>
+```
+
+## Examples
+
+<Canvas of={BadgeStories.Default} />
+
+<Canvas of={BadgeStories.NeutralSoft} />
+
+<Canvas of={BadgeStories.NeutralOutlined} />
+
+<Canvas of={BadgeStories.WarningOutlined} />
+
+<Canvas of={BadgeStories.Small} />
+
+<Canvas of={BadgeStories.AllVariants} />
+
+## Do
+
+- Use `tone="accent"` only for the primary highlight/badge moment and pair
+  with `variant="solid"` so it reads as a filled state, not colour alone
+  ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Use `warning` + `outlined` for repaired/locked/warning states; shape and text
+  carry meaning together ([doc 14](../../../../docs/14-time-dst-and-data-quality.md),
+  [doc 21](../../../../docs/21-metadata-quality.md)).
+- Use `size="sm"` inside dense Card artwork where the card title token is
+  already in use, and default `md` in focused/detail surfaces.
+- Keep badge text short and let full meaning live in the accessible label.
+
+## Don't
+
+- Don't use dashed pill outlines; labels, icons, fill, and solid outlines
+  already provide the non-colour cue with less line noise
+  ([doc 07](../../../../docs/07-philosophy-and-cognitive-load.md),
+  [doc 12](../../../../docs/12-epg-design.md)).
+- Don't use Badge for buttons or focusable controls.
+- Don't encode status by tone/colour without the `variant` shape (outlined)
+  or text label ([doc 02](../../../../docs/02-legibility-layout-colour.md)).
+- Don't give every piece of metadata a badge; keep cells quiet and scan-able.
+- Don't hardcode colours, padding, or corners; Badge reads theme tokens and
+  the cadence unit only.
+
+## Accessibility
+
+- Badge is a `<span>` with normal text content; it is not focusable.
+- Decorative or duplicate status text should be paired with accessible labels
+  on the owning component (e.g. Card `aria-label`, FocusedProgramme live
+  region) ([doc 15](../../../../docs/15-accessibility-beyond-focus.md)).
+
+## Theming
+
+Tone, variant, size, padding, border, radius, and font all derive from theme
+tokens; corner rounding follows the theme corner token.
+
+## Limits
+
+- No dismiss/close action, icon-only mode, or tooltip; use a control molecule
+  if those are needed.
+- `size` is role-based (`sm` dense card, `md` meta floor), not free-form.
